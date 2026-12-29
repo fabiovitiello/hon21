@@ -1,8 +1,12 @@
 # hon21 - Allarme nautico a 4 celle
 
-Ricostruzione, ricavata da fotografie, di una centralina San Giorgio S.E.I.N. degli anni 80 (scheda CAS01 / CS81B1).
+Ricostruzione, ricavata da fotografie, di una centralina San Giorgio S.E.I.N. degli anni 80 (scheda CAS01 / CS81B1), alimentazione 24 V.
 
-- `index.html`: pannello interattivo, schema, componenti, collegamenti, montaggio e collaudo.
-- `simulazione/allarme.cir`: simulazione SPICE (`ngspice -b allarme.cir`), risultati in `risultati.txt`.
+- `index.html`: pannello interattivo, modello 3D (`modello3d.js`), schema, circuito stampato, componenti, montaggio. Va aperta da un server web, per esempio `python3 -m http.server`.
+- `pcb/allarme.kicad_pcb`: circuito stampato (KiCad 7), 100 x 90 mm, 2 strati.
+- `pcb/allarme-gerber.zip`: file da inviare al produttore.
+- `pcb/verifica_pcb.py`: simula il circuito letto dalle piazzole della scheda; risultati in `verifica.txt`, controllo regole in `drc.txt`.
+- `pcb/genera_pcb.py`, `pcb/finisci_pcb.py`: rigenerano la scheda (piste con Freerouting 1.9: `.dsn` -> `.ses`).
+- `simulazione/`: simulazione SPICE del circuito originale.
 
-Lo zener da 12 V, la potenza delle lampade e alcuni collegamenti nascosti sono ipotesi: vedi "Da controllare sull'originale" nella pagina. Progetto non certificato per la sicurezza a bordo.
+La scheda non e' ancora stata costruita e provata. Progetto non certificato per la sicurezza a bordo.
