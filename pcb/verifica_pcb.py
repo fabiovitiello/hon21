@@ -8,8 +8,8 @@ g=lambda r,*k:' '.join(P[r,str(i)] for i in k)
 def deck(vb,cella=None,test=None,pos=.5,s1=1,rc=100):
     L=['scheda allarme','* da pcb',f'VB {g("J1",1)} 0 {vb}',f'RS {g("J2",14,13)} {.02 if s1 else 1e9}',f'RF {g("F1",1,2)} .1']
     assert P['J1','2']=='0' and P['J1','8']=='0'
-    for r,v in dict(R1=820,R2=220,R3=47,R4=4700,R5=4700,R6=4700,R7=4700).items(): L.append(f'{r} {g(r,1,2)} {v}')
-    for r,v in dict(C1='100u',C2='100u',C3='22u',C4='.1u',C5='.1u',C6='.1u',C7='.1u').items(): L.append(f'{r} {g(r,1,2)} {v}')
+    for r,v in dict(R1=820,R2=220,R3=47,R4=4700,R5=4700,R6=4700,R7=4700,R8=10000,R9=10000,R10=10000,R11=10000).items(): L.append(f'{r} {g(r,1,2)} {v}')
+    for r,v in dict(C1='100u',C2='100u',C3='22u',C4='100u',C5='100u',C6='100u',C7='100u').items(): L.append(f'{r} {g(r,1,2)} {v}')
     for i in(1,2,3,4,5,7): L.append(f'D{i} {g(f"D{i}",2,1)} D4007')           # piazzola 1 = catodo
     L+=[f'D6 {g("D6",2,1)} DTVS',f'DZ1 {g("DZ1",2,1)} DZ12']
     for i in range(1,9): L.append(f'Q{i} {g(f"Q{i}",3,2,1)} QN')               # 2N1711: 1 E, 2 B, 3 C
@@ -17,7 +17,7 @@ def deck(vb,cella=None,test=None,pos=.5,s1=1,rc=100):
     L+=[f'RVA {g("RV1",3,2)} {5000*(1-pos)+1}',f'RVB {g("RV1",2,1)} {5000*pos+1}']
     L+=[f'RK {g("K1","A1","A2")} 900',f'SK {g("K1",11,14)} {g("K1","A1","A2")} SW',f'RBZ {g("J2",1,2)} 2k',f'RSIR {g("J1",7,8)} 100']
     for i in range(4): L.append(f'RL{i} {g("J2",12)} {g("J2",11-i)} 192')      # LP+, LP1..LP4
-    if cella: L.append(f'RC {g("J1",*[(3,4),(5,6),(9,10),(11,12)][cella-1])} {rc}')
+    for c in ([cella] if isinstance(cella,int) else cella or []): L.append(f'RC{"" if c==1 else c} {g("J1",*[(3,4),(5,6),(9,10),(11,12)][c-1])} {rc}')
     if test: L.append(f'RT {g("J2",7,7-test)} 1')                              # Tcom, T1..T4
     L+=['.model D4007 D(IS=7n N=1.8 RS=.034 BV=1000)','.model DTVS D(IS=1n BV=36 IBV=1m)','.model DZ12 D(IS=1n N=1.5 BV=12 IBV=10m RS=5)',
         '.model QN NPN(IS=1e-14 BF=100 VAF=100 IKF=.5 RB=5 RC=.8)','.model QP NPN(IS=1e-12 BF=60 VAF=100 IKF=4)','.model SW SW(VT=10 VH=7.5 RON=.05 ROFF=1e9)',
@@ -37,8 +37,9 @@ def prova(nome,attesa,**k):
 prova('riposo',[],vb=24)
 for i in 1,2,3,4: prova(f'cella {i}',[i],vb=24,cella=i); prova(f'TEST {i}',[i],vb=24,test=i)
 for v in 21,28.8: prova(f'cella 1 a {v} V',[1],vb=v,cella=1); prova(f'riposo a {v} V',[],vb=v)
-prova('cella 1 da 100 kohm',[1],vb=24,cella=1,rc=1e5); prova('cella 1 da 1 Mohm',[],vb=24,cella=1,rc=1e6)
-prova('trimmer 1,1 V, cella 1',[],vb=24,cella=1,pos=.1); prova('trimmer 1,7 V, cella 1',[1],vb=24,cella=1,pos=.15)
+prova('contatto 5 kohm',[1],vb=24,cella=1,rc=5e3); prova('cavo umido 47 kohm',[],vb=24,cella=1,rc=47e3)
+prova('quattro celle',[1,2,3,4],vb=24,cella=(1,2,3,4))
+prova('trimmer 1,1 V, cella 1',[],vb=24,cella=1,pos=.1); prova('trimmer 2,8 V, cella 1',[1],vb=24,cella=1,pos=.25)
 prova('S1 aperto, cella 1',[],vb=24,cella=1,s1=0)
 prova('due celle',[2,4],vb=24,cella=2,test=4)
 def tempi():

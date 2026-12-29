@@ -1,0 +1,11 @@
+contatto stabile: scatta dopo 212 ms, rilascia dopo 100 ms
+contatto di 50 ms: ignorato
+contatto di 100 ms: ignorato
+contatto di 150 ms: ignorato
+contatto di 300 ms: allarme
+resistenza cavo/contatto 2 kohm: allarme
+resistenza cavo/contatto 5 kohm: allarme
+resistenza cavo/contatto 10 kohm: allarme
+resistenza cavo/contatto 15 kohm: allarme
+resistenza cavo/contatto 20 kohm: nessun allarme
+resistenza cavo/contatto 47 kohm: nessun allarme

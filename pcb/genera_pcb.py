@@ -23,7 +23,7 @@ def add(ref,val,lib,name,x,y,rot,pins,rp=None):
         if name=='TO-39-3': a.SetSize(p.VECTOR2I(mm(1.8),mm(1.8))); a.SetShape(p.PAD_SHAPE_CIRCLE); a.SetDrillSize(p.VECTOR2I(mm(.8),mm(.8)))
         if a.GetNumber() in pins: a.SetNet(net(pins[a.GetNumber()]))
     r=f.Reference()
-    if rp: r.SetPosition(V(*rp)); r.SetTextAngleDegrees(0)
+    if rp: r.SetPosition(V(*rp)); r.SetTextAngleDegrees(90 if 'Vertical' in name and ref[0]=='R' and ref!='RV1' else 0)
     r.SetTextSize(p.VECTOR2I(mm(1),mm(1))); r.SetTextThickness(mm(.15)); f.Value().SetVisible(False)
     return f
 DO41=('Diode_THT','D_DO-41_SOD81_P10.16mm_Horizontal'); RES=('Resistor_THT','R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal')
@@ -51,7 +51,8 @@ for i in range(4):
     add(f'Q{2*i+1}','2N1711','Package_TO_SOT_THT','TO-39-3',x-2.54,34,0,{'1':'E'+n,'2':'B'+n,'3':'L'+n},(x,31.8))
     add(f'D{i+2}','1N4007',*DO41,x+2.8,43.5,270,{'1':'L'+n,'2':'ORB'},(x+2.8,55.9))
     add(f'R{i+4}','4k7',*RES,x-2.8,43.5,270,{'1':'B'+n,'2':'A'+n},(x-2.8,55.9))
-    add(f'C{i+4}','100nF','Capacitor_THT','C_Rect_L7.2mm_W3.5mm_P5.00mm_FKS2_FKP2_MKS2_MKP2',x-2.5,60,0,{'1':'B'+n,'2':'GND'},(x,63))
+    add(f'C{i+4}','100uF 16V','Capacitor_THT','CP_Radial_D6.3mm_P2.50mm',x-3.4,61,0,{'1':'B'+n,'2':'GND'},(x-2.1,65.2))
+    add(f'R{i+8}','10k','Resistor_THT','R_Axial_DIN0207_L6.3mm_D2.5mm_P5.08mm_Vertical',x+3.6,58.8,270,{'1':'B'+n,'2':'GND'},(x+3.6,66.2))
 # rele'
 add('K1','Finder 40.52 24 VCC','Relay_THT','Relay_DPDT_Finder_40.52',83.5,45.5,90,{'A1':'KP','A2':'ORB','11':'P24','14':'OUT'},(87.2,36))
 add('R3','47',*RES,83,53,0,{'1':'P24','2':'KP'},(88,51))
@@ -64,7 +65,7 @@ def txt(s,x,y,size=1,rot=0,just=None):
 for i,s in enumerate(['+24','-','C1','com','C2','com','SIR+','SIR-','C3','com','C4','com']):
     x=22+i*5.08; txt(s,x,74.3,.9); txt(str(i+1),x,76.3,1.1)
 for i,s in enumerate(['BZ+','BZ-','T4','T3','T2','T1','Tcom','LP4','LP3','LP2','LP1','LP+','S1','S1']): txt(s,83-i*5.08,14.2,.9)
-txt('ALLARME 4 CELLE 24 V',50,68.6,1.5); txt('rev. 1',50,71,1)
+txt('ALLARME 4 CELLE 24 V',50,68.6,1.5); txt('rev. 2',50,71,1)
 txt('2 A T',10.5,31.8,1,90)
 r=p.PCB_SHAPE(b);r.SetShape(p.SHAPE_T_RECT);r.SetStart(V(0,0));r.SetEnd(V(W,H));r.SetLayer(p.Edge_Cuts);r.SetWidth(mm(.1));b.Add(r)
 p.SaveBoard('allarme.kicad_pcb',b)
