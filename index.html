@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Allarme 4 celle</title>
+<meta name="claude:search" content="Progetto di ricostruzione di un allarme nautico a quattro celle degli anni 80. Un pannello interattivo con spie rosse e cicalino mostra il funzionamento; sotto ci sono schema elettrico, lista componenti, collegamenti, montaggio e collaudo. Schema di una vecchia centralina, reverse engineering.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171313);--ink:light-dark(#1c1716,#f2ecea);--red:light-dark(#b3121d,#7d0c15);--acc:light-dark(#b3121d,#ff8a8a);--rule:light-dark(#d5cecb,#453b39)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0 0 14px}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{margin:0 0 4px;font-size:18px}
+p{margin:0 0 14px;max-width:68ch}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.hero{background:var(--red);color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.panel{background:linear-gradient(160deg,#eceeeb,#c9cdca);color:#1b1b1b;border-radius:4px;padding:clamp(14px,2.6vw,30px);box-shadow:0 14px 0 -4px #0004,inset 0 0 0 1px #fff8;display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:14px;align-items:center;justify-items:center;text-align:center;font:700 clamp(15px,2vw,22px) "Barlow Condensed","Arial Narrow",sans-serif}
+.lamp{width:clamp(62px,9vw,104px);aspect-ratio:1;border-radius:10px;background:#6d0d14;box-shadow:inset 0 0 0 9px #8a141c,inset 0 0 0 11px #4b070c,0 4px 6px #0005;margin:0 auto 6px}
+.lamp.on{background:#ff4a3d;box-shadow:inset 0 0 0 9px #ff2a22,inset 0 0 0 11px #ffb0a0,0 0 34px 8px #ff3b30}
+.horn{width:clamp(92px,14vw,160px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#17181b 9%,#a08a3c 10% 20%,#17181b 21% 26%,#a08a3c 27% 40%,#17181b 41% 47%,#3a3c42 48% 52%,#1d1e22 53%)}
+.horn.on{outline:4px solid #b3121d;outline-offset:5px}
+.sw{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+button{font:600 16px Barlow,Arial,sans-serif;min-height:44px;min-width:44px;padding:8px 12px;border:1px solid #0006;border-radius:6px;background:#f7f7f5;color:#1b1b1b;cursor:pointer;touch-action:manipulation}
+.panel button{background:linear-gradient(#fff,#b9bdba)}
+button[aria-pressed=true]{background:#1b1b1b;color:#fff}
+:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
+.ctl{display:grid;gap:16px}.cells{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=range]{width:100%;height:44px;accent-color:#fff}
+output{font-weight:700}.say{font-size:19px;font-weight:600;min-height:3.1em;margin:0}
+.pcb{background:#07532f;color:#effff5}.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:1120px;height:auto;font:600 13px Barlow,Arial,sans-serif}
+svg .w{fill:none;stroke:#8fe3b5;stroke-width:2}svg .c{fill:#07532f;stroke:#effff5;stroke-width:2}svg text{fill:#effff5}
+svg .dot{fill:#8fe3b5}svg .on{stroke:#ffd84a}svg .lit{fill:#ff3b30}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--rule)}
+ol,ul{margin:0;padding-left:1.3em}li{margin-bottom:10px;max-width:72ch}
+.chk{background:light-dark(#ececea,#262120)}b.k{color:var(--acc)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;margin:6px 0 24px}.nums b{display:block;font:700 40px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--acc)}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.panel{gap:10px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600}}
+</style></head><body>
+
+<section class="band hero"><div class="in">
+<h1>Allarme nautico a quattro celle</h1>
+<p>Ricostruzione della centralina San Giorgio S.E.I.N. (scheda CAS01 / CS81B1, componenti datati 1983-84). Chiudi una cella: si accende la sua spia, scatta il relè, suona il cicalino.</p>
+<div class="two">
+<div class="panel">
+ <div><div class="lamp" id="l0"></div>CELLA 1</div>
+ <div class="horn" id="horn" role="img" aria-label="Cicalino"></div>
+ <div><div class="lamp" id="l2"></div>CELLA 3</div>
+ <div><div class="lamp" id="l1"></div>CELLA 2</div>
+ <div>TEST (tieni premuto)<div class="sw" id="tests"></div><div style="margin-top:12px"><button id="pw" aria-pressed="true">ON / OFF</button></div></div>
+ <div><div class="lamp" id="l3"></div>CELLA 4</div>
+</div>
+<div class="ctl">
+ <p class="say" id="say" aria-live="polite"></p>
+ <div class="cells" id="cells"></div>
+ <label for="trim">Trimmer 5 kΩ: <output id="tv"></output> sul comune celle
+ <input type="range" id="trim" min="0" max="100" value="50"></label>
+ <div><button id="snd" aria-pressed="false">Suono</button></div>
+</div></div></div></section>
+
+<section class="band pcb"><div class="in">
+<h2>Schema elettrico</h2>
+<p>I fili gialli seguono lo stato del pannello qui sopra. I numeri nei cerchi sono i morsetti.</p>
+<div class="scroll"><svg id="sch" viewBox="0 0 1290 735" role="img" aria-label="Schema: alimentatore stabilizzato, quattro canali Darlington con spia, OR a diodi verso il relè, contatto che alimenta cicalino e morsetto 7"></svg></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Come funziona</h2>
+<div class="nums"><div><b>24 V</b>alimentazione di bordo</div><div><b>16 mA</b>a riposo</div><div><b>220 mA</b>con una cella in allarme</div><div><b>36 ms</b>ritardo di rilascio del relè</div></div>
+<div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">
+<div><h3>Alimentatore</h3><p>D1, R1, lo zener e il TIP3055 danno circa 11,5 V stabili. R2 e il trimmer ne ricavano la tensione inviata a tutte le celle dal comune (morsetti 4, 6, 10, 12).</p></div>
+<div><h3>Quattro canali uguali</h3><p>Quando la cella conduce, la tensione passa dal comune all'ingresso e fa condurre due 2N1711 in Darlington, che accendono la spia. Il condensatore da 0,1 µF filtra i disturbi. Le levette TEST simulano la cella chiusa.</p></div>
+<div><h3>Allarme comune</h3><p>Un diodo per canale porta il segnale al relè. R3 da 150 Ω adatta la bobina da 12 V alla rete da 24 V. Il contatto alimenta il cicalino e il morsetto 7, utile per una sirena esterna.</p></div>
+</div>
+<p>Valori da simulazione SPICE, con zener da 12 V e lampade da 3 W ipotizzati. Con il trimmer a metà il relè scatta con una cella fino a circa 100 kΩ e non scatta a 220 kΩ. Sotto circa 1,4 V sul comune, invece, l'allarme non scatta più, nemmeno con il TEST.</p>
+</div></section>
+
+<section class="band chk"><div class="in">
+<h2>Da controllare sull'originale</h2>
+<ul>
+<li><b class="k">Manca l'interruttore ON/OFF.</b> Il foro nel pannello è vuoto e i suoi due fili (rosso e arancio) sono liberi: così com'è, la scheda non riceve corrente. Serve un deviatore a leva da almeno 3 A, tra il morsetto 1 e il fusibile.</li>
+<li><b class="k">Valore dello zener.</b> La sigla non si legge. Misura la tensione ai capi di C2 con la scheda alimentata: io ho ipotizzato 12 V.</li>
+<li><b class="k">Resistenza rossa R3.</b> Le fasce sembrano arancioni, ma 150 Ω (marrone-verde-marrone) è l'unico valore che torna con relè da 12 V e rete da 24 V. Misurala con un capo dissaldato.</li>
+<li><b class="k">Negativo sul morsetto 2.</b> La pista che parte dalla piazzola 2 non si vede. Controlla la continuità tra morsetto 2, morsetto 8 e il negativo del cicalino.</li>
+<li><b class="k">Collegamento dei 2N1711.</b> Le piste sotto i transistor sono nascoste: il Darlington è dedotto da ciò che le circonda.</li>
+<li><b class="k">Fusibile e lampade.</b> La portata del fusibile e la potenza delle lampadine non si leggono.</li>
+<li><b class="k">Tipo di cella.</b> Le foto non dicono che cosa rilevasse. L'ingresso accetta un contatto pulito (galleggiante, pressostato) o un sensore la cui resistenza scende in allarme.</li>
+</ul></div></section>
+
+<section class="band"><div class="in">
+<h2>Componenti</h2>
+<table class="stack"><thead><tr><th>Sigla<th>Pezzi<th>Originale<th>Da comprare oggi</tr></thead><tbody id="bom"></tbody></table>
+</div></section>
+
+<section class="band chk"><div class="in">
+<h2>Collegamenti</h2>
+<p>Ogni riga è un unico nodo: tutti i punti elencati vanno uniti tra loro. Basta questa tabella per montarlo su millefori.</p>
+<table class="stack"><thead><tr><th>Nodo<th>Punti da unire</tr></thead><tbody id="nets"></tbody></table>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Montaggio e collaudo</h2>
+<ol>
+<li>Monta l'alimentatore: S1, F1, D1, R1, DZ1, C1, C2, Q9, R2, RV1. Alimenta a 24 V da un alimentatore da banco limitato a 100 mA. Devi leggere circa 11,5 V sull'emettitore di Q9 e, ruotando il trimmer, da 0 a 11 V sul comune.</li>
+<li>Regola il trimmer a circa 5,5 V.</li>
+<li>Monta il canale 1 con la sua lampada e porta il limite a 500 mA. Unendo i morsetti 3 e 4 la spia si accende e sulla lampada misuri circa 23 V.</li>
+<li>Aggiungi relè, R3, C3 e il diodo del canale 1. In allarme la bobina deve avere circa 11,5 V. Il positivo di C3 va verso R3.</li>
+<li>Monta gli altri tre canali e provali uno alla volta con il TEST: si accende solo la spia giusta, il cicalino suona sempre.</li>
+<li>Porta il limite a 1 A e attiva insieme tutti e quattro i canali. Controlla dopo dieci minuti che nulla scotti. R3 dissipa quasi 1 W: tienila sollevata dalla scheda.</li>
+<li>Monta il pannello: la scheda si fissa e si collega sui morsetti a vite delle quattro spie, quindi avvita bene tutti gli otto punti. Collega le celle, poi prova ciascuna azionando davvero il sensore. Se una cella lontana non fa scattare l'allarme, alza il trimmer.</li>
+</ol>
+<h3 style="margin-top:22px">Se la barca è a 12 V</h3>
+<p>Sostituisci R3 con un ponticello e usa lampade da 12 V. In simulazione il relè scatta con batteria a 12 e 14,4 V, mentre a 11 V non scatta più: con la batteria scarica resterebbe solo la spia. Anche a 24 V c'è un limite: sotto circa 20,5 V il relè può non scattare.</p>
+<h3>Uso a bordo</h3>
+<p>È una ricostruzione non certificata. Non usarla come unico allarme per gas, incendio o allagamento. Un filo interrotto verso una cella non viene segnalato: fai il TEST a ogni uscita e, periodicamente, prova anche i sensori. Metti un fusibile vicino alla batteria e proteggi la scheda con vernice isolante.</p>
+</div></section>
+
+<script>{
+const $=i=>document.getElementById(i),N=[3,5,9,11],M=[4,6,10,12];
+const cell=[0,0,0,0],test=[0,0,0,0];let pw=1,snd=0,ac,osc;
+const rows=(id,a)=>$(id).innerHTML=a.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+rows('bom',[
+['Q1-Q8','8','2N1711 (TO-39)','2N1711 o BD139 (piedinatura diversa)'],
+['Q9','1','TIP3055','TIP3055 o TIP31C'],
+['D1-D5','5','1N4007','1N4007'],
+['DZ1','1','Zener, sigla illeggibile','1N4742A, 12 V 1 W (ipotesi)'],
+['R1','1','820 Ω','820 Ω 1/2 W'],
+['R2','1','220 Ω','220 Ω 1/4 W'],
+['R3','1','150 Ω di potenza','150 Ω 3 W a filo'],
+['R4-R7','4','4,7 kΩ','4,7 kΩ 1/4 W'],
+['RV1','1','Beckman 89P, 5 kΩ','Trimmer multigiri 5 kΩ (tipo 3296 o 3006P)'],
+['C1-C3','3','100 µF 35 V (C3 dietro lo zoccolo)','100 µF 50 V 105 °C'],
+['C4-C7','4','0,1 µF 250 V','0,1 µF 100 V o più, poliestere'],
+['K1','1','Omron MY2, 12 V CC, 160 Ω','Omron MY2 12 V CC con zoccolo'],
+['BZ1','1','Mallory Sonalert SC628, 6-28 V','SC628 o cicalino 24 V CC con oscillatore interno'],
+['LP1-LP4','4','Spie rosse quadrate','Spie rosse 24 V CC, massimo 3 W'],
+['F1','1','5 × 20 mm, valore illeggibile','1 A ritardato (più il carico su 7)'],
+['S1','1','Mancante','Deviatore a leva ON/OFF, 3 A 24 V CC'],
+['S2, S3','2','Deviatori TEST','Deviatore (ON)-OFF-(ON) con ritorno al centro'],
+['X1','1','Morsettiera 12 poli','Morsettiera a barriera 12 poli']]);
+rows('nets',[
+['Ingresso +24 V','Morsetto 1, S1'],
+['S1 - F1','Altro capo di S1, F1'],
+['+24 V protetto','Altro capo di F1, anodo D1, un capo di LP1-LP4, R3, comune del contatto di K1 (piedino 9 o 12)'],
+['Dopo D1','Catodo D1, R1, collettore Q9'],
+['Riferimento','R1, base Q9, catodo DZ1, + di C2'],
+['11,5 V','Emettitore Q9, + di C1, R2'],
+['Regolazione','R2, estremo alto di RV1'],
+['Comune celle','Cursore di RV1, morsetti 4, 6, 10, 12, centrale di S2 e S3'],
+['Ingressi celle','Cella 1: morsetto 3, R4, S2-C1. Cella 2: 5, R5, S2-C2. Cella 3: 9, R6, S3-C3. Cella 4: 11, R7, S3-C4'],
+['Basi (per ogni canale)','Resistenza da 4,7 kΩ, condensatore da 0,1 µF, base del primo 2N1711'],
+['Interno Darlington','Emettitore del primo 2N1711, base del secondo'],
+['Spia (per ogni canale)','Collettori dei due 2N1711, altro capo della lampada, catodo del diodo D2-D5'],
+['Bobina, lato +','R3, piedino 14 di K1, + di C3'],
+['Bobina, lato -','Piedino 13 di K1, - di C3, anodi D2-D5'],
+['Uscita allarme','Contatto NA di K1 (piedino 5 o 8, stesso polo del comune), + di BZ1, morsetto 7'],
+['Negativo','Morsetti 2 e 8, anodo DZ1, - di C1 e C2, estremo basso di RV1, C4-C7, emettitori dei secondi 2N1711, - di BZ1']]);
+$('tests').innerHTML=[0,1,2,3].map(i=>`<button id="t${i}">C${i+1}</button>`).join('');
+$('cells').innerHTML=[0,1,2,3].map(i=>`<button id="c${i}" aria-pressed="false">Chiudi cella ${i+1}</button>`).join('');
+// schema
+const w=(d,k='')=>`<path class="w" ${k?`data-k="${k}"`:''} d="${d}"/>`,dot=(x,y)=>`<circle class="dot" cx="${x}" cy="${y}" r="4"/>`,
+t=(x,y,s,a='start')=>`<text x="${x}" y="${y}" text-anchor="${a}">${s}</text>`,
+R=(x,y,s)=>`<rect class="c" x="${x-7}" y="${y-20}" width="14" height="40"/>`+t(x+12,y+5,s),
+C=(x,y,s,k)=>`<path d="M${x} ${y-5}V${y+5}" stroke="#07532f" stroke-width="5"/><path class="c" d="M${x-11} ${y-5}h22M${x-11} ${y+5}h22"/>`+t(x+14,y+5,s)+(k?t(x-13,y-8,'+','middle'):''),
+D=(x,y,s,dir=1,z='')=>`<path class="c" d="M${x-9} ${y-8*dir}h18L${x} ${y+8*dir}ZM${x-9} ${y+8*dir}h18${z}"/>`+t(x+13,y+5,s),
+Q=(x,y,s)=>`<path class="c" d="M${x} ${y-14}v28M${x} ${y-5}l15-10M${x} ${y+5}l15 10"/><path d="M${x+15} ${y+15}l-9-1 5-7z" fill="#effff5"/>`+(s?t(x+20,y+5,s):''),
+T=(x,y,n)=>`<circle class="c" cx="${x}" cy="${y}" r="13"/>`+t(x,y+5,n,'middle');
+let s=w('M43 60H1175','p')+w('M43 430H1230')+T(30,60,1)+T(30,430,2)+t(18,95,'+24 V')+t(18,465,'0 V')
++`<path d="M62 60H92" stroke="#07532f" stroke-width="6"/><path id="s1" class="c" d="M62 60L92 60"/>`+t(77,40,'S1','middle')+`<rect class="c" x="112" y="52" width="38" height="16"/>`+t(131,40,'F1','middle')
++w('M190 60V230','p')+w('M190 230V430')+D(190,95,'D1')+dot(190,60)+w('M190 130H285V215','p')+dot(190,130)+R(190,175,'R1 820')
++dot(190,230)+w('M190 230H270')+D(190,330,'DZ1',-1,'l0 5')+w('M245 230V430')+dot(245,230)+C(245,365,'C2',1)+Q(270,230,'Q9')
++w('M285 245V270H365V430')+w('M325 270V430')+dot(325,270)+C(325,330,'C1',1)+R(365,302,'R2 220')+R(365,375,'')+t(352,416,'RV1 5k','end')
++w('M400 375V560H980','c')+w('M374 375H400','c')+`<path d="M373 375l9-5v10z" fill="#effff5"/>`+[190,245,325,365].map(x=>dot(x,430)).join('')
++w('M560 170H1030V260H1110','r')+t(390,563,'comune celle','end');
+for(let i=0;i<4;i++){const x=420+i*150,k='a'+i;s+=
+w(`M${x+100} 60V335`,k)+dot(x+100,60)+w(`M${x+100} 365V430`,k)+dot(x+100,430)
++`<circle class="c" id="sl${i}" cx="${x+100}" cy="110" r="17"/><path class="c" style="fill:none" d="M${x+88} 98l24 24M${x+112} 98l-24 24"/>`+t(x+78,115,'LP'+(i+1),'end')
++w(`M${x+140} 170V230H${x+100}`,k)+dot(x+140,170)+dot(x+100,230)+D(x+140,200,'')+t(x+126,190,'D'+(i+2),'end')
++w(`M${x+70} 285V250H${x+100}`,k)+dot(x+100,250)+w(`M${x+70} 315V350H${x+85}`,k)
++w(`M${x+8} 300H${x+55}`,k)+w(`M${x+8} 300V430`)+dot(x+8,430)+dot(x+30,300)+C(x+8,400,'')+t(x+36,415,'C'+(i+4))
++w(`M${x+30} 300V627`,k)+R(x+30,350,'R'+(i+4)).replace(`x="${x+42}" y="355"`,`x="${x+42}" y="385"`)+Q(x+55,300,'')+Q(x+85,350,'')+t(x+50,278,'Q'+(2*i+1),'end')+t(x+120,355,'Q'+(2*i+2))
++dot(x+30,480)+w(`M${x+30} 480H${x+70}V505`,k)+w(`M${x+70} 535V560`,'c')+dot(x+70,560)+`<path class="c" id="st${i}" d="M${x+70} 535L${x+86} 507"/>`+t(x+92,525,'TEST')
++w(`M${x+110} 560V627`,'c')+dot(x+110,560)+w(`M${x+30} 653V690H${x+50}`,k)+w(`M${x+110} 653V690H${x+90}`,'c')
++T(x+30,640,N[i])+T(x+110,640,M[i])+`<rect class="c" stroke-dasharray="4 3" id="sc${i}" x="${x+42}" y="676" width="56" height="28"/>`+t(x+70,695,'cella '+(i+1),'middle')}
+s+=w('M1060 60V260','r')+dot(1060,60)+R(1060,105,'R3 150')+w('M1060 145H1110V260','r')+dot(1060,145)+dot(1060,260)+`<rect class="c" x="1042" y="185" width="36" height="34"/>`+t(1060,207,'K1','middle')+C(1110,205,'C3',1)
++w('M1175 60V180','p')+w('M1175 210V430','r')+`<path class="c" id="sk" d="M1175 210L1191 182"/>`+t(1197,200,'K1')+w('M1175 290H1227','r')+dot(1175,290)+dot(1175,430)+`<circle class="c" cx="1175" cy="355" r="18"/>`+t(1175,360,'BZ1','middle')
++T(1240,290,7)+T(1240,430,8)+t(1240,325,'sirena +','middle')+t(1240,465,'sirena −','middle');
+$('sch').innerHTML=s;
+function draw(){
+ const p=+$('trim').value/100,v=11.52*5000*p/5220,ok=v>=1.4;
+ const cl=[0,1,2,3].map(i=>cell[i]||test[i]),a=cl.map(c=>pw&&c&&ok),any=a.some(Boolean);
+ $('tv').textContent=(pw?v:0).toFixed(1).replace('.',',')+' V';$('pw').setAttribute('aria-pressed',!!pw);$('pw').textContent=pw?'ON':'OFF';
+ a.forEach((o,i)=>{$('l'+i).classList.toggle('on',!!o);$('sl'+i).classList.toggle('lit',!!o);
+  $('c'+i).setAttribute('aria-pressed',!!cell[i]);$('c'+i).textContent=(cell[i]?'Apri':'Chiudi')+' cella '+(i+1);
+  const x=490+i*150;$('st'+i).setAttribute('d',`M${x} 535L${x+(test[i]?0:16)} ${test[i]?505:507}`)});
+ $('horn').classList.toggle('on',any);
+ $('sk').setAttribute('d',any?'M1175 210L1175 180':'M1175 210L1191 182');$('s1').setAttribute('d',pw?'M62 60L92 60':'M62 60L88 44');
+ document.querySelectorAll('#sch [data-k]').forEach(e=>{const k=e.dataset.k;e.classList.toggle('on',!!(k=='p'?pw:k=='c'?pw&&v>.2:k=='r'?any:a[+k[1]]))});
+ $('say').textContent=!pw?'Spento: nessuna cella è sorvegliata.':any?'Allarme cella '+a.map((o,i)=>o?i+1:0).filter(Boolean).join(', ')+'. Relè chiuso, 24 V sul morsetto 7.':cl.some(Boolean)?'Cella chiusa ma nessun allarme: la tensione del trimmer è troppo bassa.':'Sorveglianza attiva, nessun allarme.';
+ if(snd&&any&&!osc){osc=ac.createOscillator();const g=ac.createGain();g.gain.value=.05;osc.frequency.value=2900;osc.connect(g).connect(ac.destination);osc.start()}
+ if(osc&&!(snd&&any)){osc.stop();osc=null}
+}
+for(let i=0;i<4;i++){$('c'+i).onclick=()=>{cell[i]^=1;draw()};const b=$('t'+i),f=()=>{if(test[i]){test[i]=0;draw()}},n=()=>{test[i]=1;draw()};
+ b.onpointerdown=n;['pointerup','pointerleave','pointercancel','blur','keyup'].forEach(e=>b.addEventListener(e,f));b.onkeydown=e=>{if((e.key==' '||e.key=='Enter')&&!e.repeat)n()}}
+$('pw').onclick=()=>{pw^=1;draw()};$('trim').oninput=draw;
+$('snd').onclick=()=>{try{ac??=new AudioContext();ac.resume();snd^=1}catch{}$('snd').setAttribute('aria-pressed',!!snd);draw()};
+const start=d=>{if(d&&d.cell){d.cell.forEach((v,i)=>cell[i]=v);pw=d.pw;$('trim').value=d.trim}else cell[0]=1;draw()},h=window.claude?.hot;
+h?.snapshot?.(()=>({cell,pw,trim:$('trim').value}));h?.ready?h.ready(start):start(h?.data);
+document.querySelectorAll('.stack td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent);
+}</script></body></html>

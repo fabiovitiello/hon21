@@ -1,0 +1,105 @@
+* Allarme 4 celle CAS01 / CS81B1 - ricostruzione dalle foto
+* Ipotesi: zener 12 V, lampade 24 V 3 W, bobina 160 ohm, contatto rele con soglie 9.6 V / 1.2 V
+.param VBAT=24 R3V=150 RL=192 RC1=1e9 POS=0.5
+VBAT  t1 0 {VBAT}
+RSW   t1 f1 0.02
+RFUSE f1 vp 0.1
+* --- alimentatore stabilizzato ---
+D1 vp vd D4007
+R1 vd zb 820
+DZ1 0 zb DZ12
+C2 zb 0 100u
+Q9 vd zb vr QTIP3055
+C1 vr 0 100u
+R2 vr pt 220
+RV1A pt com {5k*(1-POS)+1}
+RV1B com 0 {5k*POS+1}
+* --- cella 1 comandata nel tempo, celle 2-4 aperte ---
+VT ct 0 PULSE(0 1 50m 1u 1u 150m 1)
+SC1 com ca ct 0 SWC
+RCELL ca in1 {RC1}
+.subckt canale in lamp vp orb
+R in b1 4.7k
+C b1 0 0.1u
+QA lamp b1 e1 Q2N1711
+QB lamp e1 0 Q2N1711
+RL vp lamp {RL}
+D orb lamp D4007
+.ends
+X1 in1 l1 vp orb canale
+X2 in2 l2 vp orb canale
+X3 in3 l3 vp orb canale
+X4 in4 l4 vp orb canale
+RT2 in2 0 1e9
+RT3 in3 0 1e9
+RT4 in4 0 1e9
+* --- rele' MY2 12 V e uscita ---
+R3 vp k13 {R3V}
+RK k13 orb 160
+C3 k13 orb 100u
+SK vp t7 k13 orb SWK
+RBUZ t7 0 2k
+.model SWC SW(VT=0.5 RON=1 ROFF=1e12)
+.model SWK SW(VT=5.4 VH=4.2 RON=0.05 ROFF=1e9)
+.model D4007 D(IS=7n N=1.8 RS=0.034 BV=1000)
+.model DZ12 D(IS=1n N=1.5 BV=12 IBV=10m RS=5)
+.model Q2N1711 NPN(IS=1e-14 BF=100 VAF=100 IKF=0.5 RB=5 RC=0.8 CJC=15p CJE=50p TF=1n)
+.model QTIP3055 NPN(IS=1e-12 BF=60 VAF=100 IKF=4)
+.control
+let k=0
+foreach rc 100 10k 47k 100k 220k 470k 1meg 4.7meg
+ alterparam RC1=$rc
+ reset
+ tran 0.1m 400m 0 0.1m
+ meas tran vreg find v(vr) at=190m
+ meas tran vcom find v(com) at=190m
+ meas tran vl1 find v(l1) at=190m
+ let vb1 = v(k13)-v(orb)
+ meas tran vcoil find vb1 at=190m
+ meas tran vout find v(t7) at=190m
+ echo "RCELL=$rc"
+end
+alterparam RC1=100
+reset
+tran 0.05m 400m 0 0.05m
+meas tran ton when v(t7)=12 rise=1
+meas tran toff when v(t7)=12 fall=1
+meas tran ibat find i(vbat) at=190m
+meas tran idle find i(vbat) at=40m
+meas tran vl2 find v(l2) at=190m
+foreach vb 20 22 28 30
+ alterparam VBAT=$vb
+ reset
+ tran 0.1m 400m 0 0.1m
+ meas tran vreg find v(vr) at=190m
+ let vb1 = v(k13)-v(orb)
+ meas tran vcoil find vb1 at=190m
+ echo "VBAT=$vb"
+end
+alterparam VBAT=24
+foreach p 0.05 0.1 0.15 0.2 0.3 1
+ alterparam POS=$p
+ reset
+ tran 0.1m 400m 0 0.1m
+ meas tran vcom find v(com) at=190m
+ meas tran vopen find v(com) at=40m
+ meas tran vl1 find v(l1) at=190m
+ echo "POS=$p"
+end
+alterparam POS=0.5
+* versione 12 V: R3 = ponticello, lampade 12 V 3 W
+foreach vb 11 12 14.4
+ alterparam VBAT=$vb
+ alterparam R3V=0.01
+ alterparam RL=48
+ reset
+ tran 0.1m 400m 0 0.1m
+ let vb1 = v(k13)-v(orb)
+ meas tran vcoil find vb1 at=190m
+ meas tran vl1 find v(l1) at=190m
+ meas tran vout find v(t7) at=190m
+ echo "12V: VBAT=$vb"
+end
+quit
+.endc
+.end
