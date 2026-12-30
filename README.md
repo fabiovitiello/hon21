@@ -11,6 +11,7 @@ Ricostruzione, ricavata da fotografie, di una centralina San Giorgio S.E.I.N. de
 - `pcb/verifica_pcb.py`: simula il circuito letto dalle piazzole della scheda; risultati in `verifica.txt`, controllo regole in `drc.txt`.
 - `pcb/genera_pcb.py`, `pcb/finisci_pcb.py`: rigenerano la scheda (piste con Freerouting 1.9: `.dsn` -> `.ses`).
 - `pcb/verifica_galleggianti.py`: prove con contatti brevi e cavi umidi; risultati in `verifica_galleggianti.txt`.
+- `pcb/verifica_tolleranze.py`: 500 schede con valori a caso entro le tolleranze, tensione e temperatura variabili; risultati in `verifica_tolleranze.txt`.
 - `simulazione/`: simulazione SPICE del circuito originale.
 
 La scheda non e' ancora stata costruita e provata. Progetto non certificato per la sicurezza a bordo.

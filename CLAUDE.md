@@ -31,7 +31,7 @@ Servono KiCad 7 con il modulo Python `pcbnew`, ngspice, Java e Freerouting 1.9. 
 1. `python3 genera_pcb.py`: componenti e reti, scrive `allarme.dsn`. Sovrascrive `allarme.kicad_pcb`: le modifiche fatte a mano in KiCad si perdono.
 2. `java -jar freerouting.jar -de allarme.dsn -do allarme.ses -mp 30`: piste.
 3. `python3 finisci_pcb.py`: importa le piste, piano di massa, `drc.txt`, Gerber.
-4. `python3 verifica_pcb.py > verifica.txt` e `python3 verifica_galleggianti.py > verifica_galleggianti.txt`.
+4. `python3 verifica_pcb.py > verifica.txt` e `python3 verifica_galleggianti.py > verifica_galleggianti.txt` e `python3 verifica_tolleranze.py > verifica_tolleranze.txt`.
 
 Risultato atteso: 0 violazioni e 0 piazzole scollegate in `drc.txt`, `TUTTO OK` in `verifica.txt`.
 

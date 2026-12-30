@@ -1,0 +1,3 @@
+schede sotto la curva di scatto Finder: nessuna
+500 schede, 2500 simulazioni, 0 schede con errori
+margine minimo sullo scatto del rele: 0.1 V (scheda 165: 21.1 V, 57 gradi)
