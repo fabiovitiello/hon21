@@ -1,0 +1,27 @@
+OK  85 C, modo D, dispersione tipica (1 nA)                        deriva olio 0.09 bar, acqua 0.6 C
+NB  85 C, modo D, dispersione massima di scheda tecnica (1 uA)     deriva olio 0.68 bar, acqua 4.7 C
+OK  85 C, modo S, dispersione tipica (1 nA)                        deriva olio 0.01 bar, acqua 0.1 C
+OK  85 C, modo S, dispersione massima di scheda tecnica (1 uA)     deriva olio 0.07 bar, acqua 0.4 C
+OK  40 schede con resistenze +-1% a caso, senza taratura           errore olio 0.05 bar, acqua 0.4 C
+OK  batteria da 12 a 30 V, lancette collegate                      scarto massimo 0.1 ohm
+OK  chiave inserita, motore fermo: olio e ricarica                 allarmi [1, 3]
+OK  motore in moto: nessun allarme                                 allarmi []
+OK  in moto, manca pressione olio                                  allarmi [1]
+OK  giri: segnale pulito, minimo                                   20 impulsi contati su 20
+OK  giri: disturbo 2 V picco 20 kHz, minimo                        20 impulsi contati su 20
+OK  giri: disturbo 2 V picco 20 kHz, regime                        20 impulsi contati su 20
+OK  giri: segnale pulito, massimo 1500 Hz                          20 impulsi contati su 20
+OK  giri: ondulazione 1 V picco 1 kHz, minimo                      20 impulsi contati su 20
+OK  giri: motore fermo, disturbo 1 V picco 20 kHz                  0 impulsi falsi
+OK  giri: motore fermo, disturbo 2 V picco 20 kHz                  0 impulsi falsi
+OK  giri: motore fermo, disturbo 4 V picco 20 kHz                  0 impulsi falsi
+NB  giri: motore fermo, disturbo 10 V picco 20 kHz                 721 impulsi falsi
+OK  sbalzo a 36 V per 1000 ms: tensione interna                    35.4 V
+OK  sbalzo a 58 V per 100 ms: tensione interna                     47.6 V
+NB  sbalzo a 58 V per 100 ms: energia su D2                        31 J contro circa 0,9 J ammessi
+OK  rete a 9 V                                                     5 V isolati = 5.00 V; 78L05 al massimo 0.22 W
+OK  rete a 12 V                                                    5 V isolati = 5.00 V; 78L05 al massimo 0.45 W
+OK  rete a 16 V                                                    5 V isolati = 5.00 V; 78L05 al massimo 0.75 W
+NB  24 V per errore su NET-S                                       D41 conduce 0.36 A: R70 a 1.3 W, D41 a 7 W, si bruciano
+OK  consumo a 24 V con ESP32 al massimo                            79 mA, fusibile da 1 A
+26 prove: NESSUN ERRORE - NB = limite noto

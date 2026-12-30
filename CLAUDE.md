@@ -50,6 +50,8 @@ Scheda separata dall'allarme, vedi il suo `README.md`. Decisioni:
 - Solo lettura: avviamento, arresto e chiave restano sui fili originali.
 - Lato motore 24 V, rete NMEA 2000 a 12 V, isolati da ISO1050; nessun rame nella barriera.
 - Protezioni degli ingressi con 1N4148, non BAT85: la loro dispersione falsava le letture.
+- R66 100k e C32 22 nF: con 330k e 2,2 nF un disturbo da 1 V a 20 kHz su W dava giri falsi a motore fermo.
+- Limite noto: D2 (P6KE36A) non regge un distacco di batteria con motore in moto. Vedi `pcb/verifica_estesa.txt`.
 - Ponticelli D/S: sensore alimentato dalla scheda oppure strumento di bordo ancora collegato.
 - Dato non tarato o sensore guasto = "non disponibile", mai zero.
 - Barca con due Iveco 8061 uguali a 24 V: due schede identiche, JP7 chiuso = SX, aperto = DX. Il progetto FNM AM40 a 12 V su Drive non riguarda questa scheda.

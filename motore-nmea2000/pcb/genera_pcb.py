@@ -76,10 +76,10 @@ cd('C8','100nF',68,37.6,'VP','GND')
 # --- contagiri: morsetto W dell'alternatore o pick-up sul volano
 y=52
 rh('R61','10k 0,6W',4,y,'WC','WN'); rh('R62','100k',4,y+3,'WN','VR'); d35('D6','1N4148',5,y+6,'WN','VR'); d35('D7','1N4148',5,y+9,'VR','WN')
-rh('R63','10k',4,y+12,'3V3A','VR'); rh('R64','10k',4,y+15,'VR','GND'); rh('R65','22k',4,y+18,'VR','VH'); rh('R66','330k',4,y+21,'VH','RPM'); rh('R67','4k7',4,y+24,'RPM','3V3')
+rh('R63','10k',4,y+12,'3V3A','VR'); rh('R64','10k',4,y+15,'VR','GND'); rh('R65','22k',4,y+18,'VR','VH'); rh('R66','100k',4,y+21,'VH','RPM'); rh('R67','4k7',4,y+24,'RPM','3V3')
 add('C31','1uF 100V film','Capacitor_THT','C_Rect_L7.2mm_W4.5mm_P5.00mm_FKS2_FKP2_MKS2_MKP2',5,82,0,two('W','WC'),(7.5,82))
 add('U4','LM393P','Package_DIP','DIP-8_W7.62mm_Socket_LongPads',5,46,90,{'1':'RPM','2':'WN','3':'VH','4':'GND','5':'GND','6':'VR','8':'5V'},(8.8,42.2))
-cd('C32','2,2nF',15.5,47.5,'WN','GND'); el('C33','10uF 50V',17,42.2,'VR','GND',(21,39.6)); cd('C34','100nF',15.5,37.3,'5V','GND')
+cd('C32','22nF',15.5,47.5,'WN','GND'); el('C33','10uF 50V',17,42.2,'VR','GND',(21,39.6)); cd('C34','100nF',15.5,37.3,'5V','GND')
 # --- spie e scelta motore
 def led(ref,val,x,y,a,rp): add(ref,val,'LED_THT','LED_D3.0mm',x,y,0,two('GND',a),rp)
 led('D8','LED verde 3 mm',108,40,'LV',(109.3,43)); led('D9','LED giallo 3 mm',116,40,'LG',(117.3,43))

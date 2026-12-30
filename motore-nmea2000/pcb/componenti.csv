@@ -23,13 +23,12 @@ Q.ta,Valore,Sigle,Impronta
 8,10k,R31 R32 R33 R34 R35 R36 R63 R64,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
 2,1N5819,D3 D40,D_DO-41_SOD81_P10.16mm_Horizontal
 1,"10k 0,6W",R61,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
-1,100k,R62,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+2,100k,R62 R66,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
 1,22k,R65,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
-1,330k,R66,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
 1,4k7,R67,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
 1,1uF 100V film,C31,C_Rect_L7.2mm_W4.5mm_P5.00mm_FKS2_FKP2_MKS2_MKP2
 1,LM393P,U4,DIP-8_W7.62mm_Socket_LongPads
-1,"2,2nF",C32,C_Disc_D5.0mm_W2.5mm_P5.00mm
+1,22nF,C32,C_Disc_D5.0mm_W2.5mm_P5.00mm
 1,LED verde 3 mm,D8,LED_D3.0mm
 1,LED giallo 3 mm,D9,LED_D3.0mm
 2,1k,R68 R69,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal

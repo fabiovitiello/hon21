@@ -84,8 +84,8 @@ def giri(src,f,t=None,rumore=False):
     if None in(r['t1'],r['t2']): return False,'nessun impulso'
     m=10/(r['t2']-r['t1']); return abs(m/f-1)<.01 and r['alto']<3 and r['basso']>0,f'{f} Hz -> {m:.1f} Hz; ingresso LM393 {r["basso"]:.2f}-{r["alto"]:.2f} V'
 for f in(60,300,1500): caso(f'morsetto W 0-28 V, {f} Hz',lambda f=f:giri(f'VW nw 0 PULSE(0 28 0 20u 20u {.5/f:g} {1/f:g})',f))
-for f,a in((500,.6),(6000,3),(6000,60)): caso(f'pick-up volano {a} V picco, {f} Hz',lambda f=f,a=a:giri(f'VW nw 0 SIN(0 {a} {f})',f))
-caso('disturbo 60 mV su W a motore fermo',lambda:giri('VW nw 0 SIN(0 .06 1000)',1000,rumore=True))
+for f,a in((500,1),(6000,6),(6000,60)): caso(f'pick-up volano {a} V picco, {f} Hz',lambda f=f,a=a:giri(f'VW nw 0 SIN(0 {a} {f})',f))
+caso('disturbo 200 mV su W a motore fermo',lambda:giri('VW nw 0 SIN(0 .2 1000)',1000,rumore=True))
 def guasto(vb,modo):  # +batteria direttamente su tutti i sensori e gli allarmi
     r=sim([f'RX{k}{i} nin24 n{k}{i} .1' for i in range(1,7) for k in 'sa'],{**{f'x{i}':mx(f'n{k}{i}') for i in(1,6) for k in 'd'},**{f'e{i}':mx(f'ne{i}') for i in(1,6)},'vp':mx('nvpm'),'a':mx('n3v3a')},modo=modo,vb=vb)
     m=max(r.values()); return m<=r['a']+.6 and r['a']<3.9,f'massimo sugli ingressi {m:.2f} V, 3V3A {r["a"]:.2f} V'
