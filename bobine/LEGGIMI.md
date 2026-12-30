@@ -18,9 +18,14 @@ Dalla riga di comando:
 ```
 python3 bobine.py esempi/helmholtz.json                        apre una configurazione
 python3 bobine.py esempi/solenoide.json --html campo.html      vista 3D in un file da inviare
+python3 bobine.py esempi/solenoide.json --html a.html --animazione   parte con la ricostruzione animata
 python3 bobine.py esempi/solenoide.json --csv asse.csv         campo lungo l'asse
 python3 bobine.py esempi/solenoide.json --testo --tensione 24 --frequenza 400
 ```
+
+## Ricostruzione animata
+
+Il pulsante **Ricostruzione animata**, nella scheda Vista, mostra in 33 secondi il filo che si avvolge, l'eventuale carico, la corrente, il campo e una sezione. Tempi e velocità della corrente sono rallentati per renderli visibili. La resistenza di carico è un disegno schematico: i suoi collegamenti non entrano nel calcolo del campo.
 
 ## Dati
 

@@ -681,8 +681,9 @@ def analizza(conf, punti_griglia=50000):
         fase0=-fase0,
         re=b64(np.column_stack([bg.real / scala, np.zeros(len(bg))]).clip(-6e4, 6e4), "<f2"),
         im=b64(np.column_stack([bg.imag / scala, np.zeros(len(bg))]).clip(-6e4, 6e4), "<f2"),
-        fili=[dict(p=b64(b.punti, "<f4"), a=b.a, nome=b.nome,
-                   I=[float(z.real), float(z.imag)]) for b, z in zip(bobine, ip)],
+        fili=[dict(p=b64(b.punti, "<f4"), a=b.a, nome=b.nome, c=b.pos.tolist(), asse=b.ruota[:, 2].tolist(),
+                   carico=r["carico"],
+                   I=[float(z.real), float(z.imag)]) for b, z, r in zip(bobine, ip, ris["bobine"])],
         linee=[dict(fase=fi, l=[dict(p=b64(l["p"], "<f4"), b=b64(l["b"] / scala, "<f4"), c=l["chiusa"])
                                 for l in s]) for fi, s in serie])
 
@@ -826,6 +827,7 @@ def main():
     p = argparse.ArgumentParser(description="Campo magnetico delle bobine in rame, in 3D.")
     p.add_argument("config", nargs="?", help="file JSON (vedi esempi/)")
     p.add_argument("--html", help="salva la vista 3D in questo file")
+    p.add_argument("--animazione", action="store_true", help="con --html: la pagina parte con la ricostruzione animata")
     p.add_argument("--csv", help="salva il campo lungo l'asse della prima bobina")
     p.add_argument("--testo", action="store_true", help="stampa solo i risultati")
     p.add_argument("--tensione", type=float, help="tensione efficace, V (toglie la corrente dal file)")
@@ -850,6 +852,7 @@ def main():
             print("Scritto", a.csv)
         if a.html:
             d = analizza(conf)
+            d["avvio"] = a.animazione
             with open(a.html, "w", encoding="utf-8") as fh:
                 fh.write(pagina(d, False))
             print(testo(d["ris"]) + f"\n\nScritto {a.html}")
