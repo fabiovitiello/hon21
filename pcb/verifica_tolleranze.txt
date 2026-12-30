@@ -1,0 +1,25 @@
+prove di verifica_pcb.py a 0 C: 33 su 33 superate
+prove di verifica_pcb.py a 55 C: 33 su 33 superate
+tolleranze casuali: batteria 21-28,8 V, resistenze 5% (R20 e 47 kohm nei galleggianti 1%), ingressi ULN +/-30%
+cavo umido 15 kohm a  0 C: falsi allarmi spia 11, sirena 11 su 40
+cavo umido 15 kohm a 27 C: falsi allarmi spia 24, sirena 21 su 40
+cavo umido 15 kohm a 55 C: falsi allarmi spia 31, sirena 29 su 40
+cavo umido 20 kohm a  0 C: falsi allarmi spia 0, sirena 0 su 40
+cavo umido 20 kohm a 27 C: falsi allarmi spia 2, sirena 2 su 40
+cavo umido 20 kohm a 55 C: falsi allarmi spia 14, sirena 11 su 40
+cavo umido 25 kohm a  0 C: falsi allarmi spia 0, sirena 0 su 40
+cavo umido 25 kohm a 27 C: falsi allarmi spia 0, sirena 0 su 40
+cavo umido 25 kohm a 55 C: falsi allarmi spia 1, sirena 1 su 40
+cavo umido 30 kohm a  0 C: falsi allarmi spia 0, sirena 0 su 200
+cavo umido 30 kohm a 27 C: falsi allarmi spia 0, sirena 0 su 200
+cavo umido 30 kohm a 55 C: falsi allarmi spia 0, sirena 0 su 200
+cavo umido 40 kohm a  0 C: falsi allarmi spia 0, sirena 0 su 40
+cavo umido 40 kohm a 27 C: falsi allarmi spia 0, sirena 0 su 40
+cavo umido 40 kohm a 55 C: falsi allarmi spia 0, sirena 0 su 40
+contatto 2 kohm a  0 C: spia 40, sirena 40 su 40
+contatto 2 kohm a 27 C: spia 40, sirena 40 su 40
+contatto 2 kohm a 55 C: spia 40, sirena 40 su 40
+contatto 5 kohm a  0 C: spia 40, sirena 40 su 40
+contatto 5 kohm a 27 C: spia 40, sirena 40 su 40
+contatto 5 kohm a 55 C: spia 40, sirena 40 su 40
+limite dichiarato, cavo umido da 30 kohm in su: TUTTO OK

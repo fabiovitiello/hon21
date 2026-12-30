@@ -9,7 +9,7 @@ Ricostruzione di una centralina San Giorgio S.E.I.N. degli anni 80 (CAS01 / CS81
 - Nessun transistor: un ULN2803A (non ULN2804A) su zoccolo. Per ogni cella due canali con ingressi in parallelo, uno per la spia e uno per il relè.
 - Niente trimmer: comune celle fisso a circa 12 V (R1 + DZ1).
 - Spie a LED da 24 V, non a filamento: lo spunto a freddo può superare i 500 mA per canale.
-- Filtro d'ingresso: ignora contatti fino a 0,1 s e cavi umidi da 15 kohm in su.
+- Filtro d'ingresso: ignora contatti fino a 0,1 s e cavi umidi da 30 kohm in su. Con valori nominali a 27 °C bastano 15 kohm, ma con tolleranze e a 55 °C sotto i 30 kohm sono possibili falsi allarmi: non dichiarare un limite più basso.
 - Controllo cavi: 47 kohm 1% in parallelo al contatto, dentro ogni galleggiante; U2 LM339 con soglia 0,45 V accende LG (LED giallo a pannello, nudo, senza resistenza) e D8-D11 (uno per cella). Il guasto non fa suonare il cicalino.
 - R8-R11 da 4,7 kohm: con 10 kohm la corrente di controllo rendeva l'ingresso troppo sensibile ai cavi umidi.
 - Morsettiera J1: conservare la numerazione originale da 1 a 12.
@@ -31,9 +31,9 @@ Servono KiCad 7 con il modulo Python `pcbnew`, ngspice, Java e Freerouting 1.9. 
 1. `python3 genera_pcb.py`: componenti e reti, scrive `allarme.dsn`. Sovrascrive `allarme.kicad_pcb`: le modifiche fatte a mano in KiCad si perdono.
 2. `java -jar freerouting.jar -de allarme.dsn -do allarme.ses -mp 30`: piste.
 3. `python3 finisci_pcb.py`: importa le piste, piano di massa, `drc.txt`, Gerber.
-4. `python3 verifica_pcb.py > verifica.txt` e `python3 verifica_galleggianti.py > verifica_galleggianti.txt`.
+4. `python3 verifica_pcb.py > verifica.txt` e `python3 verifica_galleggianti.py > verifica_galleggianti.txt`, `python3 verifica_tolleranze.py > verifica_tolleranze.txt`.
 
-Risultato atteso: 0 violazioni e 0 piazzole scollegate in `drc.txt`, `TUTTO OK` in `verifica.txt`.
+Risultato atteso: 0 violazioni e 0 piazzole scollegate in `drc.txt`, `TUTTO OK` in `verifica.txt` e in `verifica_tolleranze.txt`.
 
 Dopo una modifica aggiornare a mano anche: `PARTI` in `modello3d.js` (posizioni delle piazzole), `scheda-sopra.jpg`, `scheda-sotto.jpg`, e in `index.html` schema, componenti, nodi e montaggio.
 
