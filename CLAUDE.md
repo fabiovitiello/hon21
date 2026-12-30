@@ -34,6 +34,8 @@ Risultato atteso: 0 violazioni e 0 piazzole scollegate in `drc.txt`, `TUTTO OK` 
 
 Dopo una modifica aggiornare a mano anche: `PARTI` in `modello3d.js` (posizioni delle piazzole), `scheda-sopra.jpg`, `scheda-sotto.jpg`, e in `index.html` schema, componenti, nodi e montaggio.
 
+Poi rigenerare `documentazione.pdf` con `genera_pdf.js` (istruzioni in testa al file) e aggiornare i testi propri del PDF, compresa la tabella delle prove.
+
 ## Pagina
 
 HTML e JavaScript senza compilazione; three.js r128 da CDN. Provarla con `python3 -m http.server`, su computer e a 390 px di larghezza.
