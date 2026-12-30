@@ -52,4 +52,5 @@ Scheda separata dall'allarme, vedi il suo `README.md`. Decisioni:
 - Protezioni degli ingressi con 1N4148, non BAT85: la loro dispersione falsava le letture.
 - Ponticelli D/S: sensore alimentato dalla scheda oppure strumento di bordo ancora collegato.
 - Dato non tarato o sensore guasto = "non disponibile", mai zero.
-- Mai costruita. Sensori, morsetto W e numero di motori della barca non sono noti.
+- Barca con due Iveco 8061 uguali a 24 V: due schede identiche, JP7 chiuso = SX, aperto = DX. Il progetto FNM AM40 a 12 V su Drive non riguarda questa scheda.
+- Mai costruita. Sensori, morsetto W e schermo in plancia non sono noti; non ci sono foto del motore.
