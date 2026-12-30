@@ -671,9 +671,14 @@ def analizza(conf, punti_griglia=50000):
             fasi = math.pi * np.arange(12) / 12
             cor = (ip[None] * np.exp(1j * fasi[:, None])).real
             serie = list(zip(fasi.tolist(), traccia(p, bobine, cor, centro, mezzi, 260)))
-    xc = campo(centro[None], bobine)[:, 0]
+    mezzo = np.mean([b.punti.mean(0) if b.d.get("forma") == "punti" else b.pos for b in bobine], 0)
+    xc = campo(mezzo[None], bobine)[:, 0]           # punto medio fra i centri delle bobine
     bc = np.einsum("k,ki->i", ip, xc)
+    # al centro B descrive un'ellisse: se è quasi un cerchio il campo ruota invece di invertirsi
+    ruota = np.cross(bc.real, bc.imag)
+    minore = math.sqrt(max(0, np.sum(np.abs(bc) ** 2) - abs(np.sum(bc * bc))) / 2)
     ris["campo"] = dict(
+        minore=minore, piano=int(np.argmax(np.abs(ruota))),
         centro=float(math.sqrt((np.sum(np.abs(bc) ** 2) + abs(np.sum(bc * bc))) / 2)),
         massimo=float(massimo.max()) if viva else 0.0)
     return dict(
@@ -725,7 +730,7 @@ def testo(r):
                      f"rendimento {t['rendimento']:.1%}")
     if "campo" in r:
         c = r["campo"]
-        fuori.append(f"\nCampo al centro della scena {si(c['centro'], 'T')}" + (" di picco" if r["f"] else ""))
+        fuori.append(f"\nCampo al centro delle bobine {si(c['centro'], 'T')}" + (" di picco" if r["f"] else ""))
     fuori += [f"\nATTENZIONE: {n}" for n in r["note"]]
     return "\n".join(fuori)
 
