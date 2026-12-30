@@ -37,6 +37,8 @@ Risultato atteso: 0 violazioni e 0 piazzole scollegate in `drc.txt`, `TUTTO OK` 
 
 Dopo una modifica aggiornare a mano anche: `PARTI` in `modello3d.js` (posizioni delle piazzole), `scheda-sopra.jpg`, `scheda-sotto.jpg`, e in `index.html` schema, componenti, nodi e montaggio.
 
+Se cambiano posizioni, piste o componenti, rifare anche le immagini in `foto/` (vedi `foto/LEGGIMI.md`): sono rendering, non presentarle mai come fotografie.
+
 Poi rigenerare `documentazione.pdf` con `genera_pdf.js` (istruzioni in testa al file) e aggiornare i testi propri del PDF, compresa la tabella delle prove.
 
 ## Pagina

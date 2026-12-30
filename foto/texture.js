@@ -1,0 +1,2 @@
+const {chromium}=require('playwright'),fs=require('fs');const S=process.env.LAVORO+'/';(async()=>{const b=await chromium.launch();
+await Promise.all(['F.Cu','F.Mask','F.SilkS','B.Cu','B.Mask'].map(async l=>{const p=await b.newPage({viewport:{width:4000,height:3600}});let s=fs.readFileSync(S+'L'+l+'.svg','utf8');s=s.slice(s.indexOf('<svg'));await p.setContent('<style>body{margin:0;background:#fff}svg{width:4000px;height:3600px}</style>'+s);await p.screenshot({path:S+'ren/'+l+'.png'})}));await b.close()})()
