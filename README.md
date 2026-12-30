@@ -4,6 +4,7 @@ Ricostruzione, ricavata da fotografie, di una centralina San Giorgio S.E.I.N. de
 
 - `index.html`: pannello interattivo, modello 3D (`modello3d.js`), schema, circuito stampato, componenti, montaggio. Va aperta da un server web, per esempio `python3 -m http.server`.
 - `documentazione.pdf`: tutta la documentazione da stampare, con la scheda in scala 1:1. Si rigenera con `genera_pdf.js`.
+- `lista-spesa.pdf`: componenti da comprare, con quantità e ricambi.
 - `pcb/allarme.kicad_pcb`: circuito stampato (KiCad 7), 100 x 90 mm, 2 strati, revisione 4: ULN2803A al posto dei transistor, LM339 per il controllo dei cavi interrotti.
 - `pcb/allarme-gerber.zip`: file da inviare al produttore.
 - `pcb/verifica_pcb.py`: simula il circuito letto dalle piazzole della scheda; risultati in `verifica.txt`, controllo regole in `drc.txt`.
