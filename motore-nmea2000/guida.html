@@ -17,6 +17,20 @@
 <tr><td>A1</td><td>Contatto bassa pressione olio</td></tr><tr><td>A2</td><td>Contatto alta temperatura acqua</td></tr><tr><td>A3</td><td>D+ dell'alternatore, lato spia ricarica</td></tr><tr><td>A4</td><td>Contatto bassa pressione invertitore</td></tr><tr><td>A5</td><td>Contatto basso livello liquido refrigerante</td></tr><tr><td>A6</td><td>Contatto acqua nel gasolio</td></tr>
 <tr><td>CAN L, CAN H, NET-C, NET-S (J4)</td><td>Cavo NMEA 2000: blu, bianco, nero, rosso. La calza va tagliata e isolata, oppure parcheggiata in “n.c.”, che non è collegato a nulla.</td></tr></table>
 <p>I contatti A devono chiudere <b>verso massa in allarme</b>. La spia originale può restare in parallelo. Un filo A staccato non viene segnalato: appare come “nessun allarme”.</p>
+<div style="break-before:page"></div><h2>Collegamenti di questa barca: due Iveco 8061 uguali, 24 V</h2>
+<p>Una scheda per motore, collegate allo stesso modo. Ogni scheda prende fili e negativo solo dal suo motore. Prima di lavorare: motori spenti, batterie staccate.</p>
+<table><tr><th>Morsetto</th><th>Filo</th><th>Note</th></tr>
+<tr><td>J1 +24</td><td>+24 V sotto chiave</td><td>Fusibile da 2 A alla partenza</td></tr>
+<tr><td>J1 -</td><td>Blocco motore</td><td>Vicino ai sensori</td></tr>
+<tr><td>W</td><td>Alternatore, filo che va al contagiri</td><td>In parallelo. Mai B+ né D+</td></tr>
+<tr><td>S1</td><td>Sensore pressione olio</td><td>In parallelo alla lancetta, JP1 su S</td></tr>
+<tr><td>S2</td><td>Sensore temperatura acqua</td><td>In parallelo alla lancetta, JP2 su S</td></tr>
+<tr><td>A1</td><td>Filo tra spia olio e pressostato</td><td>In parallelo alla spia, che resta</td></tr>
+<tr><td>A3</td><td>Filo tra spia ricarica e D+</td><td>In parallelo alla spia, che resta: di solito serve a eccitare l'alternatore</td></tr>
+<tr><td>S3-S6, A2, A4-A6</td><td>Vuoti</td><td>A2 è pronto per un termocontatto acqua che chiuda a massa</td></tr>
+<tr><td>JP7</td><td>Chiuso = SX, aperto = DX</td><td>Prima di accendere</td></tr>
+<tr><td>J4</td><td>NMEA 2000: CAN L blu, CAN H bianco, NET-C nero, NET-S rosso</td><td>Solo 12 V</td></tr></table>
+<p>I volt li misura la scheda sulla propria alimentazione. L'amperometro a zero centrale non si collega. A chiave inserita e motore fermo gli allarmi olio e ricarica compaiono anche sullo schermo: è normale, si spengono dopo l'avviamento.</p>
 <h2>Ponticelli</h2><table><tr><th>Ponticello</th><th>Posizione</th></tr>
 <tr><td>JP1-JP6, <b>S</b> (due poli a destra)</td><td>Lo <b>strumento di bordo resta collegato</b> al sensore. La scheda misura soltanto. È il modo consigliato per cominciare.</td></tr>
 <tr><td>JP1-JP6, <b>D</b> (due poli a sinistra)</td><td>Il sensore è collegato <b>solo</b> alla scheda, che lo alimenta a 3,3 V. Staccare prima lo strumento.</td></tr>

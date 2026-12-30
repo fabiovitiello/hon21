@@ -53,4 +53,6 @@ Scheda separata dall'allarme, vedi il suo `README.md`. Decisioni:
 - Ponticelli D/S: sensore alimentato dalla scheda oppure strumento di bordo ancora collegato.
 - Dato non tarato o sensore guasto = "non disponibile", mai zero.
 - Barca con due Iveco 8061 uguali a 24 V: due schede identiche, JP7 chiuso = SX, aperto = DX. Il progetto FNM AM40 a 12 V su Drive non riguarda questa scheda.
-- Mai costruita. Sensori, morsetto W e schermo in plancia non sono noti; non ci sono foto del motore.
+- Per motore: lancette giri (dall'alternatore), pressione olio, temperatura acqua, volt; spie olio e ricarica. Collegamenti in `guida.html`. Amperometro a zero centrale con shunt: non si collega.
+- Schermo scelto, da comprare: Raymarine i70s, alimentato dalla rete a 12 V.
+- Mai costruita. Resistenza dei sensori ed eventuale allarme temperatura acqua non sono noti; non ci sono foto del motore.
