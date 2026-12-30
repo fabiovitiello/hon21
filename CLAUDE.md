@@ -14,11 +14,12 @@ Ricostruzione di una centralina San Giorgio S.E.I.N. degli anni 80 (CAS01 / CS81
 - R8-R11 da 4,7 kohm: con 10 kohm la corrente di controllo rendeva l'ingresso troppo sensibile ai cavi umidi.
 - Morsettiera J1: conservare la numerazione originale da 1 a 12.
 - Scheda 100 x 90 mm, 2 strati, fori M3 a 91 x 81 mm.
+- Relè Finder 40.52.9.024.0000 verificato sulla scheda tecnica S40EN (VIII-2026): interassi, fori da 1,5 mm e contatti corretti; bobina 900 ohm, 17,5-36 V a 20 °C. L'impronta KiCad è numerata a specchio rispetto a Finder (11/14 = 21/24, A1 = A2): nessun effetto, il relè è simmetrico e la bobina non ha polarità.
+- Con 21 V di batteria la bobina riceve 19,2 V: scatto garantito fino a circa 40 °C.
 
 ## Ancora aperto
 
 - La scheda non è mai stata costruita né collaudata. Non scrivere che funziona dal vero: è solo simulata.
-- Piedinatura e tensioni del relè Finder 40.52.9.024.0000 da confermare sulla scheda tecnica.
 - Misure del pannello (185 x 110 mm) stimate dalle foto.
 - Il controllo cavi non rileva un galleggiante bloccato o un contatto ossidato.
 - L'originale ha dati ipotizzati: vedi "Da controllare sull'originale" in `index.html`.

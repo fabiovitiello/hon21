@@ -86,7 +86,7 @@ ol,ul{margin:0;padding-left:1.3em}li{margin-bottom:10px;max-width:72ch}
 <li>Un secondo integrato, LM339, sorveglia i cavi dei galleggianti. L'originale non si accorgeva di un filo interrotto.</li>
 <li>Non c'è più il trimmer: con i galleggianti non serve e, se starato, poteva impedire l'allarme.</li>
 <li>I fili arrivano su due morsettiere a vite. J1 conserva i numeri originali da 1 a 12; J2 va a spie, TEST, interruttore e cicalino. La scheda originale, invece, era avvitata direttamente alle spie.</li>
-<li>Il relè è da 24 V, quindi non serve più la resistenza di potenza che scaldava. R3 scende a 47 Ω e tiene la bobina sotto 26 V anche con le batterie in carica a 28,8 V.</li>
+<li>Il relè è da 24 V, quindi non serve più la resistenza di potenza che scaldava. R3 scende a 47 Ω. La bobina riceve da 19 a 27 V, dentro i limiti Finder (17,5-36 V a 20 °C).</li>
 <li>D6 protegge da sovratensioni e, facendo saltare il fusibile, da un'inversione di polarità. D7 assorbe i disturbi di una sirena sul morsetto 7.</li>
 <li>Ogni ingresso ha un condensatore da 220 µF e una resistenza da 4,7 kΩ, al posto del condensatore da 0,1 µF: l'originale suonerebbe anche per un contatto di 50 ms.</li>
 <li>Attorno ai quattro fori di fissaggio (3,2 mm, interassi 91 × 81 mm) non c'è rame, così le viti non toccano il negativo.</li>
@@ -207,6 +207,7 @@ rows('nets',[
 ['Bobina, lato +','R3, piedino A1 di K1'],
 ['Bobina, lato -','Piedino A2 di K1, piedini 17, 15, 13, 11 di U1'],
 ['Uscita allarme','Contatto NA di K1 (piedino 14), + di BZ1, morsetto 7, catodo D7'],
+['Nota su K1','Il relè è simmetrico. Nella numerazione Finder, vista dal lato saldature, i piedini usati risultano A2, A1, 21 e 24 invece di A1, A2, 11 e 14: il funzionamento è identico'],
 ['Negativo','Morsetti 2 e 8, piedino 9 di U1, piedino 12 di U2, anodi DZ1, DZ2, D6 e D7, - di C1 e C2, R21, - di C4-C7, R8-R11, - di BZ1']]);
 $('tests').innerHTML=[0,1,2,3].map(i=>`<button id="t${i}">C${i+1}</button>`).join('');
 $('cells').innerHTML=[0,1,2,3].map(i=>`<button id="c${i}" aria-pressed="false">Alza galleggiante ${i+1}</button>`).join('');
