@@ -1,0 +1,40 @@
+{
+ "collegamento": "indipendenti",
+ "frequenza_Hz": 20000,
+ "temperatura_C": 20,
+ "bobine": [
+  {
+   "nome": "Primario",
+   "forma": "spirale",
+   "raggio_mm": 15,
+   "spire": 14,
+   "strati": 1,
+   "passo_mm": 1.5,
+   "posizione_mm": [
+    0,
+    0,
+    -8
+   ],
+   "tensione_V": 12,
+   "corrente_A": 4,
+   "sezione_mm2": 1,
+   "isolante_mm": 0.05
+  },
+  {
+   "nome": "Secondario",
+   "forma": "spirale",
+   "raggio_mm": 15,
+   "spire": 14,
+   "strati": 1,
+   "passo_mm": 1.5,
+   "posizione_mm": [
+    0,
+    0,
+    8
+   ],
+   "sezione_mm2": 1,
+   "isolante_mm": 0.05,
+   "carico_ohm": 1.5
+  }
+ ]
+}

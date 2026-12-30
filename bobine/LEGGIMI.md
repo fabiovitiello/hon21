@@ -27,7 +27,7 @@ python3 bobine.py esempi/solenoide.json --testo --tensione 24 --frequenza 400
 - Forme: `solenoide`, `rettangolare`, `spirale`, `spirale_rettangolare`, `conica`, `toroide`, `punti` (percorso libero, coordinate in mm).
 - Filo: `sezione_mm2` oppure `diametro_mm` del rame, più `isolante_mm`. Senza `passo_mm` le spire sono serrate.
 - Disposizione: `posizione_mm` (centro), `asse` (direzione), `verso` (1 o -1).
-- `collegamento`: `serie`, `parallelo` o `indipendenti`. Se indipendenti, ogni bobina ha tensione, corrente e `fase_gradi` proprie, oppure `aperta: true`; `tensione_V: 0` significa in cortocircuito.
+- `collegamento`: `serie`, `parallelo` o `indipendenti`. Se indipendenti, ogni bobina ha tensione, corrente e `fase_gradi` proprie, oppure `carico_ohm` (una resistenza ai suoi capi: calcola tensione, corrente, potenza al carico e rendimento), oppure `aperta: true`; `carico_ohm: 0` significa in cortocircuito.
 - Tensione e corrente sono valori efficaci. Solo tensione: calcola la corrente. Solo corrente: calcola la tensione necessaria. Entrambe: la corrente è il limite dell'alimentatore.
 - `frequenza_Hz`: 0 per la corrente continua.
 
@@ -44,6 +44,7 @@ python3 bobine.py esempi/solenoide.json --testo --tensione 24 --frequenza 400
 - Capacità tra le spire e risonanza sono ignorate. Vicino alla frequenza di risonanza propria i valori non sono affidabili; l'avviso compare solo quando il filo è lungo rispetto alla lunghezza d'onda.
 - La prossimità suppone il campo uniforme nella sezione del filo: con spire serrate ad alta frequenza è una stima.
 - La nebbia e il piano di misura usano una griglia di circa 50 000 punti: a ridosso dei fili il campo risulta smussato. Per valori precisi sull'asse usare `--csv`.
+- Il carico è una resistenza pura, senza raddrizzatore né condensatori.
 - Il riscaldamento non è simulato: ci sono solo il calore prodotto e un avviso sulla densità di corrente.
 - Massimo 2000 spire in totale e 12 bobine.
 

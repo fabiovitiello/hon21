@@ -384,9 +384,9 @@ function risultati(){
   const t=r.totale;el("h2","Insieme");
   tab([["Campo massimo mostrato"+(f?" (picco)":""),si(r.campo.massimo,"T")],["Campo al centro"+(f?" (picco)":""),si(r.campo.centro,"T")],
     t.V!=null&&["Tensione",si(t.V,"V")],t.I!=null&&["Corrente",si(t.I,"A")],t.Z!=null&&["Impedenza",si(t.Z,"Ω")],t.L!=null&&["Induttanza",si(t.L,"H")],
-    f&&t.cosfi!=null&&["cos φ",num(t.cosfi,3)],["Calore nel rame",si(t.P,"W")],["Energia nel campo"+(f?" (media)":""),si(t.energia,"J")],["Frequenza",f?si(r.f,"Hz"):"continua"],r.delta&&["Profondità di pelle",num(r.delta,3)+" mm"],["Temperatura del rame",num(r.temp)+" °C"]]);
+    f&&t.cosfi!=null&&["cos φ",num(t.cosfi,3)],t.rendimento!=null&&["Potenza fornita",si(t.Pfornita,"W")],t.rendimento!=null&&["Potenza al carico",si(t.Pcarico,"W")],["Calore nel rame",si(t.P,"W")],t.rendimento!=null&&["Rendimento",num(t.rendimento*100,3)+" %"],["Energia nel campo"+(f?" (media)":""),si(t.energia,"J")],["Frequenza",f?si(r.f,"Hz"):"continua"],r.delta&&["Profondità di pelle",num(r.delta,3)+" mm"],["Temperatura del rame",num(r.temp)+" °C"]]);
   for(const b of r.bobine){el("h2",b.nome);
-    tab([["Corrente",si(b.I.m,"A")+g(b.I)],["Tensione",si(b.V.m,"V")+g(b.V)],["Densità di corrente",num(b.J,3)+" A/mm²"],["Induttanza",si(b.L,"H")],
+    tab([["Corrente",si(b.I.m,"A")+g(b.I)],["Tensione",si(b.V.m,"V")+g(b.V)],b.carico&&["Carico",si(b.carico,"Ω")],b.carico&&["Potenza al carico",si(b.Pcarico,"W")],["Densità di corrente",num(b.J,3)+" A/mm²"],["Induttanza",si(b.L,"H")],
       ["Resistenza in continua",si(b.Rdc,"Ω")],f&&["Resistenza a "+si(r.f,"Hz"),si(b.Rac,"Ω")],["Filo",num(b.lunghezza)+" m"],["Rame",num(b.sezione,3)+" mm², Ø "+num(b.diametro,3)+" mm"],["Peso del rame",si(b.peso*1e3,"g",3)]])}
   if(r.accoppiamenti.length){el("h2","Accoppiamento");tab(r.accoppiamenti.map(a=>[a.a+" con "+a.b,si(a.M,"H",3)+", k = "+num(a.k,3)]))}
   el("p","Valori efficaci, salvo dove è scritto picco. Bobine in aria, senza nucleo; capacità tra le spire non considerate.","piccolo");
@@ -416,7 +416,7 @@ function tre(o,k,nome,def){
 function modulo(){
   conf.collegamento??="serie";const ind=conf.collegamento==="indipendenti";
   const a=[scelta(conf,"collegamento","Collegamento",{serie:"In serie",parallelo:"In parallelo",indipendenti:"Indipendenti"},()=>{
-    if(conf.collegamento==="indipendenti")for(const b of conf.bobine)if(b.tensione_V==null&&b.corrente_A==null&&!b.aperta){b.tensione_V=conf.tensione_V;b.corrente_A=conf.corrente_A}
+    if(conf.collegamento==="indipendenti")for(const b of conf.bobine)if(b.tensione_V==null&&b.corrente_A==null&&!b.aperta&&b.carico_ohm==null){b.tensione_V=conf.tensione_V;b.corrente_A=conf.corrente_A}
     modulo()})];
   if(!ind)a.push(campo(conf,"tensione_V","Tensione (V)",{vuoto:"calcolata"}),campo(conf,"corrente_A","Corrente (A)",{vuoto:"calcolata"}));
   a.push(campo(conf,"frequenza_Hz","Frequenza (Hz)"),campo(conf,"temperatura_C","Temperatura rame (°C)"));
@@ -426,8 +426,14 @@ function modulo(){
   $("togli").disabled=conf.bobine.length<2;
   const f=b.forma,rett=f==="rettangolare"||f==="spirale_rettangolare",c=[];
   if(ind){
-    const l=document.createElement("label");l.className="spunta tutta";const s=document.createElement("input");s.type="checkbox";s.checked=!!b.aperta;s.onchange=()=>{b.aperta=s.checked;modificato();modulo()};l.append(s,"Non alimentata (circuito aperto)");c.push(l);
-    if(!b.aperta)c.push(campo(b,"tensione_V","Tensione (V)",{vuoto:"calcolata"}),campo(b,"corrente_A","Corrente (A)",{vuoto:"calcolata"}),campo(b,"fase_gradi","Fase (gradi)",{vuoto:"0"}));
+    const stato={x:b.aperta?"aperta":b.carico_ohm!=null?"carico":"alimentata"};
+    c.push(scelta(stato,"x","Che cosa è collegato",{alimentata:"Alimentatore",carico:"Resistenza di carico",aperta:"Niente (circuito aperto)"},()=>{
+      b.aperta=stato.x==="aperta";delete b.carico_ohm;
+      if(stato.x==="alimentata"){if(b.tensione_V==null&&b.corrente_A==null)b.tensione_V=12}else{delete b.tensione_V;delete b.corrente_A;delete b.fase_gradi}
+      if(stato.x==="carico")b.carico_ohm=2;
+      modulo()}));
+    if(stato.x==="carico")c.push(campo(b,"carico_ohm","Carico (Ω)"));
+    if(stato.x==="alimentata")c.push(campo(b,"tensione_V","Tensione (V)",{vuoto:"calcolata"}),campo(b,"corrente_A","Corrente (A)",{vuoto:"calcolata"}),campo(b,"fase_gradi","Fase (gradi)",{vuoto:"0"}));
   }
   c.push(campo(b,"nome","Nome",{testo:1,dopo:()=>$("quale").options[q].text=(q+1)+". "+b.nome}),
     scelta(b,"forma","Forma",FORME,()=>{
@@ -463,7 +469,7 @@ async function manda(dove){
 }
 function mostra(){daRifare=true;
   // si parte dall'istante in cui il campo è massimo
-  fase=alternata()&&D.linee.length?(D.linee[0].fase%(2*Math.PI)+2*Math.PI)%(2*Math.PI):0;costruisci();testiVista();risultati()}
+  fase=alternata()?(D.fase0%(2*Math.PI)+2*Math.PI)%(2*Math.PI):0;costruisci();testiVista();risultati()}
 $("calcola").onclick=async()=>{const r=await manda("/calcola");if(r){D=await r.json();mostra();$("calcola").textContent="Calcola"}};
 $("esporta").onclick=async()=>{const r=await manda("/html");if(r)scarica("campo-magnetico.html",await r.blob())};
 $("salva").onclick=()=>scarica("bobine.json",new Blob([JSON.stringify(conf,null,1)],{type:"application/json"}));

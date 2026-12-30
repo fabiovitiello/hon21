@@ -125,6 +125,21 @@ c["bobine"][1].update(aperta=False, tensione_V=0)
 b, e = calcola(c)
 prova("secondario in corto, tensione nulla", abs(e["ten"][1]), 0, 1e-9)
 prova("potenza fornita = calore", (e["ten"] @ e["cor"].conj()).real, (e["cor"].conj() @ e["R"] @ e["cor"]).real, 1e-6)
+zcc = e["cor"][1]
+del c["bobine"][1]["tensione_V"]
+for r in (0, 1.5, 1e9):
+    c["bobine"][1]["carico_ohm"] = r
+    b, e = calcola(c)
+    z, i = e["Z"], e["cor"]
+    prova(f"carico {r:g} ohm, impedenza riflessa sul primario", abs(e["ten"][0] / i[0]),
+          abs(z[0, 0] - z[0, 1]**2 / (z[1, 1] + r)), 1e-9)
+    prova(f"carico {r:g} ohm, corrente nel secondario", abs(i[1]), abs(z[0, 1] * i[0] / (z[1, 1] + r)), 1e-9)
+    prova(f"carico {r:g} ohm, legge di Ohm", abs(e["ten"][1] + r * i[1]), 0, 1e-6)
+    if r == 0:
+        prova("carico nullo = cortocircuito", abs(i[1]), abs(zcc), 1e-9)
+    t = B.riassunto(c, b, e)["totale"]
+    if r == 1.5:
+        prova("carico, potenza fornita dal primario", t["Pfornita"], (e["ten"][0] * i[0].conjugate()).real, 1e-6)
 c = json.load(open(os.path.join(B.CARTELLA, "esempi", "helmholtz.json")))
 c.update(corrente_A=None, tensione_V=10, frequenza_Hz=50, collegamento="parallelo")
 b, e = calcola(c)
@@ -144,10 +159,13 @@ for n in esempi:
 # configurazioni sbagliate: messaggio chiaro, non un arresto
 base = conf(raggio_mm=10)
 for nome, cambia in (("passo troppo piccolo", dict(spire=5, passo_mm=0.1)), ("raggio negativo", dict(raggio_mm=-1)),
+                     ("carico negativo", dict(carico_ohm=-1, _ind=1)), ("carico e tensione", dict(carico_ohm=1, tensione_V=1, _ind=1)),
                      ("forma sconosciuta", dict(forma="cubo")), ("asse nullo", dict(asse=[0, 0, 0])),
                      ("spire non numeriche", dict(spire="tante")), ("troppe spire", dict(spire=1e5))):
     c = copy.deepcopy(base)
     c["bobine"][0].update(cambia)
+    if "_ind" in cambia:
+        c["collegamento"] = "indipendenti"
     try:
         calcola(c)
         trovato = 0.0

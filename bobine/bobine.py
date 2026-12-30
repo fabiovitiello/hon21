@@ -388,6 +388,8 @@ def risolvi(conf, bobine, Z):
     modo = conf.get("collegamento", "serie")
     note = []
     if modo in ("serie", "parallelo"):
+        if any(b.d.get("carico_ohm") not in (None, "") for b in bobine):
+            note.append("Il carico viene ignorato: vale solo con bobine indipendenti.")
         v, i = facoltativo(conf, "tensione_V", minimo=0), facoltativo(conf, "corrente_A", minimo=0)
         if v is None and i is None:
             raise Errore("Indicare la tensione, la corrente o entrambe.")
@@ -409,24 +411,32 @@ def risolvi(conf, bobine, Z):
         raise Errore("«collegamento» può essere serie, parallelo o indipendenti.")
     cor, ten = np.zeros(n, complex), np.zeros(n, complex)
     nota_i, limiti = np.zeros(n, bool), np.full(n, np.inf)
+    carico = np.zeros(n)
     for k, b in enumerate(bobine):
         fase = np.exp(1j * math.radians(numero(b.d, "fase_gradi", 0)))
         if b.d.get("aperta"):
             nota_i[k] = True
             continue
         v, i = facoltativo(b.d, "tensione_V", minimo=0), facoltativo(b.d, "corrente_A", minimo=0)
+        r = facoltativo(b.d, "carico_ohm", minimo=0)
+        if r is not None:
+            if v is not None or i is not None:
+                raise Errore(f"{b.nome}: una bobina con il carico non può avere anche tensione o corrente.")
+            carico[k] = r          # maglia chiusa sul carico: V + R I = 0
+            continue
         if v is None and i is None:
-            raise Errore(f"{b.nome}: indicare tensione o corrente, oppure «aperta».")
+            raise Errore(f"{b.nome}: indicare tensione o corrente, un carico, oppure «aperta».")
         if v is None:
             nota_i[k], cor[k] = True, i * fase
         else:
             ten[k] = v * fase
             limiti[k] = np.inf if i is None else i
+    Zc = Z + np.diag(carico)
     for _ in range(n + 1):
         lib = ~nota_i
         if lib.any():
-            cor[lib] = np.linalg.solve(Z[np.ix_(lib, lib)],
-                                       ten[lib] - Z[np.ix_(lib, nota_i)] @ cor[nota_i])
+            cor[lib] = np.linalg.solve(Zc[np.ix_(lib, lib)],
+                                       ten[lib] - Zc[np.ix_(lib, nota_i)] @ cor[nota_i])
         fuori = lib & (np.abs(cor) > limiti * (1 + 1e-9))
         if not fuori.any():
             break
@@ -434,7 +444,7 @@ def risolvi(conf, bobine, Z):
             cor[k] *= limiti[k] / abs(cor[k])
             nota_i[k] = True
             note.append(f"{bobine[k].nome}: alimentatore in limite di corrente a {limiti[k]:g} A.")
-    return cor, Z @ cor, dict(modo=modo), note
+    return cor, Z @ cor, dict(modo=modo, carico=carico), note
 
 
 # ---------------------------------------------------------------- linee di campo
@@ -567,6 +577,8 @@ def riassunto(conf, bobine, e):
     f = e["f"]
     delta = math.sqrt(e["rho"] / (math.pi * f * MU0)) if f > 0 else None
     note, righe = list(e["note"]), []
+    carico = e["tot"].get("carico", np.zeros(len(bobine)))
+    pcar = carico * np.abs(e["cor"]) ** 2
     pot = (e["ten"] * e["cor"].conj()).real
     # calore nel rame: pelle propria + parte di prossimità dovuta a tutte le correnti
     perdite = float((e["cor"].conj() @ e["R"] @ e["cor"]).real)
@@ -575,7 +587,8 @@ def riassunto(conf, bobine, e):
         righe.append(dict(nome=b.nome, lunghezza=b.lunghezza, sezione=b.sez * 1e6, diametro=2e3 * b.a,
                           peso=b.lunghezza * b.sez * 8960, Rdc=float(e["rdc"][k]), Rac=float(e["R"][k, k]),
                           L=float(e["L"][k, k]), I=fasore(e["cor"][k]), V=fasore(e["ten"][k]),
-                          P=float(pot[k]), J=float(j)))
+                          P=float(pot[k]), J=float(j),
+                          carico=float(carico[k]) or None, Pcarico=float(pcar[k])))
         if j > 10:
             note.append(f"{b.nome}: {j:.0f} A/mm² sono troppi per un uso continuo, il filo si surriscalda.")
         elif j > 5:
@@ -593,6 +606,12 @@ def riassunto(conf, bobine, e):
                             k=float(e["L"][i, j] / math.sqrt(e["L"][i, i] * e["L"][j, j]))))
     t = e["tot"]
     tot = dict(modo=t["modo"], P=perdite)
+    if carico.any():
+        # chi alimenta fornisce il calore nel rame più la potenza dei carichi
+        tot.update(Pcarico=float(pcar.sum()), Pfornita=float(pcar.sum()) + perdite)
+        tot["rendimento"] = tot["Pcarico"] / tot["Pfornita"] if tot["Pfornita"] > 0 else None
+        if f == 0:
+            note.append("In corrente continua il carico non riceve nulla: serve una frequenza.")
     if "I" in t:
         z = t["Z"]
         tot.update(I=abs(t["I"]), V=abs(t["V"]), R=float(z.real), X=float(z.imag), Z=abs(z),
@@ -638,7 +657,7 @@ def analizza(conf, punti_griglia=50000):
         scala = 1.0
         ris["note"].append("La corrente è zero: non c'è campo da mostrare.")
     # linee di campo: se le correnti sono in fase basta una serie, altrimenti cambiano nel tempo
-    serie = []
+    serie, fase0 = [], 0.0
     if viva:
         rif = ip[np.argmax(np.abs(ip))]
         fase0 = float(np.angle(rif))
@@ -659,6 +678,7 @@ def analizza(conf, punti_griglia=50000):
         massimo=float(massimo.max()) if viva else 0.0)
     return dict(
         ris=ris, conf=conf, centro=centro.tolist(), mezzi=mezzi.tolist(), dim=dim.tolist(), scala=scala,
+        fase0=-fase0,
         re=b64(np.column_stack([bg.real / scala, np.zeros(len(bg))]).clip(-6e4, 6e4), "<f2"),
         im=b64(np.column_stack([bg.imag / scala, np.zeros(len(bg))]).clip(-6e4, 6e4), "<f2"),
         fili=[dict(p=b64(b.punti, "<f4"), a=b.a, nome=b.nome,
@@ -691,12 +711,17 @@ def testo(r):
                   f"  induttanza    {si(b['L'], 'H')}",
                   f"  corrente      {si(b['I']['m'], 'A')} ({b['I']['f']:.0f}°), {b['J']:.3g} A/mm²",
                   f"  tensione      {si(b['V']['m'], 'V')} ({b['V']['f']:.0f}°)"]
+        if b["carico"]:
+            fuori.append(f"  carico        {si(b['carico'], 'ohm')}, riceve {si(b['Pcarico'], 'W')}")
     for a in r["accoppiamenti"]:
         fuori.append(f"\nMutua {a['a']} - {a['b']}: {si(a['M'], 'H')}, k = {a['k']:.3f}")
     fuori.append(f"\nCollegamento: {t['modo']}")
     if "I" in t:
         fuori.append(f"  {si(t['V'], 'V')}, {si(t['I'], 'A')}, impedenza {si(t['Z'], 'ohm')}, cos fi {t['cosfi']:.3f}")
     fuori.append(f"  calore nel rame {si(t['P'], 'W')}")
+    if t.get("rendimento") is not None:
+        fuori.append(f"  potenza fornita {si(t['Pfornita'], 'W')}, al carico {si(t['Pcarico'], 'W')}, "
+                     f"rendimento {t['rendimento']:.1%}")
     if "campo" in r:
         c = r["campo"]
         fuori.append(f"\nCampo al centro della scena {si(c['centro'], 'T')}" + (" di picco" if r["f"] else ""))
