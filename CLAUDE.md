@@ -2,23 +2,25 @@
 
 Ricostruzione di una centralina San Giorgio S.E.I.N. degli anni 80 (CAS01 / CS81B1). Rispondere in italiano. I file sono descritti in `README.md`.
 
-## Decisioni prese (revisione 3)
+## Decisioni prese (revisione 4)
 
 - Alimentazione 24 V, prove da 21 a 28,8 V.
 - Le celle sono galleggianti in sentina: contatto che si chiude quando l'acqua sale.
 - Nessun transistor: un ULN2803A (non ULN2804A) su zoccolo. Per ogni cella due canali con ingressi in parallelo, uno per la spia e uno per il relè.
 - Niente trimmer: comune celle fisso a circa 12 V (R1 + DZ1).
 - Spie a LED da 24 V, non a filamento: lo spunto a freddo può superare i 500 mA per canale.
-- Filtro d'ingresso: ignora contatti fino a 0,1 s e cavi umidi da 20 kohm in su.
+- Filtro d'ingresso: ignora contatti fino a 0,1 s e cavi umidi da 15 kohm in su.
+- Controllo cavi: 47 kohm 1% in parallelo al contatto, dentro ogni galleggiante; U2 LM339 con soglia 0,45 V accende LG (LED giallo a pannello, nudo, senza resistenza) e D8-D11 (uno per cella). Il guasto non fa suonare il cicalino.
+- R8-R11 da 4,7 kohm: con 10 kohm la corrente di controllo rendeva l'ingresso troppo sensibile ai cavi umidi.
 - Morsettiera J1: conservare la numerazione originale da 1 a 12.
-- Scheda 100 x 70 mm, 2 strati, fori M3 a 91 x 61 mm.
+- Scheda 100 x 90 mm, 2 strati, fori M3 a 91 x 81 mm.
 
 ## Ancora aperto
 
 - La scheda non è mai stata costruita né collaudata. Non scrivere che funziona dal vero: è solo simulata.
 - Piedinatura e tensioni del relè Finder 40.52.9.024.0000 da confermare sulla scheda tecnica.
 - Misure del pannello (185 x 110 mm) stimate dalle foto.
-- Cavo interrotto non rilevato. Proposto, non deciso: resistenza in ogni galleggiante e modifica alla scheda.
+- Il controllo cavi non rileva un galleggiante bloccato o un contatto ossidato.
 - L'originale ha dati ipotizzati: vedi "Da controllare sull'originale" in `index.html`.
 
 ## Modificare la scheda
