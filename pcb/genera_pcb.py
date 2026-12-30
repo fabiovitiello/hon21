@@ -51,7 +51,7 @@ for i in range(4):
 add('U1','ULN2803A','Package_DIP','DIP-18_W7.62mm_Socket_LongPads',55,20,0,pins,(58.8,30))
 # rele'
 add('K1','Finder 40.52 24 VCC','Relay_THT','Relay_DPDT_Finder_40.52',83.5,45,90,{'A1':'KP','A2':'ORB','11':'P24','14':'OUT'},(87.2,36))
-add('R3','47',*RES,69,46,0,{'1':'P24','2':'KP'},(74,43.8))
+add('R3','ponticello',*RES,69,46,0,{'1':'P24','2':'KP'},(74,43.8))
 add('D7','1N4007',*DO41,83,54,0,{'1':'OUT','2':'GND'},(88,51.8))
 # controllo cavi: LM339 confronta ogni ingresso filtrato con 0,45 V; uscita bassa = cavo interrotto
 add('R22','1k5 0,6W',*RES,8,58,0,{'1':'P24','2':'V12'},(13.1,58))

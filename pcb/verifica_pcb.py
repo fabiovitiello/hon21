@@ -8,7 +8,7 @@ g=lambda r,*k:' '.join(P[r,str(i)] for i in k)
 def deck(vb,cella=None,test=None,s1=1,rc=100,bf=40,lamp=1200,rotto=(),eol=47e3,umido=None,corto=0,ri=1.0,kref=1.0,tran='.5m 6'):
     L=['scheda allarme','* da pcb',f'VB {g("J1",1)} 0 {vb}',f'RS {g("J2",14,13)} {.02 if s1 else 1e9}',f'RF {g("F1",1,2)} .1']
     assert P['J1','2']=='0' and P['J1','8']=='0'
-    for r,v in dict(R1=820,R3=47,R20=47e3*kref,R21=1800,R22=1500,**{f'R{i}':3300 for i in range(16,20)},**{f'R{i}':3300 for i in (4,5,6,7,12,13,14,15)},**{f'R{i}':4700 for i in range(8,12)}).items(): L.append(f'{r} {g(r,1,2)} {v}')
+    for r,v in dict(R1=820,R3=.01,R20=47e3*kref,R21=1800,R22=1500,**{f'R{i}':3300 for i in range(16,20)},**{f'R{i}':3300 for i in (4,5,6,7,12,13,14,15)},**{f'R{i}':4700 for i in range(8,12)}).items(): L.append(f'{r} {g(r,1,2)} {v}')
     for r,v in dict(C1='100u',C2='100u',C4='220u',C5='220u',C6='220u',C7='220u').items(): L.append(f'{r} {g(r,1,2)} {v}')
     L.append(f'D7 {g("D7",2,1)} D4007')           # piazzola 1 = catodo
     L+=[f'D6 {g("D6",2,1)} DTVS',f'DZ1 {g("DZ1",2,1)} DZ12',f'DZ2 {g("DZ2",2,1)} DZ12',f'DG {g("J2",16,15)} LEDG']

@@ -15,7 +15,7 @@ Ricostruzione di una centralina San Giorgio S.E.I.N. degli anni 80 (CAS01 / CS81
 - Morsettiera J1: conservare la numerazione originale da 1 a 12.
 - Scheda 100 x 90 mm, 2 strati, fori M3 a 91 x 81 mm.
 - Relè Finder 40.52.9.024.0000 verificato sulla scheda tecnica S40EN (VIII-2026): interassi, fori da 1,5 mm e contatti corretti; bobina 900 ohm, 17,5-36 V a 20 °C. L'impronta KiCad è numerata a specchio rispetto a Finder (11/14 = 21/24, A1 = A2): nessun effetto, il relè è simmetrico e la bobina non ha polarità.
-- Con 21 V di batteria la bobina riceve 19,2 V: scatto garantito fino a circa 40 °C.
+- R3 è un ponticello di filo, non una resistenza: con 47 ohm la bobina riceveva 19,2 V a 21 V di batteria e lo scatto era garantito solo fino a circa 40 °C; con il ponticello 20,2 V, circa 55 °C.
 
 ## Ancora aperto
 

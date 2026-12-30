@@ -86,7 +86,7 @@ ol,ul{margin:0;padding-left:1.3em}li{margin-bottom:10px;max-width:72ch}
 <li>Un secondo integrato, LM339, sorveglia i cavi dei galleggianti. L'originale non si accorgeva di un filo interrotto.</li>
 <li>Non c'è più il trimmer: con i galleggianti non serve e, se starato, poteva impedire l'allarme.</li>
 <li>I fili arrivano su due morsettiere a vite. J1 conserva i numeri originali da 1 a 12; J2 va a spie, TEST, interruttore e cicalino. La scheda originale, invece, era avvitata direttamente alle spie.</li>
-<li>Il relè è da 24 V, quindi non serve più la resistenza di potenza che scaldava. R3 scende a 47 Ω. La bobina riceve da 19 a 27 V, dentro i limiti Finder (17,5-36 V a 20 °C).</li>
+<li>Il relè è da 24 V, quindi non serve più la resistenza di potenza che scaldava. Al posto di R3 si salda un ponticello di filo: così il relè scatta anche con le batterie scariche e con il caldo. La bobina riceve da 20 a 28 V, dentro i limiti Finder (17,5-36 V a 20 °C).</li>
 <li>D6 protegge da sovratensioni e, facendo saltare il fusibile, da un'inversione di polarità. D7 assorbe i disturbi di una sirena sul morsetto 7.</li>
 <li>Ogni ingresso ha un condensatore da 220 µF e una resistenza da 4,7 kΩ, al posto del condensatore da 0,1 µF: l'originale suonerebbe anche per un contatto di 50 ms.</li>
 <li>Attorno ai quattro fori di fissaggio (3,2 mm, interassi 91 × 81 mm) non c'è rame, così le viti non toccano il negativo.</li>
@@ -150,11 +150,11 @@ ol,ul{margin:0;padding-left:1.3em}li{margin-bottom:10px;max-width:72ch}
 <section class="band"><div class="in">
 <h2>Montaggio e collaudo</h2>
 <ol>
-<li>Salda i componenti dal più basso al più alto: diodi, resistenze, zoccolo di U1, condensatori, portafusibile, morsettiere, relè. Rispetta la riga dei diodi e il + dei condensatori. I LED D8-D11 hanno il piedino corto nella piazzola quadrata. Lascia vuoti gli zoccoli.</li>
+<li>Salda i componenti dal più basso al più alto: il ponticello al posto di R3, diodi, resistenze, zoccolo di U1, condensatori, portafusibile, morsettiere, relè. Rispetta la riga dei diodi e il + dei condensatori. I LED D8-D11 hanno il piedino corto nella piazzola quadrata. Lascia vuoti gli zoccoli.</li>
 <li>Collega S1 e alimenta a 24 V da un alimentatore da banco limitato a 100 mA. Tra i morsetti 4 e 2 devi leggere circa 12 V. Tra i piedini 10 e 9 dello zoccolo di U1, circa 24 V. Tra i piedini 3 e 12 di quello di U2, circa 12 V; tra 4 e 12, circa 0,45 V.</li>
 <li>Togli l'alimentazione e attendi un minuto. Inserisci U1 e U2 con la tacca verso il piedino 1, la piazzola quadrata. Collega il LED giallo a G+ e G−.</li>
 <li>Alimenta senza galleggianti: devono accendersi GUASTO e i quattro LED rossi. Metti una resistenza da 47 kΩ su ogni coppia di morsetti: i LED si spengono uno alla volta.</li>
-<li>Collega le spie e porta il limite a 500 mA. Unendo i morsetti 3 e 4 si accende la spia 1 e scatta il relè. La bobina deve avere circa 22 V.</li>
+<li>Collega le spie e porta il limite a 500 mA. Unendo i morsetti 3 e 4 si accende la spia 1 e scatta il relè. La bobina deve avere circa 23 V.</li>
 <li>Prova gli altri tre canali uno alla volta con il TEST: si accende solo la spia giusta, il cicalino suona sempre.</li>
 <li>Attiva insieme tutti e quattro i canali. Controlla dopo dieci minuti che nulla scotti; R1 può essere tiepida.</li>
 <li>Fissa la scheda dietro il pannello con quattro distanziali M3 isolanti. Collega i galleggianti e provali uno alla volta alzandoli a mano: deve accendersi la spia giusta. Poi stacca un filo per volta: deve accendersi GUASTO.</li>
@@ -176,7 +176,7 @@ rows('bom',[
 ['D7','1','Non presente','1N4007'],['D6','1','Non presente','P6KE36A, unidirezionale'],
 ['DZ1, DZ2','2','Uno, sigla illeggibile','1N4742A, 12 V 1 W'],
 ['R1','1','820 Ω','820 Ω 1 W'],
-['R3','1','150 Ω di potenza','47 Ω 1/4 W'],
+['R3','1','150 Ω di potenza','Ponticello di filo rigido da 0,8 mm, non una resistenza'],
 ['R4-R7, R12-R19','12','4,7 kΩ (solo 4)','3,3 kΩ 1/4 W'],
 ['R8-R11','4','Non presenti','4,7 kΩ 1/4 W, montate in verticale'],
 ['R20','1','Non presente','47 kΩ 1%'],['R21','1','Non presente','1,8 kΩ 1%'],['R22','1','Non presente','1,5 kΩ 0,6 W'],
@@ -235,7 +235,7 @@ w(`M${x+100} 60V195H${x+78}`,k)+dot(x+100,60)
 +w(`M${x+110} 560V627`,'c')+dot(x+110,560)+w(`M${x+30} 653V690H${x+50}`,k)+w(`M${x+110} 653V690H${x+90}`,'c')
 +T(x+30,640,N[i])+T(x+110,640,M[i])+`<rect class="c" stroke-dasharray="4 3" id="sc${i}" x="${x+42}" y="674" width="56" height="40"/>`+t(x+70,691,'gall. '+(i+1),'middle')+t(x+70,707,'+ 47k','middle')
 +`<path class="c" id="sx${i}" style="display:none;stroke:#ff6a5e;stroke-width:4" d="M${x+20} 662l20 16M${x+40} 662l-20 16"/>`}
-s+=w('M1060 60V160','r')+dot(1060,60)+R(1060,92,'R3 47')+t(436,200,'U1','middle')+`<rect class="c" x="1042" y="124" width="36" height="34"/>`+t(1060,146,'K1','middle')
+s+=w('M1060 60V160','r')+dot(1060,60)+t(1072,97,'R3: ponticello')+t(436,200,'U1','middle')+`<rect class="c" x="1042" y="124" width="36" height="34"/>`+t(1060,146,'K1','middle')
 +w('M160 60V430')+dot(160,60)+dot(160,430)+`<path d="M160 60V230" class="w" data-k="p"/>`+D(160,240,'',-1)+t(146,245,'D6','end')+w('M1215 290V430')+dot(1215,290)+dot(1215,430)+D(1215,385,'',-1)+t(1229,390,'D7')
 +w('M1175 60V180','p')+w('M1175 210V430','r')+`<path class="c" id="sk" d="M1175 210L1191 182"/>`+t(1197,200,'K1')+w('M1175 290H1227','r')+dot(1175,290)+dot(1175,430)+`<circle class="c" cx="1175" cy="355" r="18"/>`+t(1175,360,'BZ1','middle')
 +T(1240,290,7)+T(1240,430,8)+t(1240,325,'sirena +','middle')+t(1240,465,'sirena −','middle');

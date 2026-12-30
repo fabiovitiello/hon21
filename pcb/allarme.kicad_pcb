@@ -568,7 +568,7 @@
         (effects (font (size 1 1) (thickness 0.15)))
       (tstamp fd53541e-d005-4c0b-8206-119ec272c199)
     )
-    (fp_text value "47" (at 5.08 2.37) (layer "F.Fab") hide
+    (fp_text value "ponticello" (at 5.08 2.37) (layer "F.Fab") hide
         (effects (font (size 1 1) (thickness 0.15)))
       (tstamp 7194b8e1-c5a9-4530-a184-931219bfb3fe)
     )

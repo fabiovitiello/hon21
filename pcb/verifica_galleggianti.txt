@@ -1,4 +1,4 @@
-contatto stabile: scatta dopo 137 ms, rilascia dopo 743 ms; riposo 23 mA
+contatto stabile: scatta dopo 136 ms, rilascia dopo 743 ms; riposo 23 mA
 contatto di 50 ms: ignorato
 contatto di 100 ms: ignorato
 contatto di 300 ms: allarme
@@ -11,4 +11,4 @@ resistenza cavo/contatto 15 kohm (in parallelo ai 47 kohm): nessun allarme
 resistenza cavo/contatto 20 kohm (in parallelo ai 47 kohm): nessun allarme
 resistenza cavo/contatto 33 kohm (in parallelo ai 47 kohm): nessun allarme
 cavo tagliato: acceso dopo 0.3 s; cavo ricollegato: spento dopo 0.6 s
-una cella in allarme: 318 mA, di cui 240 mA per la sirena di prova da 100 ohm
+una cella in allarme: 319 mA, di cui 240 mA per la sirena di prova da 100 ohm
