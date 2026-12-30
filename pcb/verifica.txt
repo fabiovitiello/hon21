@@ -1,22 +1,23 @@
-OK  riposo                 spie []    bobina   0.0 V  sirena  0.0 V  stabilizzata 11.5 V
-OK  cella 1                spie [1]   bobina  21.3 V  sirena 23.9 V  stabilizzata 11.5 V
-OK  TEST 1                 spie [1]   bobina  21.3 V  sirena 23.9 V  stabilizzata 11.5 V
-OK  cella 2                spie [2]   bobina  21.3 V  sirena 23.9 V  stabilizzata 11.5 V
-OK  TEST 2                 spie [2]   bobina  21.3 V  sirena 23.9 V  stabilizzata 11.5 V
-OK  cella 3                spie [3]   bobina  21.3 V  sirena 23.9 V  stabilizzata 11.5 V
-OK  TEST 3                 spie [3]   bobina  21.3 V  sirena 23.9 V  stabilizzata 11.5 V
-OK  cella 4                spie [4]   bobina  21.3 V  sirena 23.9 V  stabilizzata 11.5 V
-OK  TEST 4                 spie [4]   bobina  21.3 V  sirena 23.9 V  stabilizzata 11.5 V
-OK  cella 1 a 21 V         spie [1]   bobina  18.5 V  sirena 20.9 V  stabilizzata 11.5 V
-OK  riposo a 21 V          spie []    bobina   0.0 V  sirena  0.0 V  stabilizzata 11.5 V
-OK  cella 1 a 28.8 V       spie [1]   bobina  25.8 V  sirena 28.7 V  stabilizzata 11.6 V
-OK  riposo a 28.8 V        spie []    bobina   0.0 V  sirena  0.0 V  stabilizzata 11.6 V
-OK  contatto 5 kohm        spie [1]   bobina  21.3 V  sirena 23.9 V  stabilizzata 11.5 V
-OK  cavo umido 47 kohm     spie []    bobina   0.0 V  sirena  0.0 V  stabilizzata 11.5 V
-OK  quattro celle          spie [1, 2, 3, 4] bobina  21.3 V  sirena 23.9 V  stabilizzata 11.5 V
-OK  trimmer 1,1 V, cella 1 spie []    bobina   0.0 V  sirena  0.0 V  stabilizzata 11.5 V
-OK  trimmer 2,8 V, cella 1 spie [1]   bobina  21.3 V  sirena 23.9 V  stabilizzata 11.5 V
-OK  S1 aperto, cella 1     spie []    bobina   0.0 V  sirena  0.0 V  stabilizzata  0.0 V
-OK  due celle              spie [2, 4] bobina  21.3 V  sirena 23.9 V  stabilizzata 11.5 V
-rilascio rele 100 ms; allarme 412 mA (di cui 240 mA per la sirena di prova da 100 ohm); riposo 15.9 mA
+OK  riposo                 spie []    bobina   0.0 V  sirena  0.0 V  comune 12.1 V  ingressi U1 0.0 0.0 0.0 0.0 V
+OK  cella 1                spie [1]   bobina  22.0 V  sirena 24.0 V  comune 12.1 V  ingressi U1 2.8 0.0 0.0 0.0 V
+OK  TEST 1                 spie [1]   bobina  22.0 V  sirena 24.0 V  comune 12.1 V  ingressi U1 2.8 0.0 0.0 0.0 V
+OK  cella 2                spie [2]   bobina  22.0 V  sirena 24.0 V  comune 12.1 V  ingressi U1 0.0 2.8 0.0 0.0 V
+OK  TEST 2                 spie [2]   bobina  22.0 V  sirena 24.0 V  comune 12.1 V  ingressi U1 0.0 2.8 0.0 0.0 V
+OK  cella 3                spie [3]   bobina  22.0 V  sirena 24.0 V  comune 12.1 V  ingressi U1 0.0 0.0 2.8 0.0 V
+OK  TEST 3                 spie [3]   bobina  22.0 V  sirena 24.0 V  comune 12.1 V  ingressi U1 0.0 0.0 2.8 0.0 V
+OK  cella 4                spie [4]   bobina  22.0 V  sirena 24.0 V  comune 12.1 V  ingressi U1 0.0 0.0 0.0 2.8 V
+OK  TEST 4                 spie [4]   bobina  22.0 V  sirena 24.0 V  comune 12.1 V  ingressi U1 0.0 0.0 0.0 2.8 V
+OK  cella 1 a 21 V         spie [1]   bobina  19.2 V  sirena 21.0 V  comune 12.0 V  ingressi U1 2.8 0.0 0.0 0.0 V
+OK  riposo a 21 V          spie []    bobina   0.0 V  sirena  0.0 V  comune 12.1 V  ingressi U1 0.0 0.0 0.0 0.0 V
+OK  cella 1 a 28.8 V       spie [1]   bobina  26.6 V  sirena 28.7 V  comune 12.1 V  ingressi U1 2.8 0.0 0.0 0.0 V
+OK  riposo a 28.8 V        spie []    bobina   0.0 V  sirena  0.0 V  comune 12.1 V  ingressi U1 0.0 0.0 0.0 0.0 V
+OK  contatto 2 kohm        spie [1]   bobina  22.0 V  sirena 24.0 V  comune 12.1 V  ingressi U1 2.5 0.0 0.0 0.0 V
+OK  cavo umido 47 kohm     spie []    bobina   0.0 V  sirena  0.0 V  comune 12.1 V  ingressi U1 0.7 0.0 0.0 0.0 V
+OK  quattro celle          spie [1, 2, 3, 4] bobina  22.1 V  sirena 23.9 V  comune 12.0 V  ingressi U1 2.8 2.8 2.8 2.8 V
+OK  4 celle, ULN debole    spie [1, 2, 3, 4] bobina  22.1 V  sirena 23.9 V  comune 12.0 V  ingressi U1 2.8 2.8 2.8 2.8 V
+OK  quattro celle a 21 V   spie [1, 2, 3, 4] bobina  19.2 V  sirena 21.0 V  comune 12.0 V  ingressi U1 2.8 2.8 2.8 2.8 V
+OK  4 celle a 21 V, 3 W    spie [1, 2, 3, 4] bobina  19.2 V  sirena 20.9 V  comune 12.0 V  ingressi U1 2.8 2.8 2.8 2.8 V
+OK  S1 aperto, cella 1     spie []    bobina   0.0 V  sirena  0.0 V  comune  0.0 V  ingressi U1 0.0 0.0 0.0 0.0 V
+OK  due celle              spie [2, 4] bobina  22.1 V  sirena 23.9 V  comune 12.1 V  ingressi U1 0.0 2.8 0.0 2.8 V
+rilascio rele 1067 ms; allarme 310 mA (di cui 240 mA per la sirena di prova da 100 ohm); riposo 14.5 mA
 TUTTO OK

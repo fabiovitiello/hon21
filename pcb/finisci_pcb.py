@@ -18,10 +18,10 @@ for l in (p.F_Cu,p.B_Cu):
     z=p.ZONE(b); z.SetLayer(l); z.SetNet(b.FindNet('GND')); z.SetLocalClearance(mm(.4)); z.SetMinThickness(mm(.3))
     z.SetThermalReliefGap(mm(.4)); z.SetThermalReliefSpokeWidth(mm(.8)); z.SetIslandRemovalMode(p.ISLAND_REMOVAL_MODE_ALWAYS)
     o=z.Outline(); o.NewOutline()
-    for x,y in((.6,.6),(99.4,.6),(99.4,89.4),(.6,89.4)): o.Append(V(x,y))
+    for x,y in((.6,.6),(99.4,.6),(99.4,69.4),(.6,69.4)): o.Append(V(x,y))
     b.Add(z)
 import math
-for cx,cy in((4.5,4.5),(95.5,4.5),(4.5,85.5),(95.5,85.5)):  # niente rame sotto le viti
+for cx,cy in((4.5,4.5),(95.5,4.5),(4.5,65.5),(95.5,65.5)):  # niente rame sotto le viti
     k=p.ZONE(b); k.SetIsRuleArea(True); k.SetDoNotAllowCopperPour(True); k.SetDoNotAllowTracks(False); k.SetDoNotAllowVias(False); k.SetDoNotAllowPads(False); k.SetDoNotAllowFootprints(False)
     ls=p.LSET(); ls.AddLayer(p.F_Cu); ls.AddLayer(p.B_Cu); k.SetLayerSet(ls); o=k.Outline(); o.NewOutline()
     for i in range(24): o.Append(V(cx+3.8*math.cos(i*math.pi/12),cy+3.8*math.sin(i*math.pi/12)))

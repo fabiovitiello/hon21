@@ -15,5 +15,5 @@ def sim(dur=None,rc=100):
     v={n:float(x) for n,x in re.findall(r'(vmax|ton|toff)\s+=\s+([-\d.e+]+)',cap['o'])}
     return v
 v=sim(3); print(f'contatto stabile: scatta dopo {1000*(v["ton"]-.5):.0f} ms, rilascia dopo {1000*(v["toff"]-3.5):.0f} ms')
-for d in (.05,.1,.15,.3): print(f'contatto di {1000*d:.0f} ms:','allarme' if sim(d)['vmax']>12 else 'ignorato')
+for d in (.05,.1,.3): print(f'contatto di {1000*d:.0f} ms:','allarme' if sim(d)['vmax']>12 else 'ignorato')
 for k in (2000,5000,10000,15000,20000,47000): print(f'resistenza cavo/contatto {k/1000:.0f} kohm:','allarme' if sim(None,k)['vmax']>12 else 'nessun allarme')

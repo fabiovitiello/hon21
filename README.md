@@ -3,7 +3,7 @@
 Ricostruzione, ricavata da fotografie, di una centralina San Giorgio S.E.I.N. degli anni 80 (scheda CAS01 / CS81B1), alimentazione 24 V, con galleggianti in sentina.
 
 - `index.html`: pannello interattivo, modello 3D (`modello3d.js`), schema, circuito stampato, componenti, montaggio. Va aperta da un server web, per esempio `python3 -m http.server`.
-- `pcb/allarme.kicad_pcb`: circuito stampato (KiCad 7), 100 x 90 mm, 2 strati.
+- `pcb/allarme.kicad_pcb`: circuito stampato (KiCad 7), 100 x 70 mm, 2 strati, revisione 3 con ULN2803A al posto dei transistor.
 - `pcb/allarme-gerber.zip`: file da inviare al produttore.
 - `pcb/verifica_pcb.py`: simula il circuito letto dalle piazzole della scheda; risultati in `verifica.txt`, controllo regole in `drc.txt`.
 - `pcb/genera_pcb.py`, `pcb/finisci_pcb.py`: rigenerano la scheda (piste con Freerouting 1.9: `.dsn` -> `.ses`).
