@@ -42,3 +42,14 @@ Poi rigenerare `documentazione.pdf` con `genera_pdf.js` (istruzioni in testa al 
 ## Pagina
 
 HTML e JavaScript senza compilazione; three.js r128 da CDN. Provarla con `python3 -m http.server`, su computer e a 390 px di larghezza.
+
+## Secondo progetto: `motore-nmea2000/`
+
+Scheda separata dall'allarme, vedi il suo `README.md`. Decisioni:
+
+- Solo lettura: avviamento, arresto e chiave restano sui fili originali.
+- Lato motore 24 V, rete NMEA 2000 a 12 V, isolati da ISO1050; nessun rame nella barriera.
+- Protezioni degli ingressi con 1N4148, non BAT85: la loro dispersione falsava le letture.
+- Ponticelli D/S: sensore alimentato dalla scheda oppure strumento di bordo ancora collegato.
+- Dato non tarato o sensore guasto = "non disponibile", mai zero.
+- Mai costruita. Sensori, morsetto W e numero di motori della barca non sono noti.

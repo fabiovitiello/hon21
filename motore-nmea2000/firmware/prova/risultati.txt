@@ -1,0 +1,34 @@
+OK  appena programmata: dati motore 'non disponibili', solo batteria e ore
+OK  contagiri non tarato: 'non disponibile'
+OK  configura olio e acqua con curva VDO
+OK  82 ohm = 4 bar, 69 ohm = 80 C nel messaggio 127489
+OK  filo olio staccato: 'non disponibile', non 0 bar
+OK  filo olio a massa: 'non disponibile'
+OK  motore freddo: resta al minimo della curva, 40 C
+OK  gasolio con strumento di bordo collegato
+OK  due punti di taratura, a meta' = 50 %
+OK  la lettura non cambia con la tensione di batteria
+OK  messaggio 127505
+OK  ripetere un punto lo sostituisce
+OK  comandi sbagliati rifiutati
+OK  curva sempre ordinata, massimo 10 punti
+OK  cambiando modo la vecchia curva si cancella
+OK  taratura giri rifiutata senza segnale
+OK  300 Hz a 1500 giri = 12 impulsi per giro
+OK  520 Hz = 2600 giri nel messaggio 127488
+OK  allarme di mezzo secondo ignorato
+OK  contatto olio: 'bassa pressione olio' nel 127489
+OK  contatto invertitore: 'bassa pressione' nel 127493
+OK  rientro dell'allarme
+OK  temperatura, ricarica, liquido, acqua nel gasolio
+OK  messaggio 127508
+
+batteria 24.0 V  contagiri 520.0 Hz = 2600 giri/min (12.000 impulsi/giro)
+S1 olio      S  filo interrotto o in corto  non trasmesso  (0 punti)
+S2 acqua     D  600.2 ohm  -> 40.0 C  (9 punti)
+S3 gasolio   S  0.3000  -> 40.0 %  (10 punti)
+S4 spento    D  filo interrotto o in corto  (0 punti)
+S5 spento    D  filo interrotto o in corto  (0 punti)
+S6 spento    D  filo interrotto o in corto  (0 punti)
+
+24 prove: TUTTO OK

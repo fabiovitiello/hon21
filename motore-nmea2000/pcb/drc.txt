@@ -1,0 +1,72 @@
+** Drc report for motore.kicad_pcb **
+** Created on 2026-12-30 18:02:28 **
+
+** Found 16 DRC violations **
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(171.2600 mm, 63.3000 mm): PCB Text 'NET-S' on F.Silkscreen
+    @(172.0000 mm, 63.9000 mm): Footprint Text 'K' of D40
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(125.5900 mm, 109.4200 mm): Line on F.Silkscreen
+    @(127.7000 mm, 110.6000 mm): Reference 'JP6'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(114.3900 mm, 109.4200 mm): Line on F.Silkscreen
+    @(116.5000 mm, 110.6000 mm): Reference 'JP5'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(69.5900 mm, 109.4200 mm): Line on F.Silkscreen
+    @(71.7000 mm, 110.6000 mm): Reference 'JP1'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(80.3700 mm, 111.6700 mm): Line on F.Silkscreen
+    @(82.9000 mm, 110.6000 mm): Reference 'JP2'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(103.1900 mm, 109.4200 mm): Line on F.Silkscreen
+    @(105.3000 mm, 110.6000 mm): Reference 'JP4'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(82.9000 mm, 110.6000 mm): Reference 'JP2'
+    @(80.7900 mm, 109.4200 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(113.9700 mm, 111.6700 mm): Line on F.Silkscreen
+    @(116.5000 mm, 110.6000 mm): Reference 'JP5'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(105.3000 mm, 110.6000 mm): Reference 'JP4'
+    @(102.7700 mm, 111.6700 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(127.7000 mm, 110.6000 mm): Reference 'JP6'
+    @(125.1700 mm, 111.6700 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(71.7000 mm, 110.6000 mm): Reference 'JP1'
+    @(69.1700 mm, 111.6700 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(91.9900 mm, 109.4200 mm): Line on F.Silkscreen
+    @(94.1000 mm, 110.6000 mm): Reference 'JP3'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(94.1000 mm, 110.6000 mm): Reference 'JP3'
+    @(91.5700 mm, 111.6700 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(126.9000 mm, 63.0000 mm): PCB Text '+24' on F.Silkscreen
+    @(134.6000 mm, 62.2610 mm): Line on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(55.0000 mm, 109.2000 mm): Footprint Text 'K' of D7
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(130.0000 mm, 69.0000 mm): Reference 'F1'
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **

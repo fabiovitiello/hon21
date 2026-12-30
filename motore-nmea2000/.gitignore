@@ -1,0 +1,4 @@
+gerber/
+logs/
+*.kicad_prl
+.pio/

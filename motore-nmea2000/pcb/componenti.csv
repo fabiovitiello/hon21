@@ -1,0 +1,41 @@
+Q.ta,Valore,Sigle,Impronta
+1,Morsettiera 2 poli,J1,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+1,Morsettiera 9 poli,J2,"TerminalBlock_Phoenix_MKDS-1,5-9-5.08_1x09_P5.08mm_Horizontal"
+1,Morsettiera 7 poli,J3,"TerminalBlock_Phoenix_MKDS-1,5-7-5.08_1x07_P5.08mm_Horizontal"
+1,Morsettiera 5 poli,J4,"TerminalBlock_Phoenix_MKDS-1,5-5-5.08_1x05_P5.08mm_Horizontal"
+1,1 A ritardato,F1,Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open
+1,1N4007,D1,D_DO-41_SOD81_P10.16mm_Horizontal
+1,P6KE36A,D2,D_DO-15_P12.70mm_Horizontal
+1,47uF 63V,C1,CP_Radial_D8.0mm_P3.50mm
+1,R-78HB5.0-0.5,PS1,Converter_DCDC_RECOM_R-78HB-0.5_THT
+1,47uF 16V,C2,CP_Radial_D5.0mm_P2.00mm
+1,LP2950ACZ-3.3,U1,TO-92_Inline_Wide
+4,10uF 50V,C3 C33 C41 C42,CP_Radial_D5.0mm_P2.00mm
+1,ESP32-DevKitC V4 (lato 3V3),J5,PinSocket_1x19_P2.54mm_Vertical
+1,ESP32-DevKitC V4 (lato GND),J6,PinSocket_1x19_P2.54mm_Vertical
+2,MCP3208-CI/P,U2 U3,DIP-16_W7.62mm_Socket_LongPads
+20,100nF,C4 C5 C11 C12 C13 C14 C15 C16 C21 C22 C23 C24 C25 C26 C6 C7 C8 C34 C40 C43,C_Disc_D5.0mm_W2.5mm_P5.00mm
+6,Ponticello D/S,JP1 JP2 JP3 JP4 JP5 JP6,PinHeader_1x04_P2.54mm_Vertical
+6,270 1%,R1 R2 R3 R4 R5 R6,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+13,4k7 1%,R11 R12 R13 R14 R15 R16 R51 R52 R53 R54 R55 R56 R9,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+14,47k 1%,R21 R22 R23 R24 R25 R26 R41 R42 R43 R44 R45 R46 R7 R8,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+16,1N4148,D11 D12 D13 D14 D15 D16 D21 D22 D23 D24 D25 D26 D4 D5 D6 D7,D_DO-35_SOD27_P7.62mm_Horizontal
+8,10k,R31 R32 R33 R34 R35 R36 R63 R64,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+2,1N5819,D3 D40,D_DO-41_SOD81_P10.16mm_Horizontal
+1,"10k 0,6W",R61,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+1,100k,R62,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+1,22k,R65,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+1,330k,R66,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+1,4k7,R67,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+1,1uF 100V film,C31,C_Rect_L7.2mm_W4.5mm_P5.00mm_FKS2_FKP2_MKS2_MKP2
+1,LM393P,U4,DIP-8_W7.62mm_Socket_LongPads
+1,"2,2nF",C32,C_Disc_D5.0mm_W2.5mm_P5.00mm
+1,LED verde 3 mm,D8,LED_D3.0mm
+1,LED giallo 3 mm,D9,LED_D3.0mm
+2,1k,R68 R69,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+1,Ponticello DX/SX,JP7,PinHeader_1x02_P2.54mm_Vertical
+1,ISO1050DUB,U5,SOP-8_6.62x9.15mm_P2.54mm
+1,"10 0,6W",R70,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+1,P6KE20A,D41,D_DO-15_P12.70mm_Horizontal
+1,78L05,U6,TO-92_Inline_Wide
+1,PESD1CAN,D42,SOT-23

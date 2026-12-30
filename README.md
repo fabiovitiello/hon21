@@ -12,4 +12,6 @@ Ricostruzione, ricavata da fotografie, di una centralina San Giorgio S.E.I.N. de
 - `pcb/verifica_galleggianti.py`: prove con contatti brevi e cavi umidi; risultati in `verifica_galleggianti.txt`.
 - `simulazione/`: simulazione SPICE del circuito originale.
 
+- `motore-nmea2000/`: progetto separato, dati del motore Iveco Aifo 8061 in NMEA 2000.
+
 La scheda non e' ancora stata costruita e provata. Progetto non certificato per la sicurezza a bordo.
