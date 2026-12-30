@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campo magnetico delle bobine</title>
+<style>
+:root{--fondo:#0c0f14;--pannello:#151a22;--riga:#2a323e;--testo:#e8ebef;--tenue:#9aa5b3;--rame:#e0925a;--errore:#ff9b8f;--avviso:#f1cf7a;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--fondo);color:var(--testo);font:14px/1.45 system-ui,sans-serif;display:flex;overflow:hidden}
+#scena{position:relative;flex:1;min-width:0;min-height:0}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+aside{width:370px;background:var(--pannello);border-left:1px solid var(--riga);display:flex;flex-direction:column;min-height:0}
+nav{display:flex;border-bottom:1px solid var(--riga);flex:none}
+nav button{flex:1;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--tenue);padding:12px 4px}
+nav button[aria-selected=true]{color:var(--testo);border-color:var(--rame)}
+.scheda{overflow-y:auto;padding:14px 16px 24px;flex:1;min-height:0}
+h2{font-size:14px;margin:18px 0 8px;font-weight:600}h2:first-child{margin-top:0}
+button,select,input{font:inherit;color:inherit}
+button,select,input[type=number],input[type=text]{background:#1f2631;border:1px solid var(--riga);border-radius:6px;padding:7px 9px;min-height:36px}
+input[type=number],input[type=text],select{width:100%}
+button{cursor:pointer}button:hover{border-color:#51607a}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:2px solid var(--rame);outline-offset:1px}
+.primo{background:var(--rame);border-color:var(--rame);color:#1c0f05;font-weight:600;width:100%}
+.fila{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.fila>button{flex:1}
+.griglia{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}.griglia .tutta{grid-column:1/-1}
+.griglia label{color:var(--tenue);font-size:12px;display:flex;flex-direction:column;justify-content:flex-end;gap:3px}
+.griglia input,.griglia select{color:var(--testo);font-size:14px}
+.tre{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+label.spunta{display:flex;flex-direction:row!important;justify-content:flex-start!important;align-items:center;gap:8px;color:var(--testo)!important;font-size:14px!important;min-height:32px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--rame)}
+input[type=range]{width:100%;accent-color:var(--rame);min-height:28px}
+.cursore{display:flex;align-items:center;gap:10px;color:var(--tenue)}.cursore span{flex:none;width:86px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td{padding:4px 0;border-bottom:1px solid var(--riga);vertical-align:top}td:last-child{text-align:right}td:first-child{color:var(--tenue);padding-right:8px}
+.nota{color:var(--avviso);margin:8px 0;padding-left:10px;border-left:2px solid var(--avviso)}
+#errore{color:var(--errore);margin:8px 0}
+.piccolo{color:var(--tenue);font-size:12px}
+#scala{position:absolute;left:16px;top:16px;width:min(270px,60%);pointer-events:none;text-shadow:0 1px 3px #000}
+#barra{height:9px;border-radius:2px;margin:5px 0 3px}
+#tacche{display:flex;justify-content:space-between;font-size:12px;font-variant-numeric:tabular-nums}
+#tempo{position:absolute;left:16px;right:16px;bottom:14px;display:flex;gap:12px;align-items:center;text-shadow:0 1px 3px #000}
+#tempo input{flex:1;max-width:420px}#leggifase{font-variant-numeric:tabular-nums;white-space:nowrap}
+#sonda{position:absolute;pointer-events:none;background:#0c0f14ee;border:1px solid var(--riga);border-radius:6px;padding:6px 9px;font-size:12px;font-variant-numeric:tabular-nums;white-space:pre}
+#attesa{position:absolute;inset:0;display:grid;place-items:center;background:#0c0f14aa;font-size:16px}
+@media(max-width:760px){body{flex-direction:column}#scena{flex:1 1 52%}aside{width:100%;border-left:0;border-top:1px solid var(--riga);flex:1 1 48%}nav button{padding:9px 4px}#tempo{left:10px;right:10px;bottom:6px}#scala{left:10px;top:10px}input,select{font-size:16px!important}}
+</style>
+</head>
+<body>
+<div id="scena">
+  <canvas id="tela" aria-label="Vista 3D delle bobine e del campo magnetico"></canvas>
+  <div id="scala"><div id="titoloscala"></div><div id="barra"></div><div id="tacche"></div></div>
+  <div id="tempo"><button id="pausa">Pausa</button><input id="fase" type="range" min="0" max="360" step="1" value="0" aria-label="Fase del ciclo"><span id="leggifase"></span></div>
+  <div id="sonda" hidden></div>
+  <div id="attesa" hidden>Calcolo del campo in corso…</div>
+</div>
+<aside>
+  <nav role="tablist">
+    <button role="tab" data-s="bobine" id="tabbobine">Bobine</button>
+    <button role="tab" data-s="vista">Vista</button>
+    <button role="tab" data-s="dati">Risultati</button>
+  </nav>
+  <div class="scheda" id="s-bobine" hidden>
+    <h2>Alimentazione</h2>
+    <div class="griglia" id="alim"></div>
+    <p class="piccolo">Valori efficaci. Con tensione e corrente insieme, la corrente è il limite dell'alimentatore. Frequenza 0 = corrente continua.</p>
+    <h2>Bobina</h2>
+    <select id="quale" aria-label="Bobina da modificare"></select>
+    <div class="fila"><button id="aggiungi">Duplica</button><button id="togli">Togli</button></div>
+    <div class="griglia" id="campi"></div>
+    <div id="errore" role="alert"></div>
+    <div class="fila"><button class="primo" id="calcola">Calcola</button></div>
+    <h2>Configurazioni</h2>
+    <select id="esempi" aria-label="Carica un esempio"><option value="">Carica un esempio…</option></select>
+    <div class="fila"><button id="salva">Salva dati</button><button id="carica">Apri dati</button><button id="esporta">Salva vista 3D</button></div>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
+  <div class="scheda" id="s-vista" hidden>
+    <h2>Mostra</h2>
+    <label class="spunta"><input type="checkbox" id="v-rame" checked>Bobine</label>
+    <label class="spunta"><input type="checkbox" id="v-linee" checked>Linee di campo</label>
+    <label class="spunta"><input type="checkbox" id="v-nebbia" checked>Intensità nel volume</label>
+    <label class="cursore"><span>Densità</span><input type="range" id="densita" min="0.1" max="2" step="0.05" value="0.7"></label>
+    <h2>Piano di misura</h2>
+    <select id="piano" aria-label="Piano di misura"><option value="">Nessuno</option><option value="0">Verticale YZ</option><option value="1">Verticale XZ</option><option value="2">Orizzontale XY</option></select>
+    <label class="cursore"><span>Posizione</span><input type="range" id="posto" min="-1" max="1" step="0.005" value="0"></label>
+    <p class="piccolo" id="leggiposto"></p>
+    <p class="piccolo">Passare sul piano, o toccarlo, per leggere il campo in quel punto.</p>
+    <h2>Animazione</h2>
+    <label class="cursore"><span>Velocità</span><input type="range" id="velocita" min="0.1" max="3" step="0.05" value="1"></label>
+    <h2>Inquadratura</h2>
+    <div class="fila"><button data-v="tre">Tre quarti</button><button data-v="fronte">Fronte</button><button data-v="alto">Alto</button></div>
+    <div class="fila"><button id="foto">Salva immagine</button></div>
+    <p class="piccolo">Trascinare per girare, rotella o due dita per avvicinarsi, tasto destro per spostare.</p>
+  </div>
+  <div class="scheda" id="s-dati" hidden></div>
+</aside>
+<script>/*THREE*/</script>
+<script>
+"use strict";
+let D=/*DATI*/;
+const ESEMPI=/*ESEMPI*/,SERVER=/*SERVER*/;
+const $=i=>document.getElementById(i);
+const BMIN=1/300;                       // la scala dei colori copre da max/300 a max
+const COL=[[.24,.20,.72],[.62,.20,.66],[.92,.38,.36],[.99,.74,.30],[1,1,.86]];
+
+// ---------- numeri
+function num(v,c=4){return v.toLocaleString("it-IT",{maximumSignificantDigits:c})}
+function si(v,u,c=4){
+  if(v==null)return"-"; if(v===0)return"0 "+u;
+  for(const[k,p]of[[1e9,"G"],[1e6,"M"],[1e3,"k"],[1,""],[1e-3,"m"],[1e-6,"µ"],[1e-9,"n"],[1e-12,"p"]])
+    if(Math.abs(v)>=k*.99995)return num(v/k,c)+" "+p+u;
+  return v.toExponential(2)+" "+u;
+}
+function b64(s){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer}
+function mezzo(h){const s=h&32768?-1:1,e=h>>10&31,m=h&1023;return s*(e?Math.pow(2,e-15)*(1+m/1024):m*Math.pow(2,-24))}
+
+// ---------- scena
+const tela=$("tela");
+const gl=tela.getContext("webgl2",{antialias:true,preserveDrawingBuffer:true});
+if(!gl){$("titoloscala").textContent="Questo browser non supporta WebGL 2: la vista 3D non è disponibile. I risultati numerici restano nel pannello."}
+const R=gl&&new THREE.WebGLRenderer({canvas:tela,context:gl,antialias:true});
+const scena=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.02,40);
+cam.up.set(0,0,1);
+let bersaglio=new THREE.Vector3(),sfera={r:3.6,az:-.95,el:.42};
+const bersRT=gl&&new THREE.WebGLRenderTarget(4,4);
+if(gl){
+  R.setClearColor(0x0c0f14);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;
+  bersRT.depthTexture=new THREE.DepthTexture(4,4,THREE.UnsignedIntType);
+  // stanza con pannelli luminosi: i riflessi danno al rame l'aspetto metallico
+  const st=new THREE.Scene();
+  st.add(new THREE.Mesh(new THREE.SphereGeometry(20,24,16),new THREE.MeshBasicMaterial({color:0x20242c,side:THREE.BackSide})));
+  for(const[x,y,z,w,h,i]of[[0,0,12,12,7,9],[12,-6,4,5,12,5],[-12,5,3,3,12,3],[3,13,-2,14,2,2.5],[0,-13,-6,10,2,1.5]]){
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(i,i*.97,i*.92),side:THREE.DoubleSide}));
+    p.position.set(x,y,z);p.lookAt(0,0,0);st.add(p);
+  }
+  const pm=new THREE.PMREMGenerator(R);scena.environment=pm.fromScene(st,.02).texture;pm.dispose();
+  const l=new THREE.DirectionalLight(0xfff2e2,1.6);l.position.set(3,-4,6);scena.add(l);
+}
+const COLORE=`
+float livello(float b){return clamp(log(max(b,1e-9)*300.)/log(300.),0.,1.);}
+vec3 mappa(float t){t*=4.;vec3 a=vec3(${COL[0]}),b=vec3(${COL[1]}),c=vec3(${COL[2]}),d=vec3(${COL[3]}),e=vec3(${COL[4]});
+ return t<1.?mix(a,b,t):t<2.?mix(b,c,t-1.):t<3.?mix(c,d,t-2.):mix(d,e,t-3.);}
+`;
+const CAMPO=`precision highp sampler3D;
+uniform sampler3D tRe,tIm;uniform vec3 mezzi,dim;uniform vec2 giro;
+float campo(vec3 p){vec3 u=((p/mezzi*.5+.5)*(dim-1.)+.5)/dim;return length(texture(tRe,u).xyz*giro.x-texture(tIm,u).xyz*giro.y);}
+`;
+const U={tRe:{value:null},tIm:{value:null},mezzi:{value:new THREE.Vector3(1,1,1)},dim:{value:new THREE.Vector3(1,1,1)},giro:{value:new THREE.Vector2(1,0)},
+  tProf:{value:bersRT&&bersRT.depthTexture},schermo:{value:new THREE.Vector2(1,1)},avanti:{value:new THREE.Vector3()},densita:{value:.7},lim:{value:new THREE.Vector2(.02,40)}};
+const mNebbia=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,depthTest:false,side:THREE.BackSide,
+  vertexShader:`varying vec3 vP;void main(){vP=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
+  fragmentShader:COLORE+CAMPO+`varying vec3 vP;uniform highp sampler2D tProf;uniform vec2 schermo,lim;uniform vec3 avanti;uniform float densita;
+  void main(){vec3 o=cameraPosition,d=normalize(vP-o);
+   vec3 a=(-mezzi-o)/d,b=(mezzi-o)/d,lo=min(a,b),hi=max(a,b);
+   float t0=max(max(lo.x,max(lo.y,lo.z)),0.),t1=min(hi.x,min(hi.y,hi.z));
+   float z=texture2D(tProf,gl_FragCoord.xy/schermo).x;
+   float zv=lim.x*lim.y/(lim.y-z*(lim.y-lim.x));
+   t1=min(t1,zv/dot(d,avanti));
+   if(t1<=t0)discard;
+   const int N=72;float h=(t1-t0)/float(N);
+   float j=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);
+   vec3 c=vec3(0.);float tr=1.;
+   for(int i=0;i<N;i++){vec3 p=o+d*(t0+(float(i)+j)*h);float l=livello(campo(p));
+     vec3 e=1.-abs(p/mezzi);float bordo=smoothstep(0.,.22,min(e.x,min(e.y,e.z)));
+     float s=1.-exp(-l*l*l*l*bordo*densita*3.2*h);
+     c+=tr*s*mappa(l);tr*=1.-s;if(tr<.02)break;}
+   gl_FragColor=vec4(c/max(1.-tr,1e-4),1.-tr);}`});
+const mPiano=new THREE.ShaderMaterial({uniforms:U,transparent:true,side:THREE.DoubleSide,
+  vertexShader:`varying vec3 vP;void main(){vP=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
+  fragmentShader:COLORE+CAMPO+`varying vec3 vP;void main(){float l=livello(campo(vP));vec3 c=mappa(l);
+   float k=l*14.,w=fwidth(k);float r=smoothstep(0.,1.3,abs(fract(k-.5)-.5)/max(w,1e-4));
+   gl_FragColor=vec4(mix(c*.35,c,(w>.45||l<.003)?1.:r),.93);}`});
+const uL={ampiezza:{value:1},scorri:{value:0},nota:{value:1}};
+const mLinee=new THREE.ShaderMaterial({uniforms:uL,transparent:true,
+  vertexShader:`attribute vec3 lato,punta;attribute vec2 sb;varying vec2 vS;varying float vPunta,vLuce;uniform float ampiezza;
+  void main(){float a=sign(ampiezza)*smoothstep(0.,.25,abs(ampiezza));vPunta=step(1e-9,dot(punta,punta)+0.);
+   vPunta=max(vPunta,step(.0125,length(lato)));
+   vec3 p=position+lato*(vPunta>.5?abs(a):1.)+punta*a;vS=sb;
+   vec3 n=normalize(normalMatrix*(length(lato)>1e-6?lato:vec3(0.,0.,1.)));vLuce=.55+.45*max(n.y*.6+n.z*.6,0.);
+   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+  fragmentShader:COLORE+`varying vec2 vS;varying float vPunta,vLuce;uniform float ampiezza,scorri;
+  void main(){float l=livello(vS.y*abs(ampiezza));float v=ampiezza<0.?-1.:1.;
+   float f=fract(v*(vS.x*2.2-scorri));float scia=pow(f,5.);
+   vec3 c=mappa(max(l,.06))*(.75+.25*l);
+   float forza=smoothstep(0.,.12,abs(ampiezza));
+   c=vPunta>.5?c*1.25:c*(.95+1.1*scia);
+   gl_FragColor=vec4(c*vLuce*(.4+.6*forza),(vPunta>.5?1.:.75+.25*scia)*(.2+.8*forza));}`});
+const mRame=new THREE.MeshStandardMaterial({color:0xd9713c,metalness:1,roughness:.27,side:THREE.DoubleSide});
+const gRame=new THREE.Group(),gLinee=new THREE.Group();
+const nebbia=new THREE.Mesh(new THREE.BoxGeometry(2,2,2),mNebbia);nebbia.renderOrder=5;nebbia.frustumCulled=false;
+const piano=new THREE.Mesh(new THREE.PlaneGeometry(1,1),mPiano);piano.renderOrder=1;piano.visible=false;gLinee.renderOrder=3;
+const telaio=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1,1)),new THREE.LineBasicMaterial({color:0x8a96a6}));piano.add(telaio);
+scena.add(gRame,gLinee,nebbia,piano);
+
+// ---------- geometria: tubo lungo una spezzata, con riferimento trasportato
+function terne(P){
+  const n=P.length/3,T=new Float32Array(n*3),N=new Float32Array(n*3),B=new Float32Array(n*3);
+  const t=new THREE.Vector3(),u=new THREE.Vector3(),v=new THREE.Vector3(),nn=new THREE.Vector3();
+  const chiusa=n>3&&Math.hypot(P[0]-P[3*n-3],P[1]-P[3*n-2],P[2]-P[3*n-1])<1e-7;
+  for(let i=0;i<n;i++){
+    u.set(0,0,0);v.set(0,0,0);
+    const a=i>0?i-1:chiusa?n-2:-1,b=i<n-1?i+1:chiusa?1:-1;
+    if(a>=0)u.set(P[3*i]-P[3*a],P[3*i+1]-P[3*a+1],P[3*i+2]-P[3*a+2]).normalize();
+    if(b>=0)v.set(P[3*b]-P[3*i],P[3*b+1]-P[3*i+1],P[3*b+2]-P[3*i+2]).normalize();
+    t.copy(u).add(v);if(t.lengthSq()<1e-9)t.copy(u);t.normalize();
+    if(i===0){nn.set(0,0,1);if(Math.abs(t.z)>.9)nn.set(1,0,0)}
+    nn.addScaledVector(t,-nn.dot(t));if(nn.lengthSq()<1e-9)nn.set(t.y,-t.x,t.z+.1).addScaledVector(t,-t.dot(nn));nn.normalize();
+    t.toArray(T,3*i);nn.toArray(N,3*i);u.crossVectors(t,nn).toArray(B,3*i);
+  }
+  return{T,N,B,n};
+}
+function filo3d(P,raggio,lati){
+  const{T,N,B,n}=terne(P),pos=new Float32Array((n*lati+2)*3),nor=new Float32Array((n*lati+2)*3),ind=[];
+  for(let i=0,q=0;i<n;i++)for(let j=0;j<lati;j++,q+=3){
+    const a=2*Math.PI*j/lati,c=Math.cos(a),s=Math.sin(a);
+    for(let k=0;k<3;k++){const m=c*N[3*i+k]+s*B[3*i+k];nor[q+k]=m;pos[q+k]=P[3*i+k]+raggio*m}
+  }
+  for(let i=0;i<n-1;i++)for(let j=0;j<lati;j++){const a=i*lati+j,b=i*lati+(j+1)%lati;ind.push(a,a+lati,b,b,a+lati,b+lati)}
+  const c0=n*lati;                       // tappi alle estremità
+  for(let k=0;k<3;k++){pos[3*c0+k]=P[k];pos[3*c0+3+k]=P[3*(n-1)+k];nor[3*c0+k]=-T[k];nor[3*c0+3+k]=T[3*(n-1)+k]}
+  for(let j=0;j<lati;j++)ind.push(c0,j,(j+1)%lati,c0+1,(n-1)*lati+(j+1)%lati,(n-1)*lati+j);
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(pos,3));g.setAttribute("normal",new THREE.BufferAttribute(nor,3));g.setIndex(ind);return g;
+}
+function linee3d(linee,S,C){
+  const pos=[],lato=[],punta=[],sb=[],ind=[],L=5,r=.0042;
+  for(const l of linee){
+    const P=new Float32Array(b64(l.p)),b=new Float32Array(b64(l.b)),n=b.length;
+    for(let i=0;i<n;i++)for(let k=0;k<3;k++)P[3*i+k]=(P[3*i+k]-C[k])*S;
+    const{T,N,B}=terne(P),base=pos.length/3,arco=[0];
+    for(let i=1;i<n;i++)arco[i]=arco[i-1]+Math.hypot(P[3*i]-P[3*i-3],P[3*i+1]-P[3*i-2],P[3*i+2]-P[3*i-1]);
+    // sulle linee chiuse un numero intero di scie, così non si vede la giunzione
+    const f=l.c?Math.max(1,Math.round(arco[n-1]*2.2))/(arco[n-1]*2.2):1;
+    const anello=(i,rag,av,m=L)=>{for(let j=0;j<m;j++){const a=2*Math.PI*j/m;
+      for(let k=0;k<3;k++){pos.push(P[3*i+k]);lato.push(rag*(Math.cos(a)*N[3*i+k]+Math.sin(a)*B[3*i+k]));punta.push(av*T[3*i+k])}sb.push(arco[i]*f,b[i])}};
+    for(let i=0;i<n;i++)anello(i,r,0);
+    for(let i=0;i<n-1;i++)for(let j=0;j<L;j++){const a=base+i*L+j,c=base+i*L+(j+1)%L;ind.push(a,a+L,c,c,a+L,c+L)}
+    const quante=Math.max(1,Math.min(5,Math.round(arco[n-1]/1.3)));
+    for(let q=0;q<quante;q++){
+      const s=arco[n-1]*(q+.5)/quante;let i=arco.findIndex(x=>x>=s);i=Math.max(1,Math.min(n-2,i));
+      const o=pos.length/3;anello(i,.016,-.02,8);
+      for(let k=0;k<3;k++){pos.push(P[3*i+k]);lato.push(0);punta.push(.034*T[3*i+k])}sb.push(arco[i]*f,b[i]);
+      for(let j=0;j<8;j++)ind.push(o+j,o+(j+1)%8,o+8);
+    }
+  }
+  const g=new THREE.BufferGeometry();
+  for(const[n,a,k]of[["position",pos,3],["lato",lato,3],["punta",punta,3],["sb",sb,2]])g.setAttribute(n,new THREE.Float32BufferAttribute(a,k));
+  g.setIndex(ind);const m=new THREE.Mesh(g,mLinee);m.frustumCulled=false;m.renderOrder=3;return m;
+}
+
+let CRe,CIm,S=1,assiM=[1,1,1];
+function costruisci(){
+  S=1/Math.max(...D.mezzi);assiM=D.mezzi.map(m=>m*S);
+  CRe=new Uint16Array(b64(D.re));CIm=new Uint16Array(b64(D.im));
+  if(!gl)return;
+  for(const g of[gRame,gLinee])while(g.children.length){const c=g.children[0];g.remove(c);c.geometry.dispose()}
+  for(const[k,a]of[["tRe",CRe],["tIm",CIm]]){
+    if(U[k].value)U[k].value.dispose();
+    const t=new THREE.DataTexture3D(a,...D.dim);t.format=THREE.RGBAFormat;t.type=THREE.HalfFloatType;t.internalFormat="RGBA16F";
+    t.minFilter=t.magFilter=THREE.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;U[k].value=t;
+  }
+  U.mezzi.value.set(...assiM);U.dim.value.set(...D.dim);nebbia.scale.set(...assiM);
+  for(const f of D.fili){
+    const P=new Float32Array(b64(f.p));for(let i=0;i<P.length;i++)P[i]=(P[i]-D.centro[i%3])*S;
+    gRame.add(new THREE.Mesh(filo3d(P,Math.max(f.a*S,.003),P.length>15000?8:12),mRame));
+  }
+  for(const s of D.linee)gLinee.add(linee3d(s.l,S,D.centro));
+  spostaPiano();
+}
+
+// ---------- fase e animazione
+let fase=0,tempo=0,corre=!matchMedia("(prefers-reduced-motion: reduce)").matches;
+const alternata=()=>D.ris.f>0;
+function aggiornaFase(){
+  U.giro.value.set(Math.cos(fase),Math.sin(fase));
+  const n=D.linee.length;
+  if(n===1){
+    const a=alternata()?Math.cos(fase-D.linee[0].fase):1;uL.ampiezza.value=a;
+    uL.scorri.value=alternata()?1.1*Math.sin(fase-D.linee[0].fase):tempo*.35;
+  }else if(n){
+    const k=Math.round(fase/(Math.PI/n))%(2*n);
+    gLinee.children.forEach((c,i)=>c.visible=i===k%n);
+    uL.ampiezza.value=k<n?1:-1;uL.scorri.value=(k<n?1:-1)*tempo*.35;
+  }
+  if(alternata()){const g=fase*180/Math.PI;$("fase").value=g;$("leggifase").textContent=Math.round(g)+"° - "+si(fase/(2*Math.PI*D.ris.f),"s",3)}
+}
+function testiVista(){
+  const a=alternata();$("fase").hidden=!a;$("leggifase").textContent=a?"":"Corrente continua";
+  $("titoloscala").textContent="Intensità del campo magnetico"+(a?", istante per istante":"");
+  $("barra").style.background="linear-gradient(90deg,"+COL.map(c=>"rgb("+c.map(x=>Math.round(255*x))+")")+")";
+  $("tacche").replaceChildren(...[BMIN,Math.sqrt(BMIN),1].map((x,i)=>{const s=document.createElement("span");s.textContent=(i?"":"≤ ")+(i===2?"≥ ":"")+si(D.scala*x,"T",2);return s}));
+  if(!D.linee.length)$("tacche").textContent="Nessun campo";
+}
+$("pausa").onclick=()=>{corre=!corre;$("pausa").textContent=corre?"Pausa":"Avvia"};
+$("pausa").textContent=corre?"Pausa":"Avvia";
+$("fase").oninput=e=>{fase=(e.target.value%360)*Math.PI/180;corre=false;$("pausa").textContent="Avvia"};
+
+let ultimo=0,largo=0,alto=0,daRifare=true;        // da fermi si ridisegna solo se cambia qualcosa
+for(const n of["input","change","click","pointermove","wheel"])document.addEventListener(n,()=>daRifare=true,{passive:true});
+new ResizeObserver(()=>daRifare=true).observe($("scena"));
+function misura(){
+  const r=$("scena").getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+  if(r.width===largo&&r.height===alto)return;largo=r.width;alto=r.height;
+  R.setPixelRatio(d);R.setSize(largo,alto,false);cam.aspect=largo/alto;cam.updateProjectionMatrix();
+  const w=Math.max(1,Math.floor(largo*d)),h=Math.max(1,Math.floor(alto*d));bersRT.setSize(w,h);U.schermo.value.set(w,h);
+}
+function disegna(){
+  misura();
+  const strettezza=Math.max(1,.85/cam.aspect),r=sfera.r*strettezza;
+  cam.position.set(Math.cos(sfera.el)*Math.cos(sfera.az),Math.cos(sfera.el)*Math.sin(sfera.az),Math.sin(sfera.el)).multiplyScalar(r).add(bersaglio);
+  cam.lookAt(bersaglio);cam.updateMatrixWorld();cam.getWorldDirection(U.avanti.value);
+  const v=[gLinee.visible,nebbia.visible];
+  if(nebbia.visible){gLinee.visible=nebbia.visible=false;R.setRenderTarget(bersRT);R.render(scena,cam);R.setRenderTarget(null);[gLinee.visible,nebbia.visible]=v}
+  R.render(scena,cam);
+}
+function giro(t){
+  const dt=Math.min(.1,(t-ultimo)/1000);ultimo=t;
+  if(corre){tempo+=dt*$("velocita").value;fase=(fase+dt*$("velocita").value*2*Math.PI/5)%(2*Math.PI)}
+  if(corre||daRifare){daRifare=false;aggiornaFase();disegna()}requestAnimationFrame(giro);
+}
+
+// ---------- comandi della vista
+const dita=new Map();let spread=0;
+tela.addEventListener("contextmenu",e=>e.preventDefault());
+tela.addEventListener("pointerdown",e=>{tela.setPointerCapture(e.pointerId);dita.set(e.pointerId,[e.clientX,e.clientY]);spread=0;sonda(e)});
+for(const n of["pointerup","pointercancel"])tela.addEventListener(n,e=>{dita.delete(e.pointerId);spread=0});
+tela.addEventListener("pointerleave",()=>$("sonda").hidden=true);
+function sposta(dx,dy){const k=sfera.r*.00075,x=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0),y=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,1);bersaglio.addScaledVector(x,-dx*k).addScaledVector(y,dy*k);bersaglio.clampLength(0,2)}
+const avvicina=k=>sfera.r=Math.min(12,Math.max(.5,sfera.r*k));
+tela.addEventListener("pointermove",e=>{
+  const p=dita.get(e.pointerId);if(!p){sonda(e);return}
+  const dx=e.clientX-p[0],dy=e.clientY-p[1];dita.set(e.pointerId,[e.clientX,e.clientY]);
+  if(dita.size===2){const[a,b]=[...dita.values()],s=Math.hypot(a[0]-b[0],a[1]-b[1]);if(spread)avvicina(spread/s);spread=s;sposta(dx/2,dy/2)}
+  else if(e.buttons&2||e.shiftKey)sposta(dx,dy);
+  else{sfera.az-=dx*.007;sfera.el=Math.max(-1.55,Math.min(1.55,sfera.el+dy*.007));if(Math.hypot(dx,dy)>1)$("sonda").hidden=true}
+});
+tela.addEventListener("wheel",e=>{e.preventDefault();avvicina(Math.exp(e.deltaY*.0011))},{passive:false});
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{bersaglio.set(0,0,0);const v=b.dataset.v;sfera={r:3.6,az:v==="tre"?-.95:-Math.PI/2,el:v==="tre"?.42:v==="alto"?1.55:0}});
+$("v-rame").onchange=e=>gRame.visible=e.target.checked;
+$("v-linee").onchange=e=>gLinee.visible=e.target.checked;
+$("v-nebbia").onchange=e=>nebbia.visible=e.target.checked;
+$("densita").oninput=e=>U.densita.value=+e.target.value;
+function spostaPiano(){
+  const a=$("piano").value;piano.visible=a!=="";$("posto").disabled=a==="";$("sonda").hidden=true;
+  if(a===""){$("leggiposto").textContent="";return}
+  const k=+a,p=[0,0,0];p[k]=$("posto").value*assiM[k];piano.position.set(...p);
+  piano.rotation.set(0,0,0);if(k===0)piano.rotation.set(Math.PI/2,Math.PI/2,0);if(k===1)piano.rotation.set(Math.PI/2,0,0);
+  const d=[[1,2],[0,2],[0,1]][k];piano.scale.set(2*assiM[d[0]],2*assiM[d[1]],1);
+  $("leggiposto").textContent="XYZ"[k]+" = "+num(Math.round((D.centro[k]+p[k]/S)*1e6)/1e3,5)+" mm";
+}
+$("piano").onchange=spostaPiano;$("posto").oninput=spostaPiano;
+const raggio=new THREE.Raycaster();
+function leggiCampo(p){                  // p in coordinate di scena; interpolazione come nella texture
+  const u=p.map((x,i)=>Math.max(0,Math.min(D.dim[i]-1,(x/assiM[i]*.5+.5)*(D.dim[i]-1)))),b=u.map((x,i)=>Math.min(D.dim[i]-2,Math.floor(x))),f=u.map((x,i)=>x-b[i]);
+  const re=[0,0,0],im=[0,0,0];
+  for(let c=0;c<8;c++){const q=[c&1,c>>1&1,c>>2];let w=1;for(let i=0;i<3;i++)w*=q[i]?f[i]:1-f[i];
+    const j=4*(b[0]+q[0]+D.dim[0]*(b[1]+q[1]+D.dim[1]*(b[2]+q[2])));
+    for(let i=0;i<3;i++){re[i]+=w*mezzo(CRe[j+i])*D.scala;im[i]+=w*mezzo(CIm[j+i])*D.scala}}
+  const rr=re.reduce((s,x)=>s+x*x,0),ii=im.reduce((s,x)=>s+x*x,0),ri=re.reduce((s,x,i)=>s+x*im[i],0);
+  return{max:Math.sqrt((rr+ii+Math.hypot(rr-ii,2*ri))/2),ora:re.map((x,i)=>x*Math.cos(fase)-im[i]*Math.sin(fase))};
+}
+function sonda(e){
+  const s=$("sonda");if(!piano.visible||!gl){s.hidden=true;return}
+  const r=tela.getBoundingClientRect();raggio.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);
+  const h=raggio.intersectObject(piano,false)[0];if(!h){s.hidden=true;return}
+  const p=h.point.toArray(),b=leggiCampo(p);
+  s.textContent="B = "+si(b.max,"T",3)+(alternata()?" (picco)":"")+"\nx "+si(b.ora[0],"T",3)+"  y "+si(b.ora[1],"T",3)+"  z "+si(b.ora[2],"T",3)+"\nnel punto "+p.map((x,i)=>num(Math.round((x/S+D.centro[i])*1e5)/100,4)).join("; ")+" mm";
+  s.hidden=false;s.style.left=Math.max(4,Math.min(r.width-s.offsetWidth-6,e.clientX-r.left+14))+"px";s.style.top=Math.max(4,Math.min(r.height-s.offsetHeight-6,e.clientY-r.top+14))+"px";
+}
+function scarica(nome,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$("foto").onclick=()=>{disegna();tela.toBlob(b=>scarica("campo-magnetico.png",b))};
+
+// ---------- risultati
+function risultati(){
+  const c=$("s-dati"),r=D.ris,f=r.f>0;c.replaceChildren();
+  const el=(t,x,k)=>{const e=document.createElement(t);e.textContent=x;if(k)e.className=k;c.append(e)};
+  const tab=righe=>{const t=document.createElement("table");for(const x of righe)if(x){const q=t.insertRow();x.forEach(y=>q.insertCell().textContent=y)}c.append(t)};
+  const g=x=>f?" ("+Math.round(x.f)+"°)":"";
+  for(const n of r.note)el("p",n,"nota");
+  const t=r.totale;el("h2","Insieme");
+  tab([["Campo massimo mostrato"+(f?" (picco)":""),si(r.campo.massimo,"T")],["Campo al centro"+(f?" (picco)":""),si(r.campo.centro,"T")],
+    t.V!=null&&["Tensione",si(t.V,"V")],t.I!=null&&["Corrente",si(t.I,"A")],t.Z!=null&&["Impedenza",si(t.Z,"Ω")],t.L!=null&&["Induttanza",si(t.L,"H")],
+    f&&t.cosfi!=null&&["cos φ",num(t.cosfi,3)],["Calore nel rame",si(t.P,"W")],["Energia nel campo"+(f?" (media)":""),si(t.energia,"J")],["Frequenza",f?si(r.f,"Hz"):"continua"],r.delta&&["Profondità di pelle",num(r.delta,3)+" mm"],["Temperatura del rame",num(r.temp)+" °C"]]);
+  for(const b of r.bobine){el("h2",b.nome);
+    tab([["Corrente",si(b.I.m,"A")+g(b.I)],["Tensione",si(b.V.m,"V")+g(b.V)],["Densità di corrente",num(b.J,3)+" A/mm²"],["Induttanza",si(b.L,"H")],
+      ["Resistenza in continua",si(b.Rdc,"Ω")],f&&["Resistenza a "+si(r.f,"Hz"),si(b.Rac,"Ω")],["Filo",num(b.lunghezza)+" m"],["Rame",num(b.sezione,3)+" mm², Ø "+num(b.diametro,3)+" mm"],["Peso del rame",si(b.peso*1e3,"g",3)]])}
+  if(r.accoppiamenti.length){el("h2","Accoppiamento");tab(r.accoppiamenti.map(a=>[a.a+" con "+a.b,si(a.M,"H",3)+", k = "+num(a.k,3)]))}
+  el("p","Valori efficaci, salvo dove è scritto picco. Bobine in aria, senza nucleo; capacità tra le spire non considerate.","piccolo");
+}
+
+// ---------- modulo delle bobine
+let conf=JSON.parse(JSON.stringify(D.conf)),q=0;
+const FORME={solenoide:"Solenoide tondo",rettangolare:"Solenoide rettangolare",spirale:"Spirale piatta tonda",spirale_rettangolare:"Spirale piatta rettangolare",conica:"Conica",toroide:"Toroide",punti:"Forma libera (punti)"};
+function modificato(){$("calcola").textContent="Calcola con le modifiche"}
+function campo(o,k,nome,op={}){
+  const l=document.createElement("label");l.append(nome);
+  const i=document.createElement("input");i.type=op.testo?"text":"number";if(!op.testo)i.step="any";
+  if(op.vuoto)i.placeholder=op.vuoto;i.value=(op.leggi?op.leggi():o[k])??"";if(op.testo)l.className="tutta";
+  i.oninput=()=>{const v=op.testo?i.value:i.value===""?null:+i.value;op.scrivi?op.scrivi(v):o[k]=v;modificato();if(op.dopo)op.dopo()};
+  l.append(i);return l;
+}
+function scelta(o,k,nome,voci,dopo){
+  const l=document.createElement("label");l.className="tutta";l.append(nome);const s=document.createElement("select");
+  for(const[v,t]of Object.entries(voci))s.add(new Option(t,v));s.value=o[k];s.onchange=()=>{o[k]=typeof o[k]==="number"?+s.value:s.value;modificato();dopo&&dopo()};l.append(s);return l;
+}
+function tre(o,k,nome,def){
+  if(!Array.isArray(o[k]))o[k]=[...def];const l=document.createElement("div");l.className="tutta";
+  const t=document.createElement("div");t.className="piccolo";t.textContent=nome;const g=document.createElement("div");g.className="tre";
+  "XYZ".split("").forEach((a,i)=>{const e=document.createElement("input");e.type="number";e.step="any";e.value=o[k][i];e.setAttribute("aria-label",nome+" "+a);e.oninput=()=>{o[k][i]=+e.value;modificato()};g.append(e)});
+  l.append(t,g);return l;
+}
+function modulo(){
+  conf.collegamento??="serie";const ind=conf.collegamento==="indipendenti";
+  const a=[scelta(conf,"collegamento","Collegamento",{serie:"In serie",parallelo:"In parallelo",indipendenti:"Indipendenti"},()=>{
+    if(conf.collegamento==="indipendenti")for(const b of conf.bobine)if(b.tensione_V==null&&b.corrente_A==null&&!b.aperta){b.tensione_V=conf.tensione_V;b.corrente_A=conf.corrente_A}
+    modulo()})];
+  if(!ind)a.push(campo(conf,"tensione_V","Tensione (V)",{vuoto:"calcolata"}),campo(conf,"corrente_A","Corrente (A)",{vuoto:"calcolata"}));
+  a.push(campo(conf,"frequenza_Hz","Frequenza (Hz)"),campo(conf,"temperatura_C","Temperatura rame (°C)"));
+  $("alim").replaceChildren(...a);
+  q=Math.min(q,conf.bobine.length-1);const b=conf.bobine[q];b.forma??="solenoide";b.verso??=1;
+  $("quale").replaceChildren(...conf.bobine.map((x,i)=>new Option((i+1)+". "+(x.nome||"Bobina "+(i+1)),i)));$("quale").value=q;
+  $("togli").disabled=conf.bobine.length<2;
+  const f=b.forma,rett=f==="rettangolare"||f==="spirale_rettangolare",c=[];
+  if(ind){
+    const l=document.createElement("label");l.className="spunta tutta";const s=document.createElement("input");s.type="checkbox";s.checked=!!b.aperta;s.onchange=()=>{b.aperta=s.checked;modificato();modulo()};l.append(s,"Non alimentata (circuito aperto)");c.push(l);
+    if(!b.aperta)c.push(campo(b,"tensione_V","Tensione (V)",{vuoto:"calcolata"}),campo(b,"corrente_A","Corrente (A)",{vuoto:"calcolata"}),campo(b,"fase_gradi","Fase (gradi)",{vuoto:"0"}));
+  }
+  c.push(campo(b,"nome","Nome",{testo:1,dopo:()=>$("quale").options[q].text=(q+1)+". "+b.nome}),
+    scelta(b,"forma","Forma",FORME,()=>{
+      if(b.forma==="toroide"){b.raggio_mm??=40;b.raggio_sezione_mm??=b.raggio_mm/3}else if(b.forma==="conica"){b.raggio_mm??=40;b.raggio_fine_mm??=b.raggio_mm/3}
+      else if(b.forma.includes("rett")){b.lato_x_mm??=60;b.lato_y_mm??=40;b.raggio_angoli_mm??=3}else if(b.forma==="punti")b.punti_mm??=[[-20,0,0],[20,0,0]];else b.raggio_mm??=20;
+      modulo()}));
+  if(f==="punti"){
+    const l=document.createElement("label");l.className="tutta";l.append("Punti in mm, uno per riga: x y z");const t=document.createElement("textarea");t.rows=7;t.style.cssText="font:13px monospace;background:#1f2631;color:#e8ebef;border:1px solid #2a323e;border-radius:6px;padding:8px";
+    t.value=(b.punti_mm||[]).map(p=>p.join(" ")).join("\n");t.oninput=()=>{b.punti_mm=t.value.trim().split("\n").map(r=>r.trim().split(/[\s;]+/).map(x=>+x.replace(",",".")));modificato()};l.append(t);c.push(l);
+  }else{
+    if(rett)c.push(campo(b,"lato_x_mm","Lato X interno (mm)"),campo(b,"lato_y_mm","Lato Y interno (mm)"),campo(b,"raggio_angoli_mm","Raggio angoli (mm)",{vuoto:"1"}));
+    else c.push(campo(b,"raggio_mm",{toroide:"Raggio anello (mm)",conica:"Raggio in basso (mm)"}[f]||"Raggio interno (mm)"));
+    if(f==="conica")c.push(campo(b,"raggio_fine_mm","Raggio in alto (mm)"));
+    if(f==="toroide")c.push(campo(b,"raggio_sezione_mm","Raggio del tubo (mm)"));
+    c.push(campo(b,"spire","Numero di spire"),campo(b,"strati","Strati",{vuoto:"1"}));
+    if(f!=="toroide")c.push(campo(b,"passo_mm","Passo tra spire (mm)",{vuoto:"serrate"}));
+  }
+  const sez=()=>b.sezione_mm2??(b.diametro_mm?Math.PI*b.diametro_mm**2/4:null),lim=x=>x==null?x:+x.toPrecision(4);
+  const cs=campo(b,"","Sezione rame (mm²)",{leggi:()=>lim(sez()),scrivi:v=>{b.sezione_mm2=v;delete b.diametro_mm},dopo:()=>cd.lastChild.value=lim(sez()?Math.sqrt(4*sez()/Math.PI):null)??""});
+  const cd=campo(b,"","Diametro rame (mm)",{leggi:()=>lim(sez()?Math.sqrt(4*sez()/Math.PI):null),scrivi:v=>{b.sezione_mm2=v==null?null:Math.PI*v*v/4;delete b.diametro_mm},dopo:()=>cs.lastChild.value=lim(sez())??""});
+  c.push(cs,cd,campo(b,"isolante_mm","Spessore isolante (mm)",{vuoto:"0,03"}),tre(b,"posizione_mm","Posizione del centro (mm)",[0,0,0]),tre(b,"asse","Direzione dell'asse",[0,0,1]),
+    scelta(b,"verso","Verso della corrente",{1:"Diretto","-1":"Invertito"}));
+  $("campi").replaceChildren(...c);
+}
+async function manda(dove){
+  $("errore").textContent="";$("attesa").hidden=false;$("calcola").disabled=$("esporta").disabled=true;
+  try{
+    const r=await fetch(dove,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(conf)});
+    if(!r.ok)throw Error((await r.json()).errore);
+    return r;
+  }catch(e){$("errore").textContent=e instanceof TypeError?"Il programma non risponde: controllare che bobine.py sia ancora in esecuzione.":e.message;$("errore").scrollIntoView({block:"nearest"})}
+  finally{$("attesa").hidden=true;$("calcola").disabled=$("esporta").disabled=false}
+}
+function mostra(){daRifare=true;
+  // si parte dall'istante in cui il campo è massimo
+  fase=alternata()&&D.linee.length?(D.linee[0].fase%(2*Math.PI)+2*Math.PI)%(2*Math.PI):0;costruisci();testiVista();risultati()}
+$("calcola").onclick=async()=>{const r=await manda("/calcola");if(r){D=await r.json();mostra();$("calcola").textContent="Calcola"}};
+$("esporta").onclick=async()=>{const r=await manda("/html");if(r)scarica("campo-magnetico.html",await r.blob())};
+$("salva").onclick=()=>scarica("bobine.json",new Blob([JSON.stringify(conf,null,1)],{type:"application/json"}));
+$("carica").onclick=()=>$("file").click();
+$("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const c=JSON.parse(await f.text());if(!Array.isArray(c.bobine)||!c.bobine.length)throw 0;conf=c;q=0;modulo();$("calcola").click()}catch{$("errore").textContent="Il file non contiene una configurazione di bobine valida."}};
+$("quale").onchange=e=>{q=+e.target.value;modulo()};
+$("aggiungi").onclick=()=>{const n=JSON.parse(JSON.stringify(conf.bobine[q])),p=n.posizione_mm||[0,0,0];n.nome="Bobina "+(conf.bobine.length+1);n.posizione_mm=[p[0],p[1],p[2]+50];conf.bobine.push(n);q=conf.bobine.length-1;modificato();modulo()};
+$("togli").onclick=()=>{conf.bobine.splice(q,1);modificato();modulo()};
+for(const n in ESEMPI)$("esempi").add(new Option(n[0].toUpperCase()+n.slice(1),n));
+$("esempi").onchange=e=>{const n=e.target.value;e.target.value="";if(n){conf=JSON.parse(JSON.stringify(ESEMPI[n]));q=0;modulo();$("calcola").click()}};
+function apri(s){for(const b of document.querySelectorAll("nav button")){const k=b.dataset.s===s;b.setAttribute("aria-selected",k);$("s-"+b.dataset.s).hidden=!k}}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>apri(b.dataset.s));
+$("tabbobine").hidden=!SERVER;
+if(SERVER)modulo();
+apri(SERVER?"bobine":"vista");mostra();
+if(gl)requestAnimationFrame(t=>{ultimo=t;giro(t)});
+</script>
+</body>
+</html>

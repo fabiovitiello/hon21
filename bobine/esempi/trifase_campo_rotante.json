@@ -1,0 +1,79 @@
+{
+ "collegamento": "indipendenti",
+ "frequenza_Hz": 50,
+ "temperatura_C": 20,
+ "bobine": [
+  {
+   "nome": "Fase 1",
+   "forma": "rettangolare",
+   "lato_x_mm": 40,
+   "lato_y_mm": 40,
+   "raggio_angoli_mm": 4,
+   "spire": 20,
+   "strati": 2,
+   "passo_mm": null,
+   "posizione_mm": [
+    45,
+    0,
+    0
+   ],
+   "asse": [
+    1,
+    0,
+    0
+   ],
+   "corrente_A": 3,
+   "fase_gradi": 0,
+   "sezione_mm2": 1,
+   "isolante_mm": 0.04
+  },
+  {
+   "nome": "Fase 2",
+   "forma": "rettangolare",
+   "lato_x_mm": 40,
+   "lato_y_mm": 40,
+   "raggio_angoli_mm": 4,
+   "spire": 20,
+   "strati": 2,
+   "passo_mm": null,
+   "posizione_mm": [
+    -22.5,
+    38.971,
+    0
+   ],
+   "asse": [
+    -0.5,
+    0.8660254,
+    0
+   ],
+   "corrente_A": 3,
+   "fase_gradi": -120,
+   "sezione_mm2": 1,
+   "isolante_mm": 0.04
+  },
+  {
+   "nome": "Fase 3",
+   "forma": "rettangolare",
+   "lato_x_mm": 40,
+   "lato_y_mm": 40,
+   "raggio_angoli_mm": 4,
+   "spire": 20,
+   "strati": 2,
+   "passo_mm": null,
+   "posizione_mm": [
+    -22.5,
+    -38.971,
+    0
+   ],
+   "asse": [
+    -0.5,
+    -0.8660254,
+    0
+   ],
+   "corrente_A": 3,
+   "fase_gradi": 120,
+   "sezione_mm2": 1,
+   "isolante_mm": 0.04
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "collegamento": "serie",
+ "frequenza_Hz": 0,
+ "temperatura_C": 20,
+ "tensione_V": 5,
+ "corrente_A": 5,
+ "bobine": [
+  {
+   "nome": "Conica",
+   "forma": "conica",
+   "raggio_mm": 45,
+   "raggio_fine_mm": 12,
+   "spire": 18,
+   "strati": 1,
+   "passo_mm": 3,
+   "sezione_mm2": 2.5,
+   "isolante_mm": 0.05
+  }
+ ]
+}

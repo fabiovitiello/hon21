@@ -1,0 +1,18 @@
+{
+ "collegamento": "serie",
+ "frequenza_Hz": 1000,
+ "temperatura_C": 20,
+ "corrente_A": 2,
+ "bobine": [
+  {
+   "nome": "Toroide",
+   "forma": "toroide",
+   "raggio_mm": 40,
+   "raggio_sezione_mm": 13,
+   "spire": 90,
+   "strati": 1,
+   "sezione_mm2": 1,
+   "isolante_mm": 0.04
+  }
+ ]
+}

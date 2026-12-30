@@ -12,5 +12,6 @@ Ricostruzione, ricavata da fotografie, di una centralina San Giorgio S.E.I.N. de
 - `pcb/genera_pcb.py`, `pcb/finisci_pcb.py`: rigenerano la scheda (piste con Freerouting 1.9: `.dsn` -> `.ses`).
 - `pcb/verifica_galleggianti.py`: prove con contatti brevi e cavi umidi; risultati in `verifica_galleggianti.txt`.
 - `simulazione/`: simulazione SPICE del circuito originale.
+- `bobine/`: programma Python indipendente dalla centralina, calcola e mostra in 3D il campo magnetico di bobine in rame. Istruzioni in `bobine/LEGGIMI.md`.
 
 La scheda non e' ancora stata costruita e provata. Progetto non certificato per la sicurezza a bordo.

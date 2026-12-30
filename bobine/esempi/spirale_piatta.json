@@ -1,0 +1,19 @@
+{
+ "collegamento": "serie",
+ "frequenza_Hz": 100000,
+ "temperatura_C": 25,
+ "tensione_V": 12,
+ "corrente_A": 3,
+ "bobine": [
+  {
+   "nome": "Spirale",
+   "forma": "spirale",
+   "raggio_mm": 12,
+   "spire": 16,
+   "strati": 1,
+   "passo_mm": 1.6,
+   "sezione_mm2": 1,
+   "isolante_mm": 0.05
+  }
+ ]
+}

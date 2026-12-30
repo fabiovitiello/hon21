@@ -1,0 +1,54 @@
+# Campo magnetico delle bobine
+
+Calcola il campo magnetico di una o più bobine in rame, partendo da forma, sezione del filo, spire, disposizione, tensione, corrente e frequenza, e lo mostra in 3D.
+
+## Avvio
+
+Serve Python 3.9 o successivo.
+
+```
+pip install numpy
+python3 bobine.py
+```
+
+Si apre il browser con la vista 3D e il modulo per cambiare i dati. Non serve Internet. Il calcolo dura di solito da 3 a 15 secondi.
+
+Dalla riga di comando:
+
+```
+python3 bobine.py esempi/helmholtz.json                        apre una configurazione
+python3 bobine.py esempi/solenoide.json --html campo.html      vista 3D in un file da inviare
+python3 bobine.py esempi/solenoide.json --csv asse.csv         campo lungo l'asse
+python3 bobine.py esempi/solenoide.json --testo --tensione 24 --frequenza 400
+```
+
+## Dati
+
+- Forme: `solenoide`, `rettangolare`, `spirale`, `spirale_rettangolare`, `conica`, `toroide`, `punti` (percorso libero, coordinate in mm).
+- Filo: `sezione_mm2` oppure `diametro_mm` del rame, più `isolante_mm`. Senza `passo_mm` le spire sono serrate.
+- Disposizione: `posizione_mm` (centro), `asse` (direzione), `verso` (1 o -1).
+- `collegamento`: `serie`, `parallelo` o `indipendenti`. Se indipendenti, ogni bobina ha tensione, corrente e `fase_gradi` proprie, oppure `aperta: true`; `tensione_V: 0` significa in cortocircuito.
+- Tensione e corrente sono valori efficaci. Solo tensione: calcola la corrente. Solo corrente: calcola la tensione necessaria. Entrambe: la corrente è il limite dell'alimentatore.
+- `frequenza_Hz`: 0 per la corrente continua.
+
+## Che cosa calcola
+
+- Campo: Biot-Savart esatto su ogni tratto di filo. In alternata il campo mostrato è quello istantaneo, con valori di picco.
+- Induttanze proprie e mutue: integrale di Neumann.
+- Resistenza: temperatura, effetto pelle ed effetto di prossimità.
+- Correnti di tutte le bobine insieme, accoppiamenti compresi.
+
+## Limiti
+
+- Solo bobine in aria: un nucleo di ferro o ferrite cambia tutto e non è previsto.
+- Capacità tra le spire e risonanza sono ignorate. Vicino alla frequenza di risonanza propria i valori non sono affidabili; l'avviso compare solo quando il filo è lungo rispetto alla lunghezza d'onda.
+- La prossimità suppone il campo uniforme nella sezione del filo: con spire serrate ad alta frequenza è una stima.
+- La nebbia e il piano di misura usano una griglia di circa 50 000 punti: a ridosso dei fili il campo risulta smussato. Per valori precisi sull'asse usare `--csv`.
+- Il riscaldamento non è simulato: ci sono solo il calore prodotto e un avviso sulla densità di corrente.
+- Massimo 2000 spire in totale e 12 bobine.
+
+## Prove
+
+`python3 prova_bobine.py` confronta i risultati con formule note e calcola tutti gli esempi; esito atteso `TUTTO OK`. Con `formule` esegue solo i confronti. Sono verifiche di calcolo: nessuna bobina è stata misurata dal vero.
+
+`three.min.js` è three.js r128, licenza MIT in `three-LICENSE.txt`.

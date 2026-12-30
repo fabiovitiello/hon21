@@ -1,0 +1,40 @@
+{
+ "collegamento": "serie",
+ "frequenza_Hz": 0,
+ "temperatura_C": 20,
+ "corrente_A": 3,
+ "bobine": [
+  {
+   "nome": "Bobina bassa",
+   "forma": "solenoide",
+   "raggio_mm": 50,
+   "spire": 24,
+   "strati": 4,
+   "passo_mm": null,
+   "posizione_mm": [
+    0,
+    0,
+    -26.3
+   ],
+   "verso": 1,
+   "sezione_mm2": 1,
+   "isolante_mm": 0.04
+  },
+  {
+   "nome": "Bobina alta",
+   "forma": "solenoide",
+   "raggio_mm": 50,
+   "spire": 24,
+   "strati": 4,
+   "passo_mm": null,
+   "posizione_mm": [
+    0,
+    0,
+    26.3
+   ],
+   "verso": 1,
+   "sezione_mm2": 1,
+   "isolante_mm": 0.04
+  }
+ ]
+}

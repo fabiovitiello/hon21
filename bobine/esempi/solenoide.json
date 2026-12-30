@@ -1,0 +1,19 @@
+{
+ "collegamento": "serie",
+ "frequenza_Hz": 50,
+ "temperatura_C": 20,
+ "tensione_V": 12,
+ "corrente_A": 2,
+ "bobine": [
+  {
+   "nome": "Solenoide",
+   "forma": "solenoide",
+   "raggio_mm": 20,
+   "spire": 80,
+   "strati": 2,
+   "passo_mm": 1.2,
+   "sezione_mm2": 0.5,
+   "isolante_mm": 0.03
+  }
+ ]
+}

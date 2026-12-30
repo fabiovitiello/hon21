@@ -1,0 +1,159 @@
+"""Confronta il programma con formule note. Esito atteso: TUTTO OK."""
+import copy
+import glob
+import json
+import math
+import os
+import sys
+
+import numpy as np
+
+import bobine as B
+
+ok = True
+
+
+def prova(nome, trovato, atteso, tolleranza):
+    global ok
+    err = abs(trovato - atteso) / (abs(atteso) or 1)
+    bene = err <= tolleranza
+    ok &= bene
+    print(f"{'ok  ' if bene else 'ERRORE'} {nome}: {trovato:.6g}, atteso {atteso:.6g} (scarto {err:.2%})")
+
+
+def conf(f=0, **b):
+    b = {"forma": "solenoide", "spire": 1, "diametro_mm": 1, "isolante_mm": 0, **b}
+    return dict(bobine=[b], frequenza_Hz=f, corrente_A=1, collegamento="serie")
+
+
+def calcola(c):
+    b = B.prepara(c)
+    return b, B.elettrico(c, b)
+
+
+# spira: raggio dell'asse del filo 50 mm (49,5 + 0,5)
+c = conf(raggio_mm=49.5, passo_mm=1)
+b, e = calcola(c)
+R = 0.05
+prova("spira, campo al centro", np.linalg.norm(B.campo([[0, 0, 0]], b)[0, 0]), B.MU0 / (2 * R), 2e-3)
+z = 0.07
+prova("spira, campo sull'asse a 70 mm", B.campo([[0, 0, z]], b)[0, 0, 2],
+      B.MU0 * R**2 / (2 * (R**2 + z**2)**1.5), 2e-2 * .5)
+prova("spira, induttanza in continua", e["L"][0, 0], B.MU0 * R * (math.log(8 * R / 5e-4) - 1.75), 1e-2)
+prova("spira, resistenza", e["rdc"][0], B.RHO20 * 2 * math.pi * R / (math.pi * 25e-8), 3e-3)
+
+# solenoide lungo: campo mu0 n I (con correzione delle estremità) e induttanza (Nagaoka)
+c = conf(raggio_mm=9.5, spire=200, passo_mm=1)
+b, e = calcola(c)
+l, r = 0.2, 0.01
+prova("solenoide, campo al centro", B.campo([[0, 0, 0]], b)[0, 0, 2],
+      B.MU0 * 1000 * l / math.sqrt(l * l + 4 * r * r), 5e-3)
+# Nagaoka vale per una lamina di corrente: per il filo tondo si toglie la correzione di Rosa
+prova("solenoide, induttanza (Nagaoka e Rosa)", e["L"][0, 0], B.MU0 * 200**2 * math.pi * r * r / l * 0.9588
+      - B.MU0 * r * 200 * (1.25 - math.log(2) + 0.33), 5e-3)
+
+# solenoide a più strati: formula di Wheeler (precisa a circa 1-2 %)
+c = conf(raggio_mm=20, spire=200, strati=4)
+b, e = calcola(c)
+a, h, s = 22, 50, 4
+prova("solenoide 4 strati, induttanza (Wheeler)", e["L"][0, 0],
+      31.6e-6 * 200**2 * (a / 1e3)**2 / ((6 * a + 9 * h + 10 * s) / 1e3), 3e-2)
+
+# Helmholtz
+c = json.load(open(os.path.join(B.CARTELLA, "esempi", "helmholtz.json")))
+for q in c["bobine"]:
+    q.update(raggio_mm=99.5, spire=1, strati=1, posizione_mm=[0, 0, math.copysign(50, q["posizione_mm"][2])],
+             sezione_mm2=None, diametro_mm=1, isolante_mm=0, passo_mm=1)
+b, e = calcola(c)
+prova("Helmholtz, campo al centro", B.campo([[0, 0, 0]], b)[:, 0, 2].sum(), 0.8**1.5 * B.MU0 / 0.1, 2e-3)
+# mutua tra due spire coassiali (Maxwell, integrale numerico)
+fi = np.linspace(0, 2 * math.pi, 20001)[:-1]
+M = B.MU0 / 2 * 0.01 * np.mean(np.cos(fi) / np.sqrt(0.01 + 2 * 0.01 * (1 - np.cos(fi)))) * 2 * math.pi
+prova("due spire, mutua induttanza", e["L"][0, 1], M, 5e-3)
+
+# toroide: campo mu0 N I / (2 pi r)
+c = conf(forma="toroide", raggio_mm=50, raggio_sezione_mm=10, spire=200)
+b, e = calcola(c)
+prova("toroide, campo interno", abs(B.campo([[0.05, 0, 0]], b)[0, 0, 1]), B.MU0 * 200 / (2 * math.pi * 0.05), 1e-2)
+
+# bobina quadrata: campo al centro di una spira quadrata
+c = conf(forma="rettangolare", lato_x_mm=99, lato_y_mm=99, raggio_angoli_mm=0, passo_mm=1)
+b, e = calcola(c)
+prova("spira quadrata, campo al centro", np.linalg.norm(B.campo([[0, 0, 0]], b)[0, 0]),
+      2 * math.sqrt(2) * B.MU0 / (math.pi * 0.1), 5e-3)
+
+# filo diritto: effetto pelle (rame 1 mm a 1 MHz) con le funzioni di Bessel in serie
+def bessel(n, x):
+    t = (x / 2)**n / math.factorial(n)
+    s = t
+    for k in range(1, 80):
+        t = -t * (x / 2)**2 / (k * (k + n))
+        s += t
+    return s
+
+
+c = dict(bobine=[dict(forma="punti", punti_mm=[[0, 0, i * 10] for i in range(101)], diametro_mm=1)],
+         frequenza_Hz=1e6, corrente_A=1)
+b, e = calcola(c)
+k = np.sqrt(-2j * math.pi * 1e6 * B.MU0 / B.RHO20)
+x = k * 5e-4
+prova("filo diritto, resistenza a 1 MHz", e["R"][0, 0], (k * B.RHO20 / (2 * math.pi * 5e-4) * bessel(0, x) / bessel(1, x)).real, 1e-3)
+prova("perdite di prossimità, J2/J0", abs((2 * B.rapporto_bessel(x) / x - 1) - bessel(2, x) / bessel(0, x)), 0, 1e-9)
+prova("filo diritto 1 m, induttanza a 1 MHz (esterna + interna)", e["L"][0, 0],
+      2e-7 * (math.log(2 / 5e-4) - 1) + (k * B.RHO20 / (2 * math.pi * 5e-4) * bessel(0, x) / bessel(1, x)).imag / (2 * math.pi * 1e6), 5e-3)
+
+# prossimità: due fili paralleli, il campo dell'uno (mu0 I / 2 pi d) scalda l'altro
+p = [[0, 0, i * 5] for i in range(201)]
+c = dict(bobine=[dict(forma="punti", punti_mm=p, diametro_mm=1),
+                 dict(forma="punti", punti_mm=[[5, 0, z] for _, _, z in p], diametro_mm=1)],
+         frequenza_Hz=5e3, corrente_A=1)
+b, e = calcola(c)
+w = 2 * math.pi * 5e3
+prova("prossimità tra due fili a 5 kHz", (e["R"] @ [1, 1]).sum() - 2 * B.matrici(b[:1], 5e3, B.RHO20)[1][0],
+      2 * math.pi * w**2 * (B.MU0 / (2 * math.pi * 5e-3))**2 * 5e-4**4 / (4 * B.RHO20), 2e-2)
+
+# campo dentro il rame: lineare col raggio
+prova("campo dentro il filo a metà raggio", np.linalg.norm(B.campo([[2.5e-4, 0, 0.505]], b, np.float64)[0, 0]),
+      B.MU0 / (2 * math.pi * 5e-4) / 2, 5e-3)
+
+# circuito
+c = json.load(open(os.path.join(B.CARTELLA, "esempi", "trasformatore_in_aria.json")))
+b, e = calcola(c)
+prova("secondario aperto, tensione indotta", abs(e["ten"][1]),
+      abs(e["Z"][0, 1] * e["cor"][0]), 1e-9)
+c["bobine"][1].update(aperta=False, tensione_V=0)
+b, e = calcola(c)
+prova("secondario in corto, tensione nulla", abs(e["ten"][1]), 0, 1e-9)
+prova("potenza fornita = calore", (e["ten"] @ e["cor"].conj()).real, (e["cor"].conj() @ e["R"] @ e["cor"]).real, 1e-6)
+c = json.load(open(os.path.join(B.CARTELLA, "esempi", "helmholtz.json")))
+c.update(corrente_A=None, tensione_V=10, frequenza_Hz=50, collegamento="parallelo")
+b, e = calcola(c)
+prova("parallelo, tensione su ogni bobina", abs(e["ten"][1]), 10, 1e-9)
+
+if len(sys.argv) > 1 and sys.argv[1] == "formule":
+    esempi = []
+else:
+    esempi = sorted(glob.glob(os.path.join(B.CARTELLA, "esempi", "*.json")))
+
+# tutti gli esempi si calcolano; le linee di un campo devono avere punti validi
+for n in esempi:
+    d = B.analizza(json.load(open(n)), 4000)
+    json.dumps(d, allow_nan=False)
+    prova(f"esempio {os.path.basename(n)}: linee trovate", float(min(len(s["l"]) for s in d["linee"]) >= 6), 1, 0)
+
+# configurazioni sbagliate: messaggio chiaro, non un arresto
+base = conf(raggio_mm=10)
+for nome, cambia in (("passo troppo piccolo", dict(spire=5, passo_mm=0.1)), ("raggio negativo", dict(raggio_mm=-1)),
+                     ("forma sconosciuta", dict(forma="cubo")), ("asse nullo", dict(asse=[0, 0, 0])),
+                     ("spire non numeriche", dict(spire="tante")), ("troppe spire", dict(spire=1e5))):
+    c = copy.deepcopy(base)
+    c["bobine"][0].update(cambia)
+    try:
+        calcola(c)
+        trovato = 0.0
+    except B.Errore:
+        trovato = 1.0
+    prova(f"rifiuta: {nome}", trovato, 1, 0)
+
+print("\nTUTTO OK" if ok else "\nCI SONO ERRORI")
+sys.exit(not ok)
