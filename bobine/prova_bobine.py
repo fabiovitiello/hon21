@@ -166,6 +166,28 @@ with tempfile.TemporaryDirectory() as t:
     v = np.loadtxt(os.path.join(t, "a.csv"), delimiter=",", skiprows=1)
 prova("CSV bobine opposte, simmetria con segno", v[10, 6], -v[30, 6], 1e-2)
 
+# trasformatore a lamierini
+import trasformatore as T  # noqa: E402
+
+c = json.load(open(os.path.join(B.CARTELLA, "esempi", "trasformatore_a_lamierini.json")))
+t = T.Trasformatore(c)
+t.g.coefficienti([np.full(t.g.forma, B.MU0)] * 3)          # senza ferro: deve tornare Biot-Savart
+_, fl = t.g.risolvi(t.t[0])
+prova("volumi finiti senza ferro, campo al centro", t.g.celle(fl)[2][0, 0, 0],
+      B.campo([[1e-4, 1e-4, 1e-4]], t.fili[:1], np.float64)[0, 0, 2], 3e-2)
+r = t.calcola()
+prova("lamierini, induzione da E = 4,44 f N B A", r["b"], r["e"] / (math.sqrt(2) * math.pi * 50 * 740 * t.area), 1e-2)
+p1 = (r["v1"] * r["i1"].conjugate()).real
+prova("lamierini, bilancio delle potenze", p1, abs(r["i1"])**2 * r["r1"] + abs(r["i2"])**2 * (r["r2"] + t.carico)
+      + r["pp"] + r["pi"], 2e-3)
+v = t.avv
+tra = v[1]["dentro"] - v[0]["dentro"] - v[0]["spesso"]
+media = 2 * (t.c + t.pacco) + 8 * (v[0]["dentro"] + v[0]["spesso"] + tra / 2)
+prova("lamierini, induttanza dispersa (formula approssimata)", r["ls"],
+      B.MU0 * 740**2 * media / t.h * (v[0]["spesso"] / 3 + tra + v[1]["spesso"] / 3), 0.15)
+fc = [np.abs(q).max() for q in (t.g.divergenza([a * t.g.area(k) for k, a in enumerate(t.fmain)]),)][0]
+prova("lamierini, il flusso si conserva (div B = 0)", fc / (r["b"] * t.area), 0, 1e-4)
+
 # configurazioni sbagliate: messaggio chiaro, non un arresto
 base = conf(raggio_mm=10)
 for nome, cambia in (("passo troppo piccolo", dict(spire=5, passo_mm=0.1)), ("raggio negativo", dict(raggio_mm=-1)),

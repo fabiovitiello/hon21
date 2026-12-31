@@ -67,13 +67,13 @@ td{padding:4px 0;border-bottom:1px solid var(--riga);vertical-align:top}td:last-
     <button role="tab" data-s="dati">Risultati</button>
   </nav>
   <div class="scheda" id="s-bobine" hidden>
-    <h2>Alimentazione</h2>
+    <h2 id="titolo-alim">Alimentazione</h2>
     <div class="griglia" id="alim"></div>
-    <p class="piccolo">Valori efficaci. Con tensione e corrente insieme, la corrente è il limite dell'alimentatore. Frequenza 0 = corrente continua.</p>
-    <h2>Bobina</h2>
+    <p class="piccolo" id="nota-alim">Valori efficaci. Con tensione e corrente insieme, la corrente è il limite dell'alimentatore. Frequenza 0 = corrente continua.</p>
+    <div id="parte-bobina"><h2>Bobina</h2>
     <select id="quale" aria-label="Bobina da modificare"></select>
     <div class="fila"><button id="aggiungi">Duplica</button><button id="togli">Togli</button></div>
-    <div class="griglia" id="campi"></div>
+    <div class="griglia" id="campi"></div></div>
     <div id="errore" role="alert"></div>
     <div class="fila"><button class="primo" id="calcola">Calcola</button></div>
     <h2>Configurazioni</h2>
@@ -85,6 +85,8 @@ td{padding:4px 0;border-bottom:1px solid var(--riga);vertical-align:top}td:last-
     <button class="primo" id="racconta">Ricostruzione animata</button>
     <h2>Mostra</h2>
     <label class="spunta"><input type="checkbox" id="v-rame" checked>Bobine</label>
+    <label class="spunta solo-nucleo"><input type="checkbox" id="v-nucleo" checked>Nucleo a lamierini</label>
+    <label class="spunta solo-nucleo"><input type="checkbox" id="v-aperto" checked>Aperto a metà</label>
     <label class="spunta"><input type="checkbox" id="v-corrente" checked>Corrente nel filo</label>
     <label class="spunta"><input type="checkbox" id="v-linee" checked>Linee di campo</label>
     <label class="spunta"><input type="checkbox" id="v-nebbia" checked>Intensità nel volume</label>
@@ -289,12 +291,38 @@ function carico3d(f,P){
   [[-.07,COD[Math.floor(v/10)],.042],[-.03,COD[v%10],.037],[.005,cm,.037],[.07,0xc79a3a,.042]].forEach(([y,k,r])=>cil(r,.014,y,k));
   corpo.position.copy(m);corpo.quaternion.setFromUnitVectors(new V(0,1,0),w);g.add(corpo);return g;
 }
+// nucleo: lamierini a E e a I alternati, uno per uno
+const mFerro=new THREE.MeshStandardMaterial({color:0x7d868f,metalness:.9,roughness:.42,envMapIntensity:.8,side:THREE.DoubleSide,clippingPlanes:[spacco]});
+const mRocchetto=new THREE.MeshStandardMaterial({color:0xcfc4a4,roughness:.7,envMapIntensity:.4,side:THREE.DoubleSide,clippingPlanes:[spacco]});
+const gNucleo=new THREE.Group();scena.add(gNucleo);let lamiere=null;
+function lastra(punti,spesso,fori){          // profilo nel piano xz, spessore lungo y, centrato
+  const f=new THREE.Shape(punti.map(p=>new THREE.Vector2(p[0]*S,p[1]*S)));
+  if(fori)f.holes.push(new THREE.Path(fori.map(p=>new THREE.Vector2(p[0]*S,p[1]*S))));
+  const g=new THREE.ExtrudeGeometry(f,{depth:spesso*S,bevelEnabled:false});g.rotateX(Math.PI/2);g.translate(0,spesso*S/2,0);return g;
+}
+function nucleo3d(N){
+  const c=N.colonna,W=c+N.larga,H=N.alta/2,T=H+c/2,m=c/2,q=m+N.larga,d=N.pacco/N.n;
+  const E=lastra([[-W,-T],[W,-T],[W,H],[q,H],[q,-H],[m,-H],[m,H],[-m,H],[-m,-H],[-q,-H],[-q,H],[-W,H]],d*.8),I=lastra([[-W,H],[W,H],[W,T],[-W,T]],d*.8);
+  lamiere=[E,I].map(g=>{const x=new THREE.InstancedMesh(g,mFerro,N.n);x.frustumCulled=false;gNucleo.add(x);return x});
+  lamiere.n=N.n;lamiere.d=d;
+  const r=N.rocchetto,e=N.ingombro,p=N.pacco/2;           // guance del rocchetto
+  if(r>0)for(const s of[1,-1]){const g=lastra([[-m-e,-p-e],[m+e,-p-e],[m+e,p+e],[-m-e,p+e]],r*.9,[[-m,-p],[m,-p],[m,p],[-m,p]]);g.rotateX(Math.PI/2);g.translate(0,0,s*(H-r/2)*S);gNucleo.add(new THREE.Mesh(g,mRocchetto))}
+  impila(1);
+}
+function impila(p){                          // p da 0 a 1: i lamierini entrano a turno, dai due lati
+  if(!lamiere)return;const M=new THREE.Matrix4(),n=lamiere.n,insieme=5;
+  for(let i=0;i<n;i++){
+    const a=Math.max(0,Math.min(1,(p*(n+insieme)-i)/insieme)),v=(1-a)*(1-a)*1.3,su=i%2?-1:1,y=(lamiere.d*n/2-(i+.5)*lamiere.d)*S;
+    lamiere.forEach((x,k)=>{const z=(k?1:-1)*su*v;M.makeScale(a>0?1:0,a>0?1:0,a>0?su:0);M.setPosition(0,y,z);x.setMatrixAt(i,M)});
+  }
+  lamiere.forEach(x=>x.instanceMatrix.needsUpdate=true);
+}
 let CRe,CIm,S=1,assiM=[1,1,1];
 function costruisci(){
   S=1/Math.max(...D.mezzi);assiM=D.mezzi.map(m=>m*S);
   CRe=new Uint16Array(b64(D.re));CIm=new Uint16Array(b64(D.im));
   if(!gl)return;
-  for(const g of[gRame,gLinee,gCorrente,gCarico])while(g.children.length){const c=g.children[0];g.remove(c);c.traverse(x=>x.geometry&&x.geometry.dispose())}
+  lamiere=null;for(const g of[gRame,gLinee,gCorrente,gCarico,gNucleo])while(g.children.length){const c=g.children[0];g.remove(c);c.traverse(x=>x.geometry&&x.geometry.dispose())}
   for(const[k,a]of[["tRe",CRe],["tIm",CIm]]){
     if(U[k].value)U[k].value.dispose();
     const t=new THREE.DataTexture3D(a,...D.dim);t.format=THREE.RGBAFormat;t.type=THREE.HalfFloatType;t.internalFormat="RGBA16F";
@@ -308,6 +336,7 @@ function costruisci(){
     const m=mCorrente();m.uniforms.grosso.value=r*.06+.0006;const c=new THREE.Mesh(g,m);c.renderOrder=2;c.frustumCulled=false;gCorrente.add(c);
     if(f.carico)gCarico.add(carico3d(f,P));
   }
+  if(D.nucleo)nucleo3d(D.nucleo);
   for(const s of D.linee)gLinee.add(linee3d(s.l,S,D.centro));
   spostaPiano();
 }
@@ -335,6 +364,7 @@ function aggiornaFase(){
 }
 function testiVista(){
   const a=alternata();$("fase").hidden=!a;$("leggifase").textContent=a?"":"Corrente continua";
+  document.querySelectorAll(".solo-nucleo").forEach(e=>e.hidden=!D.nucleo);
   $("titoloscala").textContent="Intensità del campo magnetico"+(a?", istante per istante":"");
   $("barra").style.background="linear-gradient(90deg,"+COL.map(c=>"rgb("+c.map(x=>Math.round(255*x))+")")+")";
   $("tacche").replaceChildren(...[BMIN,Math.sqrt(BMIN),1].map((x,i)=>{const s=document.createElement("span");s.textContent=(i?"":"≤ ")+(i===2?"≥ ":"")+si(D.scala*x,"T",2);return s}));
@@ -373,9 +403,23 @@ function giro(t){
 // ---------- ricostruzione animata
 const DURATA=33;let racconto=-1,mano=false,partenza=-.95,lato="1",davanti=1;
 const sale=(t,a,b)=>{const x=Math.max(0,Math.min(1,(t-a)/(b-a)));return x*x*(3-2*x)};
-function spunte(){gRame.visible=gCarico.visible=$("v-rame").checked;gCorrente.visible=$("v-corrente").checked;gLinee.visible=$("v-linee").checked;nebbia.visible=$("v-nebbia").checked;U.densita.value=+$("densita").value}
+function spunte(){gNucleo.visible=$("v-nucleo").checked;if(D.nucleo&&$("v-aperto").checked)spacca([0,-1,0],0);else spacca([0,0,1],99);gRame.visible=gCarico.visible=$("v-rame").checked;gCorrente.visible=$("v-corrente").checked;gLinee.visible=$("v-linee").checked;nebbia.visible=$("v-nebbia").checked;U.densita.value=+$("densita").value}
 function avvolgi(k,p){const g=gRame.children[k].geometry,[n,l]=g.userData.passi;g.setDrawRange(0,p>=1?Infinity:Math.floor(p*n)*l)}
-function tappa(t){                       // ogni istante dipende solo da t
+function tappaNucleo(t){                 // trasformatore: avvolgimenti, lamierini, corrente, flusso
+  const X=D.testi,n=D.fili.length,r=D.ris;let d="";
+  if(!mano)sfera={r:3.5+.3*sale(t,4,6)-.6*sale(t,9.5,11.5)-.3*sale(t,13,17),az:-Math.PI/2+.75*Math.cos(t*.2),el:.42-.16*sale(t,13,17)};
+  for(let k=0;k<n;k++)avvolgi(k,sale(t,.2+5*k/n,5*(k+1)/n));
+  gRame.visible=true;gNucleo.visible=true;gCarico.visible=false;impila(Math.max(0,Math.min(1,(t-5)/5.2)));
+  acceso=sale(t,10.8,12.5);gCorrente.visible=acceso>0;
+  spacca([0,-1,0],1.2-1.2*sale(t,12.8,15.5)+1.2*sale(t,30,32.5));
+  uL.cresce.value=sale(t,14.5,18.5);gLinee.visible=t>14.5&&!(t>24.5&&t<28);
+  nebbia.visible=t>18.5&&t<30.5;U.densita.value=.5*sale(t,18.5,20.5)*(1-sale(t,22,23)*(1-sale(t,28,29)))*(1-sale(t,29.5,30.5));
+  const taglio=t>22&&t<28;if(piano.visible!==taglio||taglio){$("piano").value=taglio?"1":"";$("posto").value=taglio?-.9+.899*sale(t,22,24.5):0;spostaPiano()}
+  if(t<5){const b=r.bobine[Math.min(n-1,Math.floor(t/5*n))];d=b.nome+": "+num(b.spire)+" spire, "+num(b.lunghezza,3)+" m di filo da "+num(b.sezione,3)+" mm²"}
+  else d=t<10.8?X.lamierini:t<14.5?X.corrente:t<18.5?X.linee:t<22.5?X.nebbia:t<28?X.sezione:X.fine;
+  if($("didascalia").textContent!==d)$("didascalia").textContent=d;
+}
+function tappa(t){if(D.nucleo)return tappaNucleo(t);                       // ogni istante dipende solo da t
   const n=D.fili.length,r=D.ris,rotante=r.campo.minore>.8*r.campo.centro&&r.campo.centro>.02*D.scala,toro=r.campo.anello!=null,nullo=n===2&&D.linee.length>0&&r.campo.centro<.005*D.scala,conCarico=gCarico.children.length>0;let d="";
   if(!mano)sfera={r:toro?2.35-.1*sale(t,12.5,16):2.35+.95*sale(t,12.5,16)-.35*sale(t,27,33),az:partenza+t*.17,el:.62-.2*sale(t,8,14)+((rotante||toro)&&r.campo.piano===2?.45*sale(t,19,22):0)};
   for(let k=0;k<n;k++)avvolgi(k,sale(t,.3+7*k/n,.1+7*(k+1)/n));
@@ -404,7 +448,7 @@ if(piano.visible!==taglio||taglio){$("piano").value=taglio?lato:"";$("posto").va
   if($("didascalia").textContent!==d)$("didascalia").textContent=d;
 }
 function racconta(){if(!gl)return;racconto=0;mano=false;partenza=-.95;corre=true;$("pausa").textContent="Pausa";$("velocita").value=1;$("didascalia").hidden=false;$("racconta").textContent="Ferma l'animazione"}
-function fermaRacconto(){if(racconto<0)return;racconto=-1;acceso=1;spacca([0,0,1],99);uL.cresce.value=1;D.fili.forEach((_,k)=>avvolgi(k,1));$("piano").value="";$("posto").value=0;spostaPiano();spunte();$("didascalia").hidden=true;$("racconta").textContent="Ricostruzione animata";daRifare=true}
+function fermaRacconto(){if(racconto<0)return;racconto=-1;acceso=1;impila(1);uL.cresce.value=1;D.fili.forEach((_,k)=>avvolgi(k,1));$("piano").value="";$("posto").value=0;spostaPiano();spunte();$("didascalia").hidden=true;$("racconta").textContent="Ricostruzione animata";daRifare=true}
 $("racconta").onclick=()=>racconto<0?racconta():fermaRacconto();
 
 // ---------- comandi della vista
@@ -424,7 +468,7 @@ tela.addEventListener("pointermove",e=>{
 });
 tela.addEventListener("wheel",e=>{e.preventDefault();mano=true;avvicina(Math.exp(e.deltaY*.0011))},{passive:false});
 document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{bersaglio.set(0,0,0);const v=b.dataset.v;sfera={r:3.6,az:v==="tre"?-.95:-Math.PI/2,el:v==="tre"?.42:v==="alto"?1.55:0}});
-for(const i of["v-rame","v-corrente","v-linee","v-nebbia"])$(i).onchange=()=>{fermaRacconto();spunte()};
+for(const i of["v-nucleo","v-aperto","v-rame","v-corrente","v-linee","v-nebbia"])$(i).onchange=()=>{fermaRacconto();spunte()};
 $("densita").oninput=()=>{fermaRacconto();spunte()};
 function spostaPiano(){
   const a=$("piano").value;piano.visible=a!=="";$("posto").disabled=a==="";$("sonda").hidden=true;
@@ -465,13 +509,13 @@ function risultati(){
   for(const n of r.note)el("p",n,"nota");
   const t=r.totale;el("h2","Insieme");
   tab([r.campo.anello!=null&&["Campo dentro l'anello"+(f?" (picco)":""),si(r.campo.anello,"T")],["Campo massimo mostrato"+(f?" (picco)":""),si(r.campo.massimo,"T")],["Campo al centro"+(f?" (picco)":""),si(r.campo.centro,"T")],r.campo.scarto<.05&&["Variazione entro "+num(r.campo.raggio_uniforme*1e3,2)+" mm dal centro","≤ "+num(Math.ceil(r.campo.scarto*1e3)/10,2)+" %"],
-    t.V!=null&&["Tensione",si(t.V,"V")],t.I!=null&&["Corrente",si(t.I,"A")],t.Z!=null&&["Impedenza",si(t.Z,"Ω")],t.L!=null&&["Induttanza",si(t.L,"H")],
-    f&&t.cosfi!=null&&["cos φ",num(t.cosfi,3)],t.rendimento!=null&&["Potenza fornita",si(t.Pfornita,"W")],t.rendimento!=null&&["Potenza al carico",si(t.Pcarico,"W")],["Calore nel rame",si(t.P,"W")],t.rendimento!=null&&["Rendimento",num(t.rendimento*100,3)+" %"],["Energia nel campo"+(f?" (media)":""),si(t.energia,"J")],["Frequenza",f?si(r.f,"Hz"):"continua"],r.delta&&["Profondità di pelle",num(r.delta,3)+" mm"],["Temperatura del rame",num(r.temp)+" °C"]]);
+    ...(r.extra||[]).map(x=>[x[0],si(x[1],x[2])]),t.V!=null&&["Tensione",si(t.V,"V")],t.I!=null&&["Corrente",si(t.I,"A")],t.Z!=null&&["Impedenza",si(t.Z,"Ω")],t.L!=null&&["Induttanza",si(t.L,"H")],
+    f&&t.cosfi!=null&&["cos φ",num(t.cosfi,3)],t.rendimento!=null&&["Potenza fornita",si(t.Pfornita,"W")],t.rendimento!=null&&["Potenza al carico",si(t.Pcarico,"W")],["Calore nel rame",si(t.P,"W")],t.rendimento!=null&&["Rendimento",num(t.rendimento*100,3)+" %"],t.energia!=null&&["Energia nel campo"+(f?" (media)":""),si(t.energia,"J")],["Frequenza",f?si(r.f,"Hz"):"continua"],r.delta&&["Profondità di pelle",num(r.delta,3)+" mm"],["Temperatura del rame",num(r.temp)+" °C"]]);
   for(const b of r.bobine){el("h2",b.nome);
     tab([["Corrente",si(b.I.m,"A")+g(b.I)],["Tensione",si(b.V.m,"V")+g(b.V)],b.carico&&["Carico",si(b.carico,"Ω")],b.carico&&["Potenza al carico",si(b.Pcarico,"W")],["Densità di corrente",num(b.J,3)+" A/mm²"],["Induttanza",si(b.L,"H")],
       ["Resistenza in continua",si(b.Rdc,"Ω")],f&&["Resistenza a "+si(r.f,"Hz"),si(b.Rac,"Ω")],["Filo",num(b.lunghezza)+" m"],["Rame",num(b.sezione,3)+" mm², Ø "+num(b.diametro,3)+" mm"],["Peso del rame",si(b.peso*1e3,"g",3)]])}
   if(r.accoppiamenti.length){el("h2","Accoppiamento");tab(r.accoppiamenti.map(a=>[a.a+" con "+a.b,si(a.M,"H",3)+", k = "+num(a.k,3)]))}
-  el("p","Valori efficaci, salvo dove è scritto picco. Bobine in aria, senza nucleo; capacità tra le spire non considerate.","piccolo");
+  el("p",r.extra?"Valori efficaci, salvo dove è scritto picco. Curva del ferro e perdite indicative per lamierino M530-50A.":"Valori efficaci, salvo dove è scritto picco. Bobine in aria, senza nucleo; capacità tra le spire non considerate.","piccolo");
 }
 
 // ---------- modulo delle bobine
@@ -495,7 +539,13 @@ function tre(o,k,nome,def){
   "XYZ".split("").forEach((a,i)=>{const e=document.createElement("input");e.type="number";e.step="any";e.value=o[k][i];e.setAttribute("aria-label",nome+" "+a);e.oninput=()=>{o[k][i]=+e.value;modificato()};g.append(e)});
   l.append(t,g);return l;
 }
+const CAMPI_NUCLEO=[["tensione_V","Tensione primario (V)"],["frequenza_Hz","Frequenza (Hz)"],["carico_ohm","Carico (Ω)","a vuoto"],["temperatura_C","Temperatura rame (°C)"],
+  ["spire_primario","Spire primario"],["sezione_primario_mm2","Filo primario (mm²)"],["spire_secondario","Spire secondario"],["sezione_secondario_mm2","Filo secondario (mm²)"],
+  ["colonna_mm","Colonna centrale (mm)"],["pacco_mm","Spessore del pacco (mm)"],["finestra_larga_mm","Finestra, larghezza (mm)"],["finestra_alta_mm","Finestra, altezza (mm)"],
+  ["lamierino_mm","Spessore lamierino (mm)","0,5"],["traferro_mm","Traferro dei giunti (mm)","0,03"]];
 function modulo(){
+  const T=conf.tipo==="trasformatore";$("parte-bobina").hidden=T;$("nota-alim").hidden=T;$("titolo-alim").textContent=T?"Trasformatore a lamierini":"Alimentazione";
+  if(T){$("alim").replaceChildren(...CAMPI_NUCLEO.map(([k,n,v])=>campo(conf,k,n,{vuoto:v})));return}
   conf.collegamento??="serie";const ind=conf.collegamento==="indipendenti";
   const a=[scelta(conf,"collegamento","Collegamento",{serie:"In serie",parallelo:"In parallelo",indipendenti:"Indipendenti"},()=>{
     if(conf.collegamento==="indipendenti")for(const b of conf.bobine)if(b.tensione_V==null&&b.corrente_A==null&&!b.aperta&&b.carico_ohm==null){b.tensione_V=conf.tensione_V;b.corrente_A=conf.corrente_A}
@@ -551,12 +601,12 @@ async function manda(dove){
 }
 function mostra(){fermaRacconto();daRifare=true;
   // si parte dall'istante in cui il campo è massimo
-  fase=alternata()?(D.fase0%(2*Math.PI)+2*Math.PI)%(2*Math.PI):0;costruisci();testiVista();risultati()}
+  fase=alternata()?(D.fase0%(2*Math.PI)+2*Math.PI)%(2*Math.PI):0;costruisci();spunte();testiVista();risultati()}
 $("calcola").onclick=async()=>{const r=await manda("/calcola");if(r){D=await r.json();mostra();$("calcola").textContent="Calcola"}};
 $("esporta").onclick=async()=>{const r=await manda("/html");if(r)scarica("campo-magnetico.html",await r.blob())};
 $("salva").onclick=()=>scarica("bobine.json",new Blob([JSON.stringify(conf,null,1)],{type:"application/json"}));
 $("carica").onclick=()=>$("file").click();
-$("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const c=JSON.parse(await f.text());if(!Array.isArray(c.bobine)||!c.bobine.length)throw 0;conf=c;q=0;modulo();$("calcola").click()}catch{$("errore").textContent="Il file non contiene una configurazione di bobine valida."}};
+$("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const c=JSON.parse(await f.text());if(c.tipo!=="trasformatore"&&(!Array.isArray(c.bobine)||!c.bobine.length))throw 0;conf=c;q=0;modulo();$("calcola").click()}catch{$("errore").textContent="Il file non contiene una configurazione di bobine valida."}};
 $("quale").onchange=e=>{q=+e.target.value;modulo()};
 $("aggiungi").onclick=()=>{const n=JSON.parse(JSON.stringify(conf.bobine[q])),p=n.posizione_mm||[0,0,0];n.nome="Bobina "+(conf.bobine.length+1);n.posizione_mm=[p[0],p[1],p[2]+50];conf.bobine.push(n);q=conf.bobine.length-1;modificato();modulo()};
 $("togli").onclick=()=>{conf.bobine.splice(q,1);modificato();modulo()};

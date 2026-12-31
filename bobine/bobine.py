@@ -7,7 +7,8 @@
     python3 bobine.py x.json --csv asse.csv     salva il campo lungo l'asse
     python3 bobine.py x.json --testo            stampa solo i risultati
 
-Serve solo numpy (pip install numpy). Bobine in aria: niente nuclei di ferro o ferrite.
+Serve solo numpy (pip install numpy). Bobine in aria; il ferro è previsto solo
+nel trasformatore a lamierini (trasformatore.py).
 Tensioni e correnti sono valori efficaci (RMS); in continua coincidono col valore reale.
 """
 import argparse
@@ -24,6 +25,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")   # i fili di calcolo li gestisce questo programma
 import numpy as np  # noqa: E402
 
+sys.modules.setdefault("bobine", sys.modules[__name__])   # anche quando è avviato come programma
 CARTELLA = os.path.dirname(os.path.abspath(__file__))
 MU0 = 4e-7 * math.pi
 C_LUCE = 299792458.0
@@ -482,9 +484,10 @@ def semi(bobine, correnti):
     return np.vstack(p)
 
 
-def traccia(partenze, bobine, cor, centro, mezzi, passi=380):
+def traccia(partenze, bobine, cor, centro, mezzi, passi=380, fonte=None):
     """Linee di campo con Runge-Kutta 4 a passo costante, nei due versi.
-    cor: correnti (m, bobine), una riga per istante. Restituisce un elenco di linee per istante."""
+    cor: correnti (m, bobine), una riga per istante. Restituisce un elenco di linee per istante.
+    fonte(punti, indici): campo calcolato altrove, al posto di quello delle bobine in aria."""
     h = float(max(mezzi)) / 65
     istanti = len(cor)
     partenze = np.tile(partenze, (istanti, 1))
@@ -492,7 +495,7 @@ def traccia(partenze, bobine, cor, centro, mezzi, passi=380):
     cor = np.tile(np.repeat(cor, n // istanti, 0), (2, 1)).T
 
     def dir_(x):
-        b = np.einsum("ki,kij->ij", cor[:, vive], campo(x, bobine, "linee"))
+        b = fonte(x, vive) if fonte else np.einsum("ki,kij->ij", cor[:, vive], campo(x, bobine, "linee"))
         m = np.linalg.norm(b, axis=1)
         return b / np.maximum(m, 1e-30)[:, None], m
     x = np.vstack([partenze, partenze])
@@ -638,6 +641,9 @@ def picco(f, cor):
 
 def analizza(conf, punti_griglia=50000):
     """Calcolo completo: risultati più tutto quello che serve alla vista 3D."""
+    if isinstance(conf, dict) and conf.get("tipo") == "trasformatore":
+        import trasformatore
+        return trasformatore.analizza(conf)
     bobine = prepara(conf)
     e = elettrico(conf, bobine)
     ris = riassunto(conf, bobine, e)
@@ -725,6 +731,9 @@ def si(v, unita, cifre=4):
 
 
 def testo(r):
+    if "extra" in r:
+        import trasformatore
+        return trasformatore.testo(r)
     t, fuori = r["totale"], []
     fuori.append(f"Frequenza {si(r['f'], 'Hz')}, rame a {r['temp']:g} °C" +
                  (f", profondità di pelle {r['delta']:.3g} mm" if r["delta"] else " (corrente continua)"))
@@ -759,6 +768,8 @@ def testo(r):
 
 def scrivi_csv(conf, nome, n=401):
     """Campo lungo l'asse della prima bobina: con segno in continua, valori di picco in alternata."""
+    if conf.get("tipo") == "trasformatore":
+        raise Errore("Il CSV lungo l'asse è previsto solo per le bobine in aria.")
     bobine = prepara(conf)
     e = elettrico(conf, bobine)
     centro, mezzi = scatola(bobine)
@@ -867,6 +878,8 @@ def main():
         with open(a.config or os.path.join(CARTELLA, "esempi", "solenoide.json"), encoding="utf-8") as fh:
             conf = json.load(fh)
         if a.tensione is not None or a.corrente is not None:
+            if conf.get("tipo") == "trasformatore" and a.corrente is not None:
+                raise Errore("Per il trasformatore si indica solo la tensione: la corrente la decide il carico.")
             if conf.get("collegamento") == "indipendenti":
                 raise Errore("Con bobine indipendenti tensione e corrente si indicano nel file.")
             conf["tensione_V"], conf["corrente_A"] = a.tensione, a.corrente
@@ -883,6 +896,9 @@ def main():
             with open(a.html, "w", encoding="utf-8") as fh:
                 fh.write(pagina(d, False))
             print(testo(d["ris"]) + f"\n\nScritto {a.html}")
+        elif a.testo and conf.get("tipo") == "trasformatore":
+            import trasformatore
+            print(testo(trasformatore.analizza(conf, solo_testo=True)["ris"]))
         elif a.testo:
             b = prepara(conf)
             print(testo(riassunto(conf, b, elettrico(conf, b))))

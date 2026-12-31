@@ -1,0 +1,21 @@
+{
+ "tipo": "trasformatore",
+ "tensione_V": 230,
+ "frequenza_Hz": 50,
+ "temperatura_C": 60,
+ "carico_ohm": 5.76,
+ "spire_primario": 740,
+ "sezione_primario_mm2": 0.16,
+ "spire_secondario": 84,
+ "sezione_secondario_mm2": 1.4,
+ "isolante_mm": 0.03,
+ "colonna_mm": 32,
+ "finestra_larga_mm": 16,
+ "finestra_alta_mm": 48,
+ "pacco_mm": 35,
+ "lamierino_mm": 0.5,
+ "riempimento": 0.96,
+ "traferro_mm": 0.03,
+ "rocchetto_mm": 1.5,
+ "isolamento_mm": 1
+}

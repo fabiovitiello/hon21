@@ -36,6 +36,16 @@ Il pulsante **Ricostruzione animata**, nella scheda Vista, mostra in 33 secondi 
 - Tensione e corrente sono valori efficaci. Solo tensione: calcola la corrente. Solo corrente: calcola la tensione necessaria. Entrambe: la corrente è il limite dell'alimentatore.
 - `frequenza_Hz`: 0 per la corrente continua.
 
+## Trasformatore a lamierini
+
+Con `"tipo": "trasformatore"` si calcola un trasformatore classico con nucleo a lamierini E-I e avvolgimenti sulla colonna centrale, secondario sopra il primario (esempio `trasformatore_a_lamierini`). Si indicano tensione e frequenza del primario, spire e fili, misure del nucleo, spessore dei lamierini e carico; senza `carico_ohm` è a vuoto. Il calcolo è in `trasformatore.py`.
+
+- Campo nel ferro e nell'aria: volumi finiti in 3D, con saturazione, lamierini che conducono bene il flusso solo nel loro piano e giunti E-I (`traferro_mm`, distribuito lungo il percorso).
+- Circuito: corrente a vuoto, induttanza dispersa, resistenze, perdite nel rame e nel ferro, rendimento.
+- Curva magnetica e perdite del lamierino sono indicative, tipo M530-50A: per un nucleo preciso servono i dati del produttore.
+- Il confronto con il nucleo massiccio è una stima.
+- Non considera viti, fori, telaio, spunto all'accensione, rumore e riscaldamento.
+
 ## Che cosa calcola
 
 - Campo: Biot-Savart esatto su ogni tratto di filo. In alternata il campo mostrato è quello istantaneo, con valori di picco.
@@ -45,13 +55,13 @@ Il pulsante **Ricostruzione animata**, nella scheda Vista, mostra in 33 secondi 
 
 ## Limiti
 
-- Solo bobine in aria: un nucleo di ferro o ferrite cambia tutto e non è previsto.
+- Il ferro è previsto solo nel trasformatore a lamierini E-I. Tutte le altre bobine sono in aria: relè, elettromagneti e ferriti non sono previsti.
 - Capacità tra le spire e risonanza sono ignorate. Vicino alla frequenza di risonanza propria i valori non sono affidabili; l'avviso compare solo quando il filo è lungo rispetto alla lunghezza d'onda.
 - La prossimità suppone il campo uniforme nella sezione del filo: con spire serrate ad alta frequenza è una stima.
 - La nebbia e il piano di misura usano una griglia di circa 50 000 punti: a ridosso dei fili il campo risulta smussato. Per valori precisi sull'asse usare `--csv`.
 - Il carico è una resistenza pura, senza raddrizzatore né condensatori.
 - Il riscaldamento non è simulato: ci sono solo il calore prodotto e un avviso sulla densità di corrente.
-- Massimo 2000 spire in totale e 12 bobine.
+- Massimo 2000 spire in totale e 12 bobine; 2500 spire nel trasformatore a lamierini.
 
 ## Prove
 
