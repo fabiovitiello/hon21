@@ -375,7 +375,7 @@ const sale=(t,a,b)=>{const x=Math.max(0,Math.min(1,(t-a)/(b-a)));return x*x*(3-2
 function spunte(){gRame.visible=gCarico.visible=$("v-rame").checked;gCorrente.visible=$("v-corrente").checked;gLinee.visible=$("v-linee").checked;nebbia.visible=$("v-nebbia").checked;U.densita.value=+$("densita").value}
 function avvolgi(k,p){const g=gRame.children[k].geometry,[n,l]=g.userData.passi;g.setDrawRange(0,p>=1?Infinity:Math.floor(p*n)*l)}
 function tappa(t){                       // ogni istante dipende solo da t
-  const n=D.fili.length,r=D.ris,rotante=r.campo.minore>.8*r.campo.centro&&r.campo.centro>.02*D.scala,toro=r.campo.anello!=null,conCarico=gCarico.children.length>0;let d="";
+  const n=D.fili.length,r=D.ris,rotante=r.campo.minore>.8*r.campo.centro&&r.campo.centro>.02*D.scala,toro=r.campo.anello!=null,nullo=n===2&&D.linee.length>0&&r.campo.centro<.005*D.scala,conCarico=gCarico.children.length>0;let d="";
   if(!mano)sfera={r:toro?2.35-.1*sale(t,12.5,16):2.35+.95*sale(t,12.5,16)-.35*sale(t,27,33),az:partenza+t*.17,el:.62-.2*sale(t,8,14)+((rotante||toro)&&r.campo.piano===2?.45*sale(t,19,22):0)};
   for(let k=0;k<n;k++)avvolgi(k,sale(t,.3+7*k/n,.1+7*(k+1)/n));
   gRame.visible=true;gCarico.visible=t>7.4;
@@ -392,10 +392,11 @@ if(piano.visible!==taglio||taglio){$("piano").value=taglio?lato:"";$("posto").va
   else if(t<14){const b=r.bobine.reduce((a,b)=>b.I.m>a.I.m?b:a),uguali=n>1&&r.bobine.every(x=>x.I.m>.98*b.I.m);
     d="Corrente: "+si(b.I.m,"A",3)+(r.f?" a "+si(r.f,"Hz",3):" continua")+(uguali?" in ogni bobina":n>1?" ("+b.nome.toLowerCase()+")":"");
     if(uguali&&r.f){const s=((r.bobine[0].I.f-r.bobine[1].I.f)%360+360)%360,g=Math.round(Math.min(s,360-s));if(g)d+=", sfasata di "+g+"°"}
+    if(uguali&&nullo)d+=", in versi opposti"
     const c=r.bobine.find(x=>x.carico&&x!==b);if(c&&r.f)d+=", "+si(c.I.m,"A",3)+" indotti ("+c.nome.toLowerCase()+")"}
   else if(t<18.5)d=(toro?"Il campo magnetico corre in cerchio dentro l'anello":"Attorno al filo nasce il campo magnetico")+(rotante?": al centro ruota, un giro ogni "+si(1/r.f,"s",3):r.f?(toro?" e":", che")+" si inverte a ogni mezzo ciclo":"");
   else if(t<22)d="Accanto ai fili il campo è più intenso: oltre "+si(D.scala,"T",2);
-  else if(t<28)d=toro?"Il campo resta quasi tutto nell'anello: "+si(r.campo.anello,"T",3)+" dentro, "+si(r.campo.centro,"T",2)+" al centro del foro":"Sezione del campo: al centro "+si(r.campo.centro,"T",3)+(r.campo.scarto<.05?", uniforme entro "+num(Math.ceil(r.campo.scarto*1e3)/10,2)+" % fino a "+num(r.campo.raggio_uniforme*1e3,2)+" mm":rotante?", quasi costanti mentre il campo gira":r.f?" di picco":"");
+  else if(t<28)d=toro?"Il campo resta quasi tutto nell'anello: "+si(r.campo.anello,"T",3)+" dentro, "+si(r.campo.centro,"T",2)+" al centro del foro":nullo?"Al centro i due campi si annullano, poi l'intensità cresce in ogni direzione":"Sezione del campo: al centro "+si(r.campo.centro,"T",3)+(r.campo.scarto<.05?", uniforme entro "+num(Math.ceil(r.campo.scarto*1e3)/10,2)+" % fino a "+num(r.campo.raggio_uniforme*1e3,2)+" mm":rotante?", quasi costanti mentre il campo gira":r.f?" di picco":"");
   else{const t=r.totale,b=r.bobine.find(b=>b.carico);d=b&&t.rendimento!=null?"Il carico riceve "+si(b.Pcarico,"W",3)+" a "+si(b.V.m,"V",3)+", rendimento "+num(t.rendimento*100,2)+" %":"Calore nel rame: "+si(r.totale.P,"W",3)}
   if($("didascalia").textContent!==d)$("didascalia").textContent=d;
 }

@@ -758,7 +758,7 @@ def testo(r):
 
 
 def scrivi_csv(conf, nome, n=401):
-    """Campo di picco lungo l'asse della prima bobina."""
+    """Campo lungo l'asse della prima bobina: con segno in continua, valori di picco in alternata."""
     bobine = prepara(conf)
     e = elettrico(conf, bobine)
     centro, mezzi = scatola(bobine)
@@ -769,7 +769,7 @@ def scrivi_csv(conf, nome, n=401):
     with open(nome, "w", encoding="utf-8") as fh:
         fh.write("posizione_mm,x_mm,y_mm,z_mm,Bx_T,By_T,Bz_T,modulo_T\n")
         for si_, p, v in zip(s, x, b):
-            fh.write(",".join(f"{q:.8g}" for q in (si_ * 1e3, *(p * 1e3), *np.abs(v),
+            fh.write(",".join(f"{q:.8g}" for q in (si_ * 1e3, *(p * 1e3), *(np.abs(v) if e["f"] > 0 else v.real),
                                                    math.sqrt((np.sum(np.abs(v) ** 2) + abs(np.sum(v * v))) / 2))) + "\n")
 
 

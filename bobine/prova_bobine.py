@@ -5,6 +5,7 @@ import json
 import math
 import os
 import sys
+import tempfile
 
 import numpy as np
 
@@ -158,6 +159,12 @@ for n in esempi:
     d = B.analizza(json.load(open(n)), 4000)
     json.dumps(d, allow_nan=False)
     prova(f"esempio {os.path.basename(n)}: linee trovate", float(min(len(s["l"]) for s in d["linee"]) >= 6), 1, 0)
+
+# CSV: tra due bobine opposte il campo sull'asse deve cambiare segno
+with tempfile.TemporaryDirectory() as t:
+    B.scrivi_csv(json.load(open(os.path.join(B.CARTELLA, "esempi", "bobine_opposte.json"))), os.path.join(t, "a.csv"), 41)
+    v = np.loadtxt(os.path.join(t, "a.csv"), delimiter=",", skiprows=1)
+prova("CSV bobine opposte, simmetria con segno", v[10, 6], -v[30, 6], 1e-2)
 
 # configurazioni sbagliate: messaggio chiaro, non un arresto
 base = conf(raggio_mm=10)
