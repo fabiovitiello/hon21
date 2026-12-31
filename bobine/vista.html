@@ -316,6 +316,7 @@ function costruisci(){
 let fase=0,tempo=0,acceso=1,corre=!matchMedia("(prefers-reduced-motion: reduce)").matches;
 const alternata=()=>D.ris.f>0;
 function aggiornaFase(){
+  if(!alternata())fase=0;               // in continua il campo è fermo
   const imax=Math.max(...D.fili.map(f=>Math.hypot(...f.I)))||1;
   D.fili.forEach((f,k)=>{const u=gCorrente.children[k]&&gCorrente.children[k].material.uniforms;if(!u)return;
     const m=Math.hypot(...f.I)/imax,a=Math.atan2(f.I[1],f.I[0]),i=alternata()?m*Math.cos(fase+a):f.I[0]/imax;
