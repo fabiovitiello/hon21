@@ -370,7 +370,7 @@ function giro(t){
 }
 
 // ---------- ricostruzione animata
-const DURATA=33;let racconto=-1,mano=false,partenza=-.95,lato="1";
+const DURATA=33;let racconto=-1,mano=false,partenza=-.95,lato="1",davanti=1;
 const sale=(t,a,b)=>{const x=Math.max(0,Math.min(1,(t-a)/(b-a)));return x*x*(3-2*x)};
 function spunte(){gRame.visible=gCarico.visible=$("v-rame").checked;gCorrente.visible=$("v-corrente").checked;gLinee.visible=$("v-linee").checked;nebbia.visible=$("v-nebbia").checked;U.densita.value=+$("densita").value}
 function avvolgi(k,p){const g=gRame.children[k].geometry,[n,l]=g.userData.passi;g.setDrawRange(0,p>=1?Infinity:Math.floor(p*n)*l)}
@@ -384,8 +384,10 @@ function tappa(t){                       // ogni istante dipende solo da t
   nebbia.visible=t>18.5;U.densita.value=.7*sale(t,18.5,20.5)*(1-.8*sale(t,21.7,22.7)*(1-sale(t,27,28)));
   if(toro)spacca(D.fili[0].asse,2-2*sale(t,13.5,16)+2*sale(t,29.5,32));
   const taglio=t>22&&t<28;
-  if(!piano.visible){const a=mano?sfera.az:partenza+25*.17;lato=rotante||toro?String(r.campo.piano):Math.abs(Math.cos(a))>Math.abs(Math.sin(a))?"0":"1"}   // il piano più rivolto a chi guarda
-if(piano.visible!==taglio||taglio){$("piano").value=taglio?lato:"";$("posto").value=taglio?-.9+.9*sale(t,22,25.5):0;spostaPiano()}
+  if(!piano.visible){const a=mano?sfera.az:partenza+25*.17;lato=rotante||toro?String(r.campo.piano):Math.abs(Math.cos(a))>Math.abs(Math.sin(a))?"0":"1";davanti=lato==="2"?1:Math.sign(lato==="0"?Math.cos(a):Math.sin(a))||1}   // il piano più rivolto a chi guarda
+if(piano.visible!==taglio||taglio){$("piano").value=taglio?lato:"";$("posto").value=taglio?davanti*(.9-.9*sale(t,22,25.5)):0;spostaPiano()}
+  // bobina singola: il piano, avanzando, toglie il rame dalla parte di chi guarda
+  if(n===1&&!toro){const k=+lato,v=[0,0,0];v[k]=davanti;spacca(v,taglio?Math.abs(piano.position.getComponent(k)):t<28?99:2*sale(t,28,30))}
   if(t<7.2){const k=Math.min(n-1,Math.floor(Math.max(0,t-.2)/7*n)),b=r.bobine[k],c=D.conf.bobine[k];
     d=b.nome+": "+(c.spire?num(c.spire)+" spire, ":"")+num(b.lunghezza,3)+" m di filo da "+num(b.sezione,3)+" mm²"}
   else if(t<10.2)d=conCarico?r.bobine.filter(b=>b.carico).map(b=>"Carico da "+si(b.carico,"Ω")+" sul "+b.nome.toLowerCase()).join(", "):"Bobine complete";
