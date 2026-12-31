@@ -1,0 +1,15 @@
+<resources>
+    <style name="Tema" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">@color/accento</item>
+        <item name="android:colorControlActivated">@color/accento</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">@color/fondo</item>
+        <item name="android:windowBackground">@color/fondo</item>
+    </style>
+    <color name="fondo">#F4F5F6</color>
+    <color name="accento">#0B57A4</color>
+    <color name="autorizzata">#1C7A35</color>
+    <color name="bloccata">#B3261E</color>
+    <color name="scaduta">#935600</color>
+    <color name="sconosciuta">#5D6770</color>
+</resources>

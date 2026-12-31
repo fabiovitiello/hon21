@@ -21,6 +21,10 @@ Aprire <http://localhost:8080>. La prima volta scarica i modelli (circa 11 MB), 
 
 Per la telecamera copiare `config.esempio.ini` in `config.ini` e compilare `sorgente`. Ogni voce è spiegata nel file.
 
+## App Android
+
+Nella cartella `android/` c'è una versione di prova che usa la telecamera del telefono, senza computer: vedi `android/README.md`.
+
 ## Esiti
 
 | Esito | Significato |

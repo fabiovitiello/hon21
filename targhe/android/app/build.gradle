@@ -1,0 +1,52 @@
+import java.security.MessageDigest
+
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'it.targhe'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'it.targhe'
+        minSdk 28
+        targetSdk 34
+        versionCode 1
+        versionName '0.1'
+        // I telefoni sono ARM. Per l'emulatore: gradle -Pabi=x86_64 assembleDebug
+        ndk { abiFilters((project.findProperty('abi') ?: 'arm64-v8a,armeabi-v7a').split(',')) }
+    }
+    compileOptions { sourceCompatibility 17; targetCompatibility 17 }
+    androidResources { noCompress 'onnx' }
+    // Librerie compresse nell'APK: file piu' piccolo da passare al telefono.
+    packaging { jniLibs { useLegacyPackaging true } }
+    sourceSets { main { assets.srcDir layout.buildDirectory.dir('modelli') } }
+}
+
+dependencies {
+    implementation project(':nucleo')
+    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.32.0'
+    implementation 'androidx.activity:activity:1.10.1'
+    def camerax = '1.4.2'
+    implementation "androidx.camera:camera-camera2:$camerax"
+    implementation "androidx.camera:camera-lifecycle:$camerax"
+    implementation "androidx.camera:camera-view:$camerax"
+}
+
+// Gli stessi modelli della versione per computer, scaricati una volta e controllati.
+def modelli = [
+    'rileva.onnx': ['https://github.com/ankandrew/open-image-models/releases/download/assets/yolo-v9-t-384-license-plates-end2end.onnx',
+                    '888397b96d761c89db40bc9c305838e8652660f5e282c2cadebbe8d2951a77a8'],
+    'leggi.onnx' : ['https://github.com/ankandrew/fast-plate-ocr/releases/download/arg-plates/cct_xs_v2_global.onnx',
+                    '8031afb5fdc6b4d80462c9d542f1284ebd2cfddf5dbacd62609848d7e2855f44']]
+def cartella = layout.buildDirectory.dir('modelli').get().asFile
+def scarica = tasks.register('scaricaModelli') {
+    outputs.dir cartella
+    doLast {
+        modelli.each { nome, v ->
+            byte[] dati = new URL(v[0]).openStream().withCloseable { it.bytes }
+            def sha = MessageDigest.getInstance('SHA-256').digest(dati).encodeHex().toString()
+            if (sha != v[1]) throw new GradleException("$nome: contenuto diverso da quello previsto")
+            new File(cartella, nome).bytes = dati
+        }
+    }
+}
+tasks.named('preBuild') { dependsOn scarica }

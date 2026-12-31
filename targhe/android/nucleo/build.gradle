@@ -1,0 +1,8 @@
+// Regole e riconoscimento, senza Android: si provano sul computer con "gradle :nucleo:test".
+plugins { id 'java-library' }
+java { sourceCompatibility = 17; targetCompatibility = 17 }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+dependencies {
+    compileOnly 'com.microsoft.onnxruntime:onnxruntime:1.32.0'
+    testImplementation 'junit:junit:4.13.2'
+}
