@@ -48,6 +48,7 @@ class Telecamera(threading.Thread):
         self.sorgente = int(sorgente) if sorgente.isdigit() else sorgente
         self.e_file = isinstance(self.sorgente, str) and os.path.isfile(self.sorgente)
         self.stato = "collegamento in corso"
+        self.collegata_da = None  # istante della prima immagine dopo ogni collegamento
         self._cond = threading.Condition()
         self._img, self._n = None, 0
 
@@ -56,11 +57,14 @@ class Telecamera(threading.Thread):
         while True:
             cap = cv2.VideoCapture(self.sorgente)
             passo = 1 / (cap.get(cv2.CAP_PROP_FPS) or 25) if self.e_file else 0
+            self.collegata_da = None
             while cap.isOpened():
                 ok, img = cap.read()
                 if not ok:
                     break
                 self.stato, attesa = "collegata", 2
+                if self.collegata_da is None:
+                    self.collegata_da = time.monotonic()
                 with self._cond:
                     self._img, self._n = img, self._n + 1
                     self._cond.notify_all()
@@ -81,15 +85,32 @@ class Telecamera(threading.Thread):
             return self._n, self._img
 
 
+# Dopo l'avvio o un ricollegamento un'auto gia' ferma sembra appena arrivata:
+# in questi secondi i passaggi si registrano ma il cancello non si apre.
+ATTESA_APERTURA = 15
+
+
 class Sorveglianza(threading.Thread):
     def __init__(self, telecamera, riconoscitore, archivio, avvisi, confidenza=0.7,
-                 al_secondo=5, richieste=3, finestra=3, pausa=60):
+                 al_secondo=5, richieste=3, finestra=3, pausa=60, cancello=None):
         super().__init__(daemon=True)
         self.telecamera, self.riconoscitore = telecamera, riconoscitore
         self.archivio, self.avvisi = archivio, avvisi
         self.confidenza, self.passo = confidenza, 1 / al_secondo
         self.conferma = Conferma(richieste, finestra, pausa)
+        self.cancello = cancello
         self.ultima = None
+
+    def _apertura(self, esito, adesso):
+        """Apre solo alle targhe autorizzate. Restituisce cosa e' successo."""
+        if not self.cancello or not self.cancello.automatico or esito != "autorizzata":
+            return ""
+        if self.telecamera.e_file:
+            return "non inviato: video di prova"
+        da = self.telecamera.collegata_da
+        if da is None or adesso - da < ATTESA_APERTURA:
+            return "non inviato: telecamera appena collegata"
+        return self.cancello.apri()
 
     def analizza(self, img, adesso):
         letture = [l for l in self.riconoscitore.leggi(img) if l.confidenza >= self.confidenza]
@@ -102,10 +123,11 @@ class Sorveglianza(threading.Thread):
             if not self.conferma.aggiungi(l.targa, adesso, c["esito"] != "sconosciuta"):
                 continue
             ora = datetime.now()
+            apertura = self._apertura(c["esito"], adesso)
             nome = f"{ora:%Y-%m-%dT%H-%M-%S}_{l.targa}.jpg"
             if not cv2.imwrite(str(self.archivio.foto / nome), annotata):
                 nome = ""
-            p = self.archivio.registra(c, l.confidenza, nome, ora)
+            p = self.archivio.registra(c, l.confidenza, nome, ora, apertura)
             log.info("Passaggio: %s %s", p["targa"], p["esito"])
             self.avvisi.invia(p)
             nuovi.append(p)

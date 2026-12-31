@@ -37,7 +37,7 @@ img { max-width:100%; border-radius:6px; display:block } li img { width:96px; he
 </head>
 <body>
 <main>
-<header><h1>Targhe</h1><small id="stato"></small></header>
+<header><h1>Targhe</h1><small id="stato"></small><button id="apri" class="primo" hidden>Apri cancello</button></header>
 <nav role="tablist">
   <button role="tab" data-vista="passaggi">Passaggi</button>
   <button role="tab" data-vista="archivio">Archivio</button>
@@ -123,6 +123,7 @@ function rigaEsito(p) {
   const dett = [];
   if (p.momento) dett.push(data(p.momento.slice(0, 10)) + ' ' + p.momento.slice(11));
   dett.push('confidenza ' + Math.round(p.confidenza * 100) + '%');
+  if (p.apertura) dett.push('cancello: ' + p.apertura);
   if (p.simile_a) dett.push('quasi uguale a ' + p.simile_a + ': controllare');
   d.append(el('br'), el('small', '', dett.join(' · ')));
   if (p.esito === 'sconosciuta') li.append(pulsante('Aggiungi', () => compila({targa: p.targa})));
@@ -164,6 +165,11 @@ $('modulo').onsubmit = e => { e.preventDefault(); prova(async () => {
   const r = await api('/api/targhe', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(Object.fromEntries(new FormData($('modulo'))))});
   $('modulo').reset(); await caricaTarghe(); avvisa('Targa ' + r.targa + ' salvata');
 })(); };
+$('apri').onclick = prova(async () => {
+  if (!confirm('Aprire il cancello adesso?')) return;
+  $('apri').disabled = true;
+  try { await api('/api/cancello', {method: 'POST'}); avvisa('Comando di apertura inviato'); } finally { $('apri').disabled = false; }
+});
 $('cercaTarghe').oninput = mostraTarghe;
 $('cercaPassaggi').oninput = prova(caricaPassaggi);
 $('esporta').onclick = () => location.href = '/api/targhe.csv';
@@ -186,6 +192,7 @@ async function aggiorna() {
   try {
     const s = await api('/api/stato');
     $('stato').textContent = s.telecamera ? 'Telecamera ' + s.telecamera : 'Nessuna telecamera configurata';
+    $('apri').hidden = !s.cancello;
     $('video').hidden = !s.telecamera;
     if (s.telecamera && !$('passaggi').hidden) $('fotogramma').src = '/api/fotogramma.jpg?' + Date.now();
     await caricaPassaggi();

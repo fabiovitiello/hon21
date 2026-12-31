@@ -26,7 +26,8 @@ CREATE TABLE IF NOT EXISTS passaggi (
     nome       TEXT NOT NULL,
     simile_a   TEXT NOT NULL,
     confidenza REAL NOT NULL,
-    immagine   TEXT NOT NULL
+    immagine   TEXT NOT NULL,
+    apertura   TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS passaggi_momento ON passaggi (momento);
 """
@@ -56,6 +57,9 @@ class Archivio:
         self.foto.mkdir(parents=True, exist_ok=True)
         with self._db() as db:
             db.executescript(SCHEMA)
+            # Archivi creati prima dell'apertura del cancello.
+            if "apertura" not in [r["name"] for r in db.execute("PRAGMA table_info(passaggi)")]:
+                db.execute("ALTER TABLE passaggi ADD COLUMN apertura TEXT NOT NULL DEFAULT ''")
 
     @contextmanager
     def _db(self):
@@ -147,13 +151,16 @@ class Archivio:
 
     # --- passaggi -----------------------------------------------------------
 
-    def registra(self, controllo, confidenza, immagine="", momento=None):
+    def registra(self, controllo, confidenza, immagine="", momento=None, apertura=""):
         p = {**controllo, "confidenza": round(confidenza, 2), "immagine": immagine,
+             "apertura": apertura,
              "momento": (momento or datetime.now()).isoformat(timespec="seconds")}
         with self._db() as db:
             cur = db.execute(
-                "INSERT INTO passaggi (momento, targa, esito, nome, simile_a, confidenza, immagine)"
-                " VALUES (:momento, :targa, :esito, :nome, :simile_a, :confidenza, :immagine)", p)
+                "INSERT INTO passaggi (momento, targa, esito, nome, simile_a, confidenza, immagine,"
+                " apertura)"
+                " VALUES (:momento, :targa, :esito, :nome, :simile_a, :confidenza, :immagine,"
+                " :apertura)", p)
             p["id"] = cur.lastrowid
         return p
 

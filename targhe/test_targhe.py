@@ -10,6 +10,7 @@ import pytest
 
 from app import crea_app
 from archivio import Archivio, un_errore
+from cancello import Cancello
 from riconoscitore import Conferma, Lettura, correggi_italiana
 from sorveglianza import Avvisi, Sorveglianza
 
@@ -152,3 +153,109 @@ def test_password(arch):
     assert w.get("/api/targhe").status_code == 401
     assert w.get("/api/targhe", auth=("admin", "sbagliata")).status_code == 401
     assert w.get("/api/targhe", auth=("admin", "segreta")).status_code == 200
+
+
+# --- cancello ---------------------------------------------------------------
+
+class Camera:
+    def __init__(self, da=0, e_file=False):
+        self.collegata_da, self.e_file = da, e_file
+
+
+@pytest.fixture
+def rele():
+    """Relè finto con password digest SHA-256, come gli Shelly Gen2."""
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    class H(BaseHTTPRequestHandler):
+        def do_GET(self):
+            auth = self.headers.get("Authorization", "")
+            if self.server.codice == 200 and 'username="admin"' not in auth:
+                self.send_response(401)
+                self.send_header("WWW-Authenticate",
+                                 'Digest qop="auth", realm="shelly", nonce="1", algorithm=SHA-256')
+            else:
+                self.server.impulsi.append(self.path)
+                self.send_response(self.server.codice)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def log_message(self, *_): pass
+
+    s = HTTPServer(("127.0.0.1", 0), H)
+    s.impulsi, s.codice = [], 200
+    s.url = f"http://127.0.0.1:{s.server_port}/rpc/Switch.Set?id=0&on=true&toggle_after=1"
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    yield s
+    s.shutdown()
+    s.server_close()
+
+
+def passa(arch, cancello, camera=None, da=100):
+    s = Sorveglianza(camera or Camera(), Finto(), arch, Spia(), cancello=cancello)
+    for t in range(6):
+        s.analizza(np.zeros((120, 200, 3), np.uint8), da + t * 0.2)
+    return arch.passaggi()[0]["apertura"]
+
+
+def test_apre_una_volta_agli_autorizzati(arch, rele):
+    arch.salva("AB123CD")
+    assert passa(arch, Cancello(rele.url, "admin", "x")) == "comando inviato"
+    assert rele.impulsi == ["/rpc/Switch.Set?id=0&on=true&toggle_after=1"]
+
+
+@pytest.mark.parametrize("dati", [None, dict(targa="AB123CD", stato="bloccata"),
+                                  dict(targa="AB123CD", scadenza="2020-01-01"),
+                                  dict(targa="AB128CD")])
+def test_non_apre_agli_altri(arch, rele, dati):
+    if dati:
+        arch.salva(**dati)
+    assert passa(arch, Cancello(rele.url, "admin", "x")) == ""
+    assert rele.impulsi == []
+
+
+def test_non_apre_se_non_deve(arch, rele):
+    arch.salva("AB123CD")
+    c = Cancello(rele.url, "admin", "x")
+    assert "video di prova" in passa(arch, c, Camera(e_file=True))
+    assert "appena collegata" in passa(arch, c, Camera(da=95))
+    assert "appena collegata" in passa(arch, c, Camera(da=None))
+    assert passa(arch, Cancello(rele.url, "admin", "x", automatico=False)) == ""
+    assert rele.impulsi == []
+
+
+def test_errori_rele(rele):
+    c = Cancello(rele.url, "admin", "x", intervallo=30)
+    rele.codice = 500
+    assert c.apri() == "errore: il relè risponde 500"
+    assert "appena dato" in c.apri() and len(rele.impulsi) == 1  # nessun secondo impulso
+    assert Cancello("http://127.0.0.1:1/").apri() == "errore: il relè non risponde"
+    with pytest.raises(ValueError):
+        Cancello("192.168.1.60")
+
+
+def test_pulsante_cancello(arch, rele):
+    assert crea_app(arch, Finto()).test_client().post("/api/cancello").status_code == 404
+    w = crea_app(arch, Finto(), password="p", cancello=Cancello(rele.url, "admin", "x")).test_client()
+    assert w.post("/api/cancello").status_code == 401
+    assert w.post("/api/cancello", auth=("admin", "p"),
+                  headers={"Origin": "http://altro.example"}).status_code == 403
+    assert w.get("/api/cancello", auth=("admin", "p")).status_code == 405
+    assert rele.impulsi == []
+    assert w.post("/api/cancello", auth=("admin", "p")).status_code == 200
+    assert w.post("/api/cancello", auth=("admin", "p")).status_code == 502
+    assert len(rele.impulsi) == 1
+
+
+def test_archivio_vecchio(tmp_path):
+    import sqlite3
+    db = sqlite3.connect(tmp_path / "targhe.db")
+    db.execute("CREATE TABLE passaggi (id INTEGER PRIMARY KEY, momento TEXT, targa TEXT, esito TEXT,"
+               " nome TEXT, simile_a TEXT, confidenza REAL, immagine TEXT)")
+    db.execute("INSERT INTO passaggi VALUES (1,'2026-12-31T10:00:00','AB123CD','autorizzata','','',1,'')")
+    db.commit()
+    db.close()
+    a = Archivio(tmp_path)
+    a.registra(a.controlla("EF456GH"), 0.9, apertura="comando inviato")
+    assert [p["apertura"] for p in a.passaggi()] == ["comando inviato", ""]

@@ -16,6 +16,7 @@ from flask import (Flask, Response, abort, jsonify, render_template, request,
                    send_from_directory)
 
 from archivio import Archivio
+from cancello import INVIATO, Cancello
 from riconoscitore import Riconoscitore, disegna
 from sorveglianza import Avvisi, Sorveglianza, Telecamera
 
@@ -23,7 +24,7 @@ QUI = Path(__file__).resolve().parent
 
 
 def crea_app(archivio, riconoscitore, sorveglianza=None, utente="admin", password="",
-             giorni=3):
+             giorni=3, cancello=None):
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
 
@@ -63,7 +64,17 @@ def crea_app(archivio, riconoscitore, sorveglianza=None, utente="admin", passwor
 
     @app.get("/api/stato")
     def stato():
-        return jsonify(telecamera=sorveglianza.telecamera.stato if sorveglianza else None)
+        return jsonify(telecamera=sorveglianza.telecamera.stato if sorveglianza else None,
+                       cancello=cancello is not None)
+
+    @app.post("/api/cancello")
+    def apri():
+        if not cancello:
+            abort(404)
+        esito = cancello.apri()
+        if esito != INVIATO:
+            return jsonify(errore="Cancello, " + esito), 502
+        return jsonify(esito=esito)
 
     @app.get("/api/fotogramma.jpg")
     def fotogramma():
@@ -151,11 +162,20 @@ def pulizia_periodica(archivio, giorni):
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     cfg = configparser.ConfigParser(interpolation=None)
+    cfg.BOOLEAN_STATES = {**cfg.BOOLEAN_STATES, "si": True, "sì": True}
     cfg.read([QUI / "config.esempio.ini", QUI / "config.ini"], encoding="utf-8")
     web, ric, mq = cfg["web"], cfg["riconoscimento"], cfg["mqtt"]
 
     if web["indirizzo"] not in ("127.0.0.1", "localhost") and not web["password"]:
         sys.exit("Per aprire l'app alla rete serve una password: compilare [web] password in config.ini")
+
+    can = cfg["cancello"]
+    cancello = None
+    if can["url"]:
+        if not web["password"]:
+            sys.exit("Per comandare il cancello serve una password: compilare [web] password in config.ini")
+        cancello = Cancello(can["url"], can["utente"], can["password"],
+                            can.getboolean("automatico"), can.getfloat("intervallo_minimo"))
 
     archivio = Archivio(QUI / cfg["archivio"]["cartella"])
     giorni = cfg["archivio"].getint("giorni_conservazione")
@@ -172,13 +192,14 @@ def main():
             Avvisi(mq["broker"], mq.getint("porta"), mq["utente"], mq["password"], mq["topic"]),
             ric.getfloat("confidenza_minima"), cfg["telecamera"].getfloat("analisi_al_secondo"),
             ric.getint("letture_richieste"), ric.getfloat("finestra_secondi"),
-            ric.getfloat("pausa_secondi"))
+            ric.getfloat("pausa_secondi"), cancello)
         telecamera.start()
         sorveglianza.start()
 
     from waitress import serve
     print(f"Pronto: aprire http://localhost:{web['porta']}  (Ctrl+C per uscire)")
-    serve(crea_app(archivio, riconoscitore, sorveglianza, web["utente"], web["password"], giorni),
+    serve(crea_app(archivio, riconoscitore, sorveglianza, web["utente"], web["password"], giorni,
+                   cancello),
           host=web["indirizzo"], port=web.getint("porta"), threads=8)
 
 
