@@ -1,0 +1,6 @@
+# Dati personali e password: non vanno mai pubblicati
+config.ini
+dati/
+.venv/
+__pycache__/
+.pytest_cache/

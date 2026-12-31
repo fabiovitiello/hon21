@@ -14,3 +14,7 @@ Ricostruzione, ricavata da fotografie, di una centralina San Giorgio S.E.I.N. de
 - `simulazione/`: simulazione SPICE del circuito originale.
 
 La scheda non e' ancora stata costruita e provata. Progetto non certificato per la sicurezza a bordo.
+
+## Altro progetto in questo repository
+
+`targhe/`: app di riconoscimento targhe con archivio proprio, indipendente dall'allarme. Vedi `targhe/README.md`.

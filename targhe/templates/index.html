@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Targhe</title>
+<style>
+:root { color-scheme: light dark; --fondo:#f4f5f6; --carta:#fff; --testo:#1c2126; --tenue:#5d6770; --riga:#d9dde1; --accento:#0b57a4;
+  --ok:#1c7a35; --no:#b3261e; --att:#935600; }
+@media (prefers-color-scheme: dark) { :root { --fondo:#14181b; --carta:#1e2428; --testo:#e8ebed; --tenue:#a0a9b0; --riga:#353d43; --accento:#7db4ee;
+  --ok:#6fcf87; --no:#ff8f86; --att:#f0b35a; } }
+* { box-sizing:border-box }
+body { margin:0; background:var(--fondo); color:var(--testo); font:16px/1.45 system-ui,sans-serif }
+main { max-width:960px; margin:auto; padding:16px }
+h1 { font-size:22px; margin:0 } h2 { font-size:18px; margin:0 0 12px }
+header { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:12px }
+nav { display:flex; border-bottom:1px solid var(--riga); margin-bottom:16px; overflow-x:auto }
+nav button { border:0; background:none; border-radius:0; padding:10px 14px; color:var(--tenue); border-bottom:3px solid transparent; white-space:nowrap }
+nav button[aria-selected=true] { color:var(--testo); border-color:var(--accento); font-weight:600 }
+section { background:var(--carta); border:1px solid var(--riga); border-radius:8px; padding:16px; margin-bottom:16px }
+[hidden] { display:none !important }
+button,input,select { max-width:100%; font:inherit; color:inherit; min-height:40px; padding:6px 12px; border:1px solid var(--riga); border-radius:6px; background:var(--carta) }
+button { cursor:pointer } button.primo { background:var(--accento); border-color:var(--accento); color:var(--carta) }
+:focus-visible { outline:2px solid var(--accento); outline-offset:2px }
+form { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; align-items:end }
+label { display:grid; gap:4px; font-size:14px; color:var(--tenue) } label input,label select { width:100%; color:var(--testo) }
+.azioni { display:flex; gap:8px; flex-wrap:wrap; align-items:center }
+.barra { justify-content:space-between; margin-bottom:12px }
+ul { list-style:none; margin:0; padding:0 }
+li { display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:10px 0; border-top:1px solid var(--riga) }
+li .dati { flex:1 1 180px; min-width:0; overflow-wrap:anywhere } small,.vuoto { color:var(--tenue) }
+.targa { font:600 17px ui-monospace,Consolas,monospace; border:1px solid var(--tenue); border-radius:4px; padding:2px 8px }
+.esito { font-weight:600 } .autorizzata { color:var(--ok) } .bloccata { color:var(--no) } .scaduta { color:var(--att) } .sconosciuta { color:var(--tenue) }
+img { max-width:100%; border-radius:6px; display:block } li img { width:96px; height:60px; object-fit:cover }
+#messaggio { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); max-width:92vw; background:var(--testo); color:var(--fondo); padding:10px 16px; border-radius:6px }
+</style>
+</head>
+<body>
+<main>
+<header><h1>Targhe</h1><small id="stato"></small></header>
+<nav role="tablist">
+  <button role="tab" data-vista="passaggi">Passaggi</button>
+  <button role="tab" data-vista="archivio">Archivio</button>
+  <button role="tab" data-vista="prova">Prova con una foto</button>
+</nav>
+
+<div id="passaggi">
+  <section id="video" hidden><h2>Telecamera</h2><img id="fotogramma" alt="Ultima immagine della telecamera"></section>
+  <section>
+    <div class="azioni barra"><h2>Passaggi</h2><input id="cercaPassaggi" type="search" placeholder="Cerca targa" aria-label="Cerca targa nei passaggi"></div>
+    <ul id="elencoPassaggi"></ul>
+    <small>Passaggi e foto si cancellano da soli dopo {{ giorni }} giorni.</small>
+  </section>
+</div>
+
+<div id="archivio" hidden>
+  <section>
+    <h2>Aggiungi o modifica</h2>
+    <form id="modulo">
+      <label>Targa<input name="targa" required maxlength="14" autocapitalize="characters" autocomplete="off"></label>
+      <label>Nome<input name="nome" autocomplete="off"></label>
+      <label>Note<input name="note" autocomplete="off"></label>
+      <label>Stato<select name="stato"><option>autorizzata</option><option>bloccata</option></select></label>
+      <label>Valida fino al (facoltativo)<input name="scadenza" type="date"></label>
+      <button class="primo">Salva targa</button>
+    </form>
+  </section>
+  <section>
+    <div class="azioni barra"><h2>Targhe in archivio</h2>
+      <div class="azioni"><input id="cercaTarghe" type="search" placeholder="Cerca" aria-label="Cerca in archivio">
+      <button id="importa">Importa CSV</button><button id="esporta">Esporta CSV</button></div></div>
+    <input id="fileCsv" type="file" accept=".csv,text/csv" hidden>
+    <ul id="elencoTarghe"></ul>
+  </section>
+</div>
+
+<div id="prova" hidden>
+  <section>
+    <h2>Prova con una foto</h2>
+    <p>La foto viene letta e confrontata con l'archivio. Non viene conservata.</p>
+    <input id="fileFoto" type="file" accept="image/*" aria-label="Scegli una foto">
+    <ul id="esitoProva" aria-live="polite"></ul><img id="immagineProva" alt="Foto con le targhe trovate" hidden>
+  </section>
+</div>
+</main>
+<div id="messaggio" role="status" hidden></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let targhe = [], timer;
+
+// Crea elementi con textContent: nomi e note non possono contenere HTML attivo.
+function el(tag, classe, testo) { const e = document.createElement(tag); if (classe) e.className = classe; if (testo != null) e.textContent = testo; return e; }
+function pulsante(testo, azione) { const b = el('button', '', testo); b.type = 'button'; b.onclick = azione; return b; }
+function avvisa(testo) { $('messaggio').textContent = testo; $('messaggio').hidden = false; clearTimeout(timer); timer = setTimeout(() => $('messaggio').hidden = true, 5000); }
+async function api(url, opzioni) {
+  const r = await fetch(url, opzioni);
+  if (r.status === 204) return null;
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.errore || 'Errore ' + r.status);
+  return d;
+}
+// Le azioni dell'utente mostrano sempre l'eventuale errore.
+const prova = f => async (...a) => { try { await f(...a); } catch (e) { avvisa(e.message); } };
+function invia(url, file) { const f = new FormData(); f.append('file', file); return api(url, {method: 'POST', body: f}); }
+function data(iso) { return iso.split('-').reverse().join('/'); }
+
+function vista(nome) {
+  for (const b of document.querySelectorAll('nav button')) { b.setAttribute('aria-selected', b.dataset.vista === nome); $(b.dataset.vista).hidden = b.dataset.vista !== nome; }
+}
+for (const b of document.querySelectorAll('nav button')) b.onclick = () => vista(b.dataset.vista);
+
+function compila(t) {
+  const m = $('modulo'); m.reset();
+  for (const c of ['targa', 'nome', 'note', 'stato', 'scadenza']) if (t[c]) m.elements[c].value = t[c];
+  vista('archivio'); m.elements[t.nome == null ? 'nome' : 'targa'].focus(); scrollTo(0, 0);
+}
+
+function rigaEsito(p) {
+  const li = el('li'), d = el('div', 'dati');
+  li.append(el('span', 'targa', p.targa), d);
+  d.append(el('span', 'esito ' + p.esito, p.esito), p.nome ? ' · ' + p.nome : '');
+  const dett = [];
+  if (p.momento) dett.push(data(p.momento.slice(0, 10)) + ' ' + p.momento.slice(11));
+  dett.push('confidenza ' + Math.round(p.confidenza * 100) + '%');
+  if (p.simile_a) dett.push('quasi uguale a ' + p.simile_a + ': controllare');
+  d.append(el('br'), el('small', '', dett.join(' · ')));
+  if (p.esito === 'sconosciuta') li.append(pulsante('Aggiungi', () => compila({targa: p.targa})));
+  return li;
+}
+
+let ultimiPassaggi = '';
+async function caricaPassaggi() {
+  const dati = await api('/api/passaggi?cerca=' + encodeURIComponent($('cercaPassaggi').value));
+  const firma = JSON.stringify(dati);
+  if (firma === ultimiPassaggi) return;
+  ultimiPassaggi = firma;
+  const righe = dati.map(p => {
+    const li = rigaEsito(p);
+    if (p.immagine) { const a = el('a'), i = el('img'); a.href = i.src = '/foto/' + encodeURIComponent(p.immagine); a.target = '_blank'; i.alt = 'Foto di ' + p.targa; i.loading = 'lazy'; a.append(i); li.prepend(a); }
+    return li;
+  });
+  $('elencoPassaggi').replaceChildren(...(righe.length ? righe : [el('li', 'vuoto', 'Nessun passaggio.')]));
+}
+
+function mostraTarghe() {
+  const q = $('cercaTarghe').value.toLowerCase();
+  const righe = targhe.filter(t => (t.targa + ' ' + t.nome + ' ' + t.note).toLowerCase().includes(q)).map(t => {
+    const li = el('li'), d = el('div', 'dati');
+    d.append(el('span', 'esito ' + t.stato, t.stato), t.nome ? ' · ' + t.nome : '', el('br'),
+      el('small', '', [t.scadenza && 'fino al ' + data(t.scadenza), t.note].filter(Boolean).join(' · ')));
+    li.append(el('span', 'targa', t.targa), d, pulsante('Modifica', () => compila(t)),
+      pulsante('Elimina', prova(async () => {
+        if (!confirm('Eliminare ' + t.targa + ' dall\'archivio?')) return;
+        await api('/api/targhe/' + t.targa, {method: 'DELETE'}); await caricaTarghe();
+      })));
+    return li;
+  });
+  $('elencoTarghe').replaceChildren(...(righe.length ? righe : [el('li', 'vuoto', targhe.length ? 'Nessuna corrispondenza.' : 'Archivio vuoto: aggiungi la prima targa qui sopra.')]));
+}
+async function caricaTarghe() { targhe = await api('/api/targhe'); mostraTarghe(); }
+
+$('modulo').onsubmit = e => { e.preventDefault(); prova(async () => {
+  const r = await api('/api/targhe', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(Object.fromEntries(new FormData($('modulo'))))});
+  $('modulo').reset(); await caricaTarghe(); avvisa('Targa ' + r.targa + ' salvata');
+})(); };
+$('cercaTarghe').oninput = mostraTarghe;
+$('cercaPassaggi').oninput = prova(caricaPassaggi);
+$('esporta').onclick = () => location.href = '/api/targhe.csv';
+$('importa').onclick = () => $('fileCsv').click();
+$('fileCsv').onchange = prova(async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const r = await invia('/api/importa', f); await caricaTarghe(); avvisa('Targhe importate: ' + r.importate); } finally { e.target.value = ''; }
+});
+$('fileFoto').onchange = prova(async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('immagineProva').hidden = true; $('esitoProva').replaceChildren(el('li', '', 'Lettura in corso…'));
+  try {
+    const r = await invia('/api/prova', f);
+    $('esitoProva').replaceChildren(...(r.letture.length ? r.letture.map(rigaEsito) : [el('li', 'vuoto', 'Nessuna targa trovata. Prova con una foto più ravvicinata.')]));
+    $('immagineProva').src = r.immagine; $('immagineProva').hidden = false;
+  } catch (err) { $('esitoProva').replaceChildren(); throw err; }
+});
+
+async function aggiorna() {
+  try {
+    const s = await api('/api/stato');
+    $('stato').textContent = s.telecamera ? 'Telecamera ' + s.telecamera : 'Nessuna telecamera configurata';
+    $('video').hidden = !s.telecamera;
+    if (s.telecamera && !$('passaggi').hidden) $('fotogramma').src = '/api/fotogramma.jpg?' + Date.now();
+    await caricaPassaggi();
+  } catch { $('stato').textContent = 'App non raggiungibile'; }
+  setTimeout(aggiorna, 1000);
+}
+vista('passaggi'); prova(caricaTarghe)(); aggiorna();
+</script>
+</body>
+</html>
