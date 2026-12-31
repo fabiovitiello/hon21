@@ -180,16 +180,16 @@ const mPiano=new THREE.ShaderMaterial({uniforms:U,transparent:true,side:THREE.Do
   fragmentShader:COLORE+CAMPO+`varying vec3 vP;void main(){float l=livello(campo(vP));vec3 c=mappa(l);
    float k=l*14.,w=fwidth(k);float r=smoothstep(0.,1.3,abs(fract(k-.5)-.5)/max(w,1e-4));
    gl_FragColor=vec4(mix(c*.35,c,(w>.45||l<.003||l>.997)?1.:r),.93);}`});
-const uL={ampiezza:{value:1},scorri:{value:0},cresce:{value:1}};
+const uL={ampiezza:{value:1},scorri:{value:0},cresce:{value:1},spacco:{value:new THREE.Vector4(0,0,1,99)}};
 const mLinee=new THREE.ShaderMaterial({uniforms:uL,transparent:true,
-  vertexShader:`attribute vec3 lato,punta;attribute vec2 sb;varying vec2 vS;varying float vPunta,vLuce;uniform float ampiezza;
+  vertexShader:`attribute vec3 lato,punta;attribute vec2 sb;varying vec2 vS;varying vec3 vP;varying float vPunta,vLuce;uniform float ampiezza;
   void main(){float a=sign(ampiezza)*smoothstep(0.,.25,abs(ampiezza));vPunta=step(1e-9,dot(punta,punta)+0.);
    vPunta=max(vPunta,step(.0125,length(lato)));
-   vec3 p=position+lato*(vPunta>.5?abs(a):1.)+punta*a;vS=sb;
+   vec3 p=position+lato*(vPunta>.5?abs(a):1.)+punta*a;vS=sb;vP=p;
    vec3 n=normalize(normalMatrix*(length(lato)>1e-6?lato:vec3(0.,0.,1.)));vLuce=.55+.45*max(n.y*.6+n.z*.6,0.);
    gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-  fragmentShader:COLORE+`varying vec2 vS;varying float vPunta,vLuce;uniform float ampiezza,scorri,cresce;
-  void main(){if(cresce<1.&&vS.x>cresce*9.)discard;float l=livello(vS.y*abs(ampiezza));float v=ampiezza<0.?-1.:1.;
+  fragmentShader:COLORE+`varying vec2 vS;varying vec3 vP;uniform vec4 spacco;varying float vPunta,vLuce;uniform float ampiezza,scorri,cresce;
+  void main(){if(dot(vP,spacco.xyz)>spacco.w)discard;if(cresce<1.&&vS.x>cresce*9.)discard;float l=livello(vS.y*abs(ampiezza));float v=ampiezza<0.?-1.:1.;
    float f=fract(v*(vS.x*2.2-scorri));float scia=pow(f,5.);
    vec3 c=mappa(max(l,.06))*(.75+.25*l);
    float forza=smoothstep(0.,.12,abs(ampiezza));
@@ -197,7 +197,7 @@ const mLinee=new THREE.ShaderMaterial({uniforms:uL,transparent:true,
    gl_FragColor=vec4(c*vLuce*(.4+.6*forza),(vPunta>.5?1.:.75+.25*scia)*(.2+.8*forza));}`});
 // spaccato: toglie il rame oltre un piano, per guardare dentro l'anello del toroide
 const spacco=new THREE.Plane(new THREE.Vector3(0,0,-1),99),uSpacco={value:new THREE.Vector4(0,0,1,99)};
-function spacca(a,q){spacco.normal.set(...a).multiplyScalar(-1);spacco.constant=q;uSpacco.value.set(...a,q)}
+function spacca(a,q,linee){uL.spacco.value.set(...a,linee?q+.012:99);spacco.normal.set(...a).multiplyScalar(-1);spacco.constant=q;uSpacco.value.set(...a,q)}
 const mRame=new THREE.MeshStandardMaterial({color:0xd9713c,metalness:1,roughness:.27,side:THREE.DoubleSide,clippingPlanes:[spacco]});
 // corrente: impulsi azzurri che scorrono sul rame, avanti e indietro in alternata (velocità non in scala)
 const mCorrente=()=>new THREE.ShaderMaterial({uniforms:{spacco:uSpacco,forza:{value:0},scorri:{value:0},verso:{value:1},grosso:{value:.001}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
@@ -387,7 +387,7 @@ function tappa(t){                       // ogni istante dipende solo da t
   if(!piano.visible){const a=mano?sfera.az:partenza+25*.17;lato=rotante||toro?String(r.campo.piano):Math.abs(Math.cos(a))>Math.abs(Math.sin(a))?"0":"1";davanti=lato==="2"?1:Math.sign(lato==="0"?Math.cos(a):Math.sin(a))||1}   // il piano più rivolto a chi guarda
 if(piano.visible!==taglio||taglio){$("piano").value=taglio?lato:"";$("posto").value=taglio?davanti*(.9-.9*sale(t,22,25.5)):0;spostaPiano()}
   // bobina singola: il piano, avanzando, toglie il rame dalla parte di chi guarda
-  if(n===1&&!toro){const k=+lato,v=[0,0,0];v[k]=davanti;spacca(v,taglio?Math.abs(piano.position.getComponent(k)):t<28?99:2*sale(t,28,30))}
+  if(n===1&&!toro){const k=+lato,v=[0,0,0];v[k]=davanti;spacca(v,taglio?Math.abs(piano.position.getComponent(k)):t<28?99:2*sale(t,28,30),true)}
   if(t<7.2){const k=Math.min(n-1,Math.floor(Math.max(0,t-.2)/7*n)),b=r.bobine[k],c=D.conf.bobine[k];
     d=b.nome+": "+(c.spire?num(c.spire)+" spire, ":"")+num(b.lunghezza,3)+" m di filo da "+num(b.sezione,3)+" mm²"}
   else if(t<10.2)d=conCarico?r.bobine.filter(b=>b.carico).map(b=>"Carico da "+si(b.carico,"Ω")+" sul "+b.nome.toLowerCase()).join(", "):"Bobine complete";
