@@ -21,3 +21,7 @@ gradle :app:assembleDebug    APK in app/build/outputs/apk/debug
 La prima compilazione scarica i modelli (circa 11 MB) e ne controlla l'impronta.
 
 L'APK è firmato con la chiave di prova del computer che lo compila: per passare a un APK compilato altrove bisogna disinstallare il precedente, e l'archivio si perde. Prima esportarlo in CSV.
+
+## Prove
+
+Sulle stesse 40 immagini il lettore dà le stesse targhe della versione per computer. Su un emulatore Android 11 sono stati provati la lettura di una foto, l'archivio e il pulsante del cancello con un relè simulato. Non ancora provata su un telefono vero né con la telecamera puntata su una targa.

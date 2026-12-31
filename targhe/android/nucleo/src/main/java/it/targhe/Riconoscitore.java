@@ -29,8 +29,13 @@ public final class Riconoscitore {
     private final OrtSession rileva, leggi;
 
     public Riconoscitore(byte[] modelloRileva, byte[] modelloLeggi) throws OrtException {
-        rileva = env.createSession(modelloRileva);
-        leggi = env.createSession(modelloLeggi);
+        try (OrtSession.SessionOptions o = new OrtSession.SessionOptions()) {
+            // Due thread, senza attesa attiva: sul telefono risparmia batteria e calore.
+            o.setIntraOpNumThreads(2);
+            o.addConfigEntry("session.intra_op.allow_spinning", "0");
+            rileva = env.createSession(modelloRileva, o);
+            leggi = env.createSession(modelloLeggi, o);
+        }
     }
 
     /** pixel: immagine ARGB, larga l e alta a. */

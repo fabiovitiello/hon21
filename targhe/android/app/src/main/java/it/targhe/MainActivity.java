@@ -82,7 +82,7 @@ public class MainActivity extends ComponentActivity {
         pref = getSharedPreferences("cancello", MODE_PRIVATE);
         chiediPermesso = registerForActivityResult(new ActivityResultContracts.RequestPermission(), si -> {
             if (si) avviaTelecamera();
-            else messaggio("Senza permesso per la telecamera funziona solo \"Prova con una foto\".");
+            else pronta();
         });
         scegliFoto = registerForActivityResult(new ActivityResultContracts.GetContent(), this::provaFoto);
         scegliCsv = registerForActivityResult(new ActivityResultContracts.GetContent(), this::importa);
@@ -116,7 +116,7 @@ public class MainActivity extends ComponentActivity {
                 riconoscitore = new Riconoscitore(asset("rileva.onnx"), asset("leggi.onnx"));
                 sulloSchermo(() -> {
                     provaFoto.setEnabled(true);
-                    messaggio("Inquadra una targa.");
+                    pronta();
                 });
             } catch (Exception | LinkageError e) {
                 sulloSchermo(() -> messaggio("Modelli non caricati: " + e));
@@ -280,7 +280,7 @@ public class MainActivity extends ComponentActivity {
         foto.setImageDrawable(null);
         riquadri.mostra(List.of(), 1, 1);
         provaFoto.setText("Prova con una foto");
-        messaggio("Inquadra una targa.");
+        pronta();
         inizio = 0;
         telecameraAttiva = scheda == 0;
     }
@@ -505,6 +505,13 @@ public class MainActivity extends ComponentActivity {
     private void messaggio(String s) {
         risultato.removeAllViews();
         risultato.addView(testo(s));
+    }
+
+    private void pronta() {
+        if (riconoscitore == null) return;
+        messaggio(checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+                ? "Inquadra una targa."
+                : "Senza permesso per la telecamera funziona solo \"Prova con una foto\".");
     }
 
     private void avvisa(String s) { Toast.makeText(this, s, Toast.LENGTH_LONG).show(); }
