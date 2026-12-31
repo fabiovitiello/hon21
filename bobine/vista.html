@@ -395,7 +395,7 @@ if(piano.visible!==taglio||taglio){$("piano").value=taglio?lato:"";$("posto").va
     const c=r.bobine.find(x=>x.carico&&x!==b);if(c&&r.f)d+=", "+si(c.I.m,"A",3)+" indotti ("+c.nome.toLowerCase()+")"}
   else if(t<18.5)d=(toro?"Il campo magnetico corre in cerchio dentro l'anello":"Attorno al filo nasce il campo magnetico")+(rotante?": al centro ruota, un giro ogni "+si(1/r.f,"s",3):r.f?(toro?" e":", che")+" si inverte a ogni mezzo ciclo":"");
   else if(t<22)d="Accanto ai fili il campo è più intenso: oltre "+si(D.scala,"T",2);
-  else if(t<28)d=toro?"Il campo resta quasi tutto nell'anello: "+si(r.campo.anello,"T",3)+" dentro, "+si(r.campo.centro,"T",2)+" al centro del foro":"Sezione del campo: al centro "+si(r.campo.centro,"T",3)+(rotante?", quasi costanti mentre il campo gira":r.f?" di picco":"");
+  else if(t<28)d=toro?"Il campo resta quasi tutto nell'anello: "+si(r.campo.anello,"T",3)+" dentro, "+si(r.campo.centro,"T",2)+" al centro del foro":"Sezione del campo: al centro "+si(r.campo.centro,"T",3)+(r.campo.scarto<.05?", uniforme entro "+num(Math.ceil(r.campo.scarto*1e3)/10,2)+" % fino a "+num(r.campo.raggio_uniforme*1e3,2)+" mm":rotante?", quasi costanti mentre il campo gira":r.f?" di picco":"");
   else{const t=r.totale,b=r.bobine.find(b=>b.carico);d=b&&t.rendimento!=null?"Il carico riceve "+si(b.Pcarico,"W",3)+" a "+si(b.V.m,"V",3)+", rendimento "+num(t.rendimento*100,2)+" %":"Calore nel rame: "+si(r.totale.P,"W",3)}
   if($("didascalia").textContent!==d)$("didascalia").textContent=d;
 }
@@ -460,7 +460,7 @@ function risultati(){
   const g=x=>f?" ("+Math.round(x.f)+"°)":"";
   for(const n of r.note)el("p",n,"nota");
   const t=r.totale;el("h2","Insieme");
-  tab([r.campo.anello!=null&&["Campo dentro l'anello"+(f?" (picco)":""),si(r.campo.anello,"T")],["Campo massimo mostrato"+(f?" (picco)":""),si(r.campo.massimo,"T")],["Campo al centro"+(f?" (picco)":""),si(r.campo.centro,"T")],
+  tab([r.campo.anello!=null&&["Campo dentro l'anello"+(f?" (picco)":""),si(r.campo.anello,"T")],["Campo massimo mostrato"+(f?" (picco)":""),si(r.campo.massimo,"T")],["Campo al centro"+(f?" (picco)":""),si(r.campo.centro,"T")],r.campo.scarto<.05&&["Variazione entro "+num(r.campo.raggio_uniforme*1e3,2)+" mm dal centro","≤ "+num(Math.ceil(r.campo.scarto*1e3)/10,2)+" %"],
     t.V!=null&&["Tensione",si(t.V,"V")],t.I!=null&&["Corrente",si(t.I,"A")],t.Z!=null&&["Impedenza",si(t.Z,"Ω")],t.L!=null&&["Induttanza",si(t.L,"H")],
     f&&t.cosfi!=null&&["cos φ",num(t.cosfi,3)],t.rendimento!=null&&["Potenza fornita",si(t.Pfornita,"W")],t.rendimento!=null&&["Potenza al carico",si(t.Pcarico,"W")],["Calore nel rame",si(t.P,"W")],t.rendimento!=null&&["Rendimento",num(t.rendimento*100,3)+" %"],["Energia nel campo"+(f?" (media)":""),si(t.energia,"J")],["Frequenza",f?si(r.f,"Hz"):"continua"],r.delta&&["Profondità di pelle",num(r.delta,3)+" mm"],["Temperatura del rame",num(r.temp)+" °C"]]);
   for(const b of r.bobine){el("h2",b.nome);

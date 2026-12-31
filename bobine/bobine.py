@@ -681,6 +681,16 @@ def analizza(conf, punti_griglia=50000):
         minore=minore, piano=int(np.argmax(np.abs(ruota))),
         centro=float(math.sqrt((np.sum(np.abs(bc) ** 2) + abs(np.sum(bc * bc))) / 2)),
         massimo=float(massimo.max()) if viva else 0.0)
+    if len(bobine) == 2 and viva:
+        # coppia di bobine: quanto è uniforme il campo in una sfera attorno al punto medio
+        r = 0.3 * min(np.linalg.norm(b.punti - b.punti.mean(0), axis=1).min() for b in bobine)
+        i = np.arange(200) + 0.5
+        fi, te = np.arccos(1 - 2 * i / 200), math.pi * (1 + math.sqrt(5)) * i
+        x = mezzo + r * np.stack([np.cos(te) * np.sin(fi), np.sin(te) * np.sin(fi), np.cos(fi)], 1)
+        db = np.einsum("k,kij->ij", ip, campo(x, bobine, np.float64)) - bc
+        if np.linalg.norm(bc) > 0.02 * scala:
+            ris["campo"].update(raggio_uniforme=float(r),
+                                scarto=float(np.linalg.norm(db, axis=1).max() / np.linalg.norm(bc)))
     if len(bobine) == 1 and conf["bobine"][0].get("forma") == "toroide":
         # nel toroide conta il campo dentro l'anello: media lungo la sua linea centrale
         b, a = bobine[0], np.linspace(0, 2 * math.pi, 48, endpoint=False)
@@ -739,6 +749,8 @@ def testo(r):
     if "campo" in r:
         c = r["campo"]
         fuori.append(f"\nCampo al centro delle bobine {si(c['centro'], 'T')}" + (" di picco" if r["f"] else ""))
+        if c.get("scarto", 1) < 0.05:
+            fuori.append(f"Campo uniforme entro {c['scarto']:.2%} fino a {c['raggio_uniforme'] * 1e3:.3g} mm dal centro")
         if "anello" in c:
             fuori.append(f"Campo dentro l'anello {si(c['anello'], 'T')}" + (" di picco" if r["f"] else ""))
     fuori += [f"\nATTENZIONE: {n}" for n in r["note"]]
