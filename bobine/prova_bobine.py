@@ -76,6 +76,9 @@ c = conf(forma="toroide", raggio_mm=50, raggio_sezione_mm=10, spire=200)
 b, e = calcola(c)
 prova("toroide, campo interno", abs(B.campo([[0.05, 0, 0]], b)[0, 0, 1]), B.MU0 * 200 / (2 * math.pi * 0.05), 1e-2)
 
+c["bobine"][0]["strati"] = 1
+prova("toroide, media dentro l'anello", B.analizza(c, 4000)["ris"]["campo"]["anello"], B.MU0 * 200 / (2 * math.pi * 0.05), 1e-2)
+
 # bobina quadrata: campo al centro di una spira quadrata
 c = conf(forma="rettangolare", lato_x_mm=99, lato_y_mm=99, raggio_angoli_mm=0, passo_mm=1)
 b, e = calcola(c)

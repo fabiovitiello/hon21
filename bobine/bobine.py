@@ -681,6 +681,14 @@ def analizza(conf, punti_griglia=50000):
         minore=minore, piano=int(np.argmax(np.abs(ruota))),
         centro=float(math.sqrt((np.sum(np.abs(bc) ** 2) + abs(np.sum(bc * bc))) / 2)),
         massimo=float(massimo.max()) if viva else 0.0)
+    if len(bobine) == 1 and conf["bobine"][0].get("forma") == "toroide":
+        # nel toroide conta il campo dentro l'anello: media lungo la sua linea centrale
+        b, a = bobine[0], np.linspace(0, 2 * math.pi, 48, endpoint=False)
+        rt = float(b.d["raggio_mm"]) * 1e-3
+        x = rt * np.stack([np.cos(a), np.sin(a), 0 * a], 1) @ b.ruota.T + b.pos
+        v = np.abs(ip[0]) * campo(x, bobine, np.float64)[0]
+        ris["campo"].update(anello=float(np.linalg.norm(v, axis=1).mean()),
+                            piano=int(np.argmax(np.abs(b.ruota[:, 2]))))
     return dict(
         ris=ris, conf=conf, centro=centro.tolist(), mezzi=mezzi.tolist(), dim=dim.tolist(), scala=scala,
         fase0=-fase0,
@@ -731,6 +739,8 @@ def testo(r):
     if "campo" in r:
         c = r["campo"]
         fuori.append(f"\nCampo al centro delle bobine {si(c['centro'], 'T')}" + (" di picco" if r["f"] else ""))
+        if "anello" in c:
+            fuori.append(f"Campo dentro l'anello {si(c['anello'], 'T')}" + (" di picco" if r["f"] else ""))
     fuori += [f"\nATTENZIONE: {n}" for n in r["note"]]
     return "\n".join(fuori)
 

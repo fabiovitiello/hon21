@@ -134,7 +134,7 @@ cam.up.set(0,0,1);
 let bersaglio=new THREE.Vector3(),sfera={r:3.6,az:-.95,el:.42};
 const bersRT=gl&&new THREE.WebGLRenderTarget(4,4);
 if(gl){
-  R.setClearColor(0x0c0f14);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;
+  R.localClippingEnabled=true;R.setClearColor(0x0c0f14);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;
   bersRT.depthTexture=new THREE.DepthTexture(4,4,THREE.UnsignedIntType);
   // stanza con pannelli luminosi: i riflessi danno al rame l'aspetto metallico
   const st=new THREE.Scene();
@@ -179,7 +179,7 @@ const mPiano=new THREE.ShaderMaterial({uniforms:U,transparent:true,side:THREE.Do
   vertexShader:`varying vec3 vP;void main(){vP=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
   fragmentShader:COLORE+CAMPO+`varying vec3 vP;void main(){float l=livello(campo(vP));vec3 c=mappa(l);
    float k=l*14.,w=fwidth(k);float r=smoothstep(0.,1.3,abs(fract(k-.5)-.5)/max(w,1e-4));
-   gl_FragColor=vec4(mix(c*.35,c,(w>.45||l<.003)?1.:r),.93);}`});
+   gl_FragColor=vec4(mix(c*.35,c,(w>.45||l<.003||l>.997)?1.:r),.93);}`});
 const uL={ampiezza:{value:1},scorri:{value:0},cresce:{value:1}};
 const mLinee=new THREE.ShaderMaterial({uniforms:uL,transparent:true,
   vertexShader:`attribute vec3 lato,punta;attribute vec2 sb;varying vec2 vS;varying float vPunta,vLuce;uniform float ampiezza;
@@ -195,11 +195,14 @@ const mLinee=new THREE.ShaderMaterial({uniforms:uL,transparent:true,
    float forza=smoothstep(0.,.12,abs(ampiezza));
    c=vPunta>.5?c*1.25:c*(.95+1.1*scia);
    gl_FragColor=vec4(c*vLuce*(.4+.6*forza),(vPunta>.5?1.:.75+.25*scia)*(.2+.8*forza));}`});
-const mRame=new THREE.MeshStandardMaterial({color:0xd9713c,metalness:1,roughness:.27,side:THREE.DoubleSide});
+// spaccato: toglie il rame oltre un piano, per guardare dentro l'anello del toroide
+const spacco=new THREE.Plane(new THREE.Vector3(0,0,-1),99),uSpacco={value:new THREE.Vector4(0,0,1,99)};
+function spacca(a,q){spacco.normal.set(...a).multiplyScalar(-1);spacco.constant=q;uSpacco.value.set(...a,q)}
+const mRame=new THREE.MeshStandardMaterial({color:0xd9713c,metalness:1,roughness:.27,side:THREE.DoubleSide,clippingPlanes:[spacco]});
 // corrente: impulsi azzurri che scorrono sul rame, avanti e indietro in alternata (velocità non in scala)
-const mCorrente=()=>new THREE.ShaderMaterial({uniforms:{forza:{value:0},scorri:{value:0},verso:{value:1},grosso:{value:.001}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
-  vertexShader:`attribute float arco;varying float vA;uniform float grosso;void main(){vA=arco;gl_Position=projectionMatrix*modelViewMatrix*vec4(position+normal*grosso,1.);}`,
-  fragmentShader:`varying float vA;uniform float forza,scorri,verso;void main(){float f=fract(verso*(vA*5.-scorri));gl_FragColor=vec4(vec3(.25,.75,1.)*(pow(f,4.)*1.2+.12)*forza,1.);}`});
+const mCorrente=()=>new THREE.ShaderMaterial({uniforms:{spacco:uSpacco,forza:{value:0},scorri:{value:0},verso:{value:1},grosso:{value:.001}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+  vertexShader:`attribute float arco;varying float vA;varying vec3 vP;uniform float grosso;void main(){vA=arco;vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position+normal*grosso,1.);}`,
+  fragmentShader:`varying float vA;varying vec3 vP;uniform vec4 spacco;uniform float forza,scorri,verso;void main(){if(dot(vP,spacco.xyz)>spacco.w)discard;float f=fract(verso*(vA*5.-scorri));gl_FragColor=vec4(vec3(.25,.75,1.)*(pow(f,4.)*1.2+.12)*forza,1.);}`});
 const gCorrente=new THREE.Group(),gCarico=new THREE.Group();
 const gRame=new THREE.Group(),gLinee=new THREE.Group();
 const nebbia=new THREE.Mesh(new THREE.BoxGeometry(2,2,2),mNebbia);nebbia.renderOrder=5;nebbia.frustumCulled=false;
@@ -372,15 +375,16 @@ const sale=(t,a,b)=>{const x=Math.max(0,Math.min(1,(t-a)/(b-a)));return x*x*(3-2
 function spunte(){gRame.visible=gCarico.visible=$("v-rame").checked;gCorrente.visible=$("v-corrente").checked;gLinee.visible=$("v-linee").checked;nebbia.visible=$("v-nebbia").checked;U.densita.value=+$("densita").value}
 function avvolgi(k,p){const g=gRame.children[k].geometry,[n,l]=g.userData.passi;g.setDrawRange(0,p>=1?Infinity:Math.floor(p*n)*l)}
 function tappa(t){                       // ogni istante dipende solo da t
-  const n=D.fili.length,r=D.ris,rotante=r.campo.minore>.8*r.campo.centro&&r.campo.centro>.02*D.scala,conCarico=gCarico.children.length>0;let d="";
-  if(!mano)sfera={r:2.35+.95*sale(t,12.5,16)-.35*sale(t,27,33),az:partenza+t*.17,el:.62-.2*sale(t,8,14)+(rotante&&r.campo.piano===2?.45*sale(t,19,22):0)};
+  const n=D.fili.length,r=D.ris,rotante=r.campo.minore>.8*r.campo.centro&&r.campo.centro>.02*D.scala,toro=r.campo.anello!=null,conCarico=gCarico.children.length>0;let d="";
+  if(!mano)sfera={r:toro?2.35-.1*sale(t,12.5,16):2.35+.95*sale(t,12.5,16)-.35*sale(t,27,33),az:partenza+t*.17,el:.62-.2*sale(t,8,14)+((rotante||toro)&&r.campo.piano===2?.45*sale(t,19,22):0)};
   for(let k=0;k<n;k++)avvolgi(k,sale(t,.3+7*k/n,.1+7*(k+1)/n));
   gRame.visible=true;gCarico.visible=t>7.4;
   acceso=sale(t,10.2,12);gCorrente.visible=acceso>0;
   uL.cresce.value=sale(t,14,18.5);gLinee.visible=t>14;
   nebbia.visible=t>18.5;U.densita.value=.7*sale(t,18.5,20.5)*(1-.8*sale(t,21.7,22.7)*(1-sale(t,27,28)));
+  if(toro)spacca(D.fili[0].asse,2-2*sale(t,13.5,16)+2*sale(t,29.5,32));
   const taglio=t>22&&t<28;
-  if(!piano.visible){const a=mano?sfera.az:partenza+25*.17;lato=rotante?String(r.campo.piano):Math.abs(Math.cos(a))>Math.abs(Math.sin(a))?"0":"1"}   // il piano più rivolto a chi guarda
+  if(!piano.visible){const a=mano?sfera.az:partenza+25*.17;lato=rotante||toro?String(r.campo.piano):Math.abs(Math.cos(a))>Math.abs(Math.sin(a))?"0":"1"}   // il piano più rivolto a chi guarda
 if(piano.visible!==taglio||taglio){$("piano").value=taglio?lato:"";$("posto").value=taglio?-.9+.9*sale(t,22,25.5):0;spostaPiano()}
   if(t<7.2){const k=Math.min(n-1,Math.floor(Math.max(0,t-.2)/7*n)),b=r.bobine[k],c=D.conf.bobine[k];
     d=b.nome+": "+(c.spire?num(c.spire)+" spire, ":"")+num(b.lunghezza,3)+" m di filo da "+num(b.sezione,3)+" mm²"}
@@ -389,14 +393,14 @@ if(piano.visible!==taglio||taglio){$("piano").value=taglio?lato:"";$("posto").va
     d="Corrente: "+si(b.I.m,"A",3)+(r.f?" a "+si(r.f,"Hz",3):" continua")+(uguali?" in ogni bobina":n>1?" ("+b.nome.toLowerCase()+")":"");
     if(uguali&&r.f){const s=((r.bobine[0].I.f-r.bobine[1].I.f)%360+360)%360,g=Math.round(Math.min(s,360-s));if(g)d+=", sfasata di "+g+"°"}
     const c=r.bobine.find(x=>x.carico&&x!==b);if(c&&r.f)d+=", "+si(c.I.m,"A",3)+" indotti ("+c.nome.toLowerCase()+")"}
-  else if(t<18.5)d="Attorno al filo nasce il campo magnetico"+(rotante?": al centro ruota, un giro ogni "+si(1/r.f,"s",3):r.f?", che si inverte a ogni mezzo ciclo":"");
+  else if(t<18.5)d=(toro?"Il campo magnetico corre in cerchio dentro l'anello":"Attorno al filo nasce il campo magnetico")+(rotante?": al centro ruota, un giro ogni "+si(1/r.f,"s",3):r.f?(toro?" e":", che")+" si inverte a ogni mezzo ciclo":"");
   else if(t<22)d="Accanto ai fili il campo è più intenso: oltre "+si(D.scala,"T",2);
-  else if(t<28)d="Sezione del campo: al centro "+si(r.campo.centro,"T",3)+(rotante?", quasi costanti mentre il campo gira":r.f?" di picco":"");
+  else if(t<28)d=toro?"Il campo resta quasi tutto nell'anello: "+si(r.campo.anello,"T",3)+" dentro, "+si(r.campo.centro,"T",2)+" al centro del foro":"Sezione del campo: al centro "+si(r.campo.centro,"T",3)+(rotante?", quasi costanti mentre il campo gira":r.f?" di picco":"");
   else{const t=r.totale,b=r.bobine.find(b=>b.carico);d=b&&t.rendimento!=null?"Il carico riceve "+si(b.Pcarico,"W",3)+" a "+si(b.V.m,"V",3)+", rendimento "+num(t.rendimento*100,2)+" %":"Calore nel rame: "+si(r.totale.P,"W",3)}
   if($("didascalia").textContent!==d)$("didascalia").textContent=d;
 }
 function racconta(){if(!gl)return;racconto=0;mano=false;partenza=-.95;corre=true;$("pausa").textContent="Pausa";$("velocita").value=1;$("didascalia").hidden=false;$("racconta").textContent="Ferma l'animazione"}
-function fermaRacconto(){if(racconto<0)return;racconto=-1;acceso=1;uL.cresce.value=1;D.fili.forEach((_,k)=>avvolgi(k,1));$("piano").value="";$("posto").value=0;spostaPiano();spunte();$("didascalia").hidden=true;$("racconta").textContent="Ricostruzione animata";daRifare=true}
+function fermaRacconto(){if(racconto<0)return;racconto=-1;acceso=1;spacca([0,0,1],99);uL.cresce.value=1;D.fili.forEach((_,k)=>avvolgi(k,1));$("piano").value="";$("posto").value=0;spostaPiano();spunte();$("didascalia").hidden=true;$("racconta").textContent="Ricostruzione animata";daRifare=true}
 $("racconta").onclick=()=>racconto<0?racconta():fermaRacconto();
 
 // ---------- comandi della vista
@@ -456,7 +460,7 @@ function risultati(){
   const g=x=>f?" ("+Math.round(x.f)+"°)":"";
   for(const n of r.note)el("p",n,"nota");
   const t=r.totale;el("h2","Insieme");
-  tab([["Campo massimo mostrato"+(f?" (picco)":""),si(r.campo.massimo,"T")],["Campo al centro"+(f?" (picco)":""),si(r.campo.centro,"T")],
+  tab([r.campo.anello!=null&&["Campo dentro l'anello"+(f?" (picco)":""),si(r.campo.anello,"T")],["Campo massimo mostrato"+(f?" (picco)":""),si(r.campo.massimo,"T")],["Campo al centro"+(f?" (picco)":""),si(r.campo.centro,"T")],
     t.V!=null&&["Tensione",si(t.V,"V")],t.I!=null&&["Corrente",si(t.I,"A")],t.Z!=null&&["Impedenza",si(t.Z,"Ω")],t.L!=null&&["Induttanza",si(t.L,"H")],
     f&&t.cosfi!=null&&["cos φ",num(t.cosfi,3)],t.rendimento!=null&&["Potenza fornita",si(t.Pfornita,"W")],t.rendimento!=null&&["Potenza al carico",si(t.Pcarico,"W")],["Calore nel rame",si(t.P,"W")],t.rendimento!=null&&["Rendimento",num(t.rendimento*100,3)+" %"],["Energia nel campo"+(f?" (media)":""),si(t.energia,"J")],["Frequenza",f?si(r.f,"Hz"):"continua"],r.delta&&["Profondità di pelle",num(r.delta,3)+" mm"],["Temperatura del rame",num(r.temp)+" °C"]]);
   for(const b of r.bobine){el("h2",b.nome);
