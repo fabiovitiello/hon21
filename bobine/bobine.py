@@ -4,6 +4,7 @@
     python3 bobine.py                           apre il programma nel browser
     python3 bobine.py esempi/helmholtz.json     lo apre con quella configurazione
     python3 bobine.py x.json --html campo.html  salva la vista 3D in un file unico
+    python3 bobine.py --modelli modelli.html    tutti gli esempi in una pagina sola
     python3 bobine.py x.json --csv asse.csv     salva il campo lungo l'asse
     python3 bobine.py x.json --testo            stampa solo i risultati
 
@@ -13,13 +14,14 @@ Tensioni e correnti sono valori efficaci (RMS); in continua coincidono col valor
 """
 import argparse
 import base64
+import gzip
 import json
 import math
 import os
 import sys
 import threading
 import webbrowser
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")   # i fili di calcolo li gestisce questo programma
@@ -793,7 +795,48 @@ def in_script(dati):
     return json.dumps(dati, allow_nan=False).replace("<", "\\u003c")
 
 
-def pagina(dati, server):
+# Pagina con tutti i modelli: gruppo, esempio, nome, che cosa mostra
+MODELLI = [
+    ("Bobine singole", "solenoide", "Solenoide", "Campo forte e quasi uniforme dentro, debole fuori."),
+    ("Bobine singole", "spirale_piatta", "Spirale piatta", "Il campo esce dalle due facce, come nelle ricariche senza fili."),
+    ("Bobine singole", "conica", "Bobina conica", "Il campo è più intenso verso la punta, dove le spire sono strette."),
+    ("Bobine singole", "toroide", "Toroide", "Il campo corre in cerchio e resta quasi tutto nell'anello."),
+    ("Più bobine", "helmholtz", "Bobine di Helmholtz", "Due bobine nello stesso verso: campo uniforme nel mezzo."),
+    ("Più bobine", "bobine_opposte", "Bobine opposte", "Due bobine in verso contrario: al centro il campo si annulla."),
+    ("Più bobine", "trifase_campo_rotante", "Campo rotante trifase", "Tre bobine con correnti sfasate di 120°: il campo gira, come in un motore."),
+    ("Trasformatori", "trasformatore_in_aria", "Trasformatore in aria", "Due bobine affacciate senza nucleo, secondario aperto."),
+    ("Trasformatori", "trasformatore_con_carico", "In aria, con carico", "Lo stesso, con una resistenza sul secondario."),
+    ("Trasformatori", "trasformatore_a_lamierini", "A lamierini", "Trasformatore classico: il flusso corre nel nucleo di ferro."),
+]
+
+
+def calcola_modello(voce):
+    gruppo, file, nome, dice = voce
+    dati = analizza(json.loads(leggi(os.path.join("esempi", file + ".json"))))
+    foto = os.path.join(CARTELLA, "miniature", file + ".jpg")
+    if os.path.exists(foto):
+        with open(foto, "rb") as fh:
+            foto = "data:image/jpeg;base64," + base64.b64encode(fh.read()).decode()
+    else:
+        foto = None
+    z = gzip.compress(json.dumps(dati, allow_nan=False).encode(), 9, mtime=0)
+    return dict(id=file.replace("_", "-"), gruppo=gruppo, nome=nome, dice=dice, foto=foto,
+                z=base64.b64encode(z).decode()), dati
+
+
+def pagina_modelli():
+    """Tutti gli esempi in una pagina sola: il primo è già aperto, gli altri sono compressi."""
+    with ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as gruppo:
+        fatti = list(gruppo.map(calcola_modello, MODELLI))
+    p = pagina(fatti[0][1], False, [m for m, _ in fatti])
+    return p.replace("<title>Campo magnetico delle bobine</title>", "<title>Bobine e trasformatori in 3D</title>\n"
+                     '<meta name="claude:search" content="Raccolta di dieci modelli 3D animati del campo magnetico: '
+                     "solenoide, spirale, bobina conica, toroide, Helmholtz, bobine opposte, campo rotante trifase, "
+                     "trasformatori in aria e a lamierini. Si sceglie un modello, si gira in 3D e si leggono i valori "
+                     'calcolati. Vista scura con linee di campo colorate.">', 1)
+
+
+def pagina(dati, server, modelli=None):
     """Pagina unica, senza bisogno di Internet."""
     esempi = {}
     if server:
@@ -802,7 +845,7 @@ def pagina(dati, server):
                 esempi[n[:-5].replace("_", " ")] = json.loads(leggi(os.path.join("esempi", n)))
     p = leggi("vista.html")
     for segno, valore in (("/*DATI*/", in_script(dati)), ("/*ESEMPI*/", in_script(esempi)),
-                          ("/*SERVER*/", "true" if server else "false"), ("/*THREE*/", leggi("three.min.js"))):
+                          ("/*SERVER*/", "true" if server else "false"), ("/*MODELLI*/", in_script(modelli)), ("/*THREE*/", leggi("three.min.js"))):
         p = p.replace(segno, valore, 1)
     return p
 
@@ -866,6 +909,7 @@ def main():
     p.add_argument("config", nargs="?", help="file JSON (vedi esempi/)")
     p.add_argument("--html", help="salva la vista 3D in questo file")
     p.add_argument("--animazione", action="store_true", help="con --html: la pagina parte con la ricostruzione animata")
+    p.add_argument("--modelli", metavar="FILE", help="salva una pagina con tutti gli esempi")
     p.add_argument("--csv", help="salva il campo lungo l'asse della prima bobina")
     p.add_argument("--testo", action="store_true", help="stampa solo i risultati")
     p.add_argument("--tensione", type=float, help="tensione efficace, V (toglie la corrente dal file)")
@@ -875,6 +919,11 @@ def main():
     p.add_argument("--non-aprire", action="store_true", help="non apre il browser")
     a = p.parse_args()
     try:
+        if a.modelli:
+            p = pagina_modelli()
+            with open(a.modelli, "w", encoding="utf-8") as fh:
+                fh.write(p)
+            return print(f"Scritto {a.modelli} ({len(p) / 1e6:.1f} MB)")
         with open(a.config or os.path.join(CARTELLA, "esempi", "solenoide.json"), encoding="utf-8") as fh:
             conf = json.load(fh)
         if a.tensione is not None or a.corrente is not None:

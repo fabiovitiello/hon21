@@ -19,6 +19,7 @@ Dalla riga di comando:
 python3 bobine.py esempi/helmholtz.json                        apre una configurazione
 python3 bobine.py esempi/solenoide.json --html campo.html      vista 3D in un file da inviare
 python3 bobine.py esempi/solenoide.json --html a.html --animazione   parte con la ricostruzione animata
+python3 bobine.py --modelli modelli.html                       tutti gli esempi in una pagina sola
 python3 bobine.py esempi/solenoide.json --csv asse.csv         campo lungo l'asse
 python3 bobine.py esempi/solenoide.json --testo --tensione 24 --frequenza 400
 ```
@@ -26,6 +27,10 @@ python3 bobine.py esempi/solenoide.json --testo --tensione 24 --frequenza 400
 ## Ricostruzione animata
 
 Il pulsante **Ricostruzione animata**, nella scheda Vista, mostra in 33 secondi il filo che si avvolge, l'eventuale carico, la corrente, il campo e una sezione. Le bobine singole vengono aperte a metà per mostrare il campo all'interno. Tempi e velocità della corrente sono rallentati per renderli visibili. La resistenza di carico è un disegno schematico: i suoi collegamenti non entrano nel calcolo del campo.
+
+## Pagina con tutti i modelli
+
+`--modelli` crea una pagina unica (circa 13 MB, funziona senza Internet) con i dieci esempi: si sceglie dall'elenco, si gira in 3D e si avvia l'animazione. Ogni modello ha il suo indirizzo, per esempio `modelli.html#toroide`. Per cambiare i dati serve invece il programma. Nomi e descrizioni stanno in `MODELLI`, in `bobine.py`; le miniature si rifanno con `miniature/fai.js`.
 
 ## Dati
 
