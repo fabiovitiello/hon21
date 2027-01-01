@@ -2,7 +2,7 @@
 
 Ricostruzione, ricavata da fotografie, di una centralina San Giorgio S.E.I.N. degli anni 80 (scheda CAS01 / CS81B1), alimentazione 24 V, con galleggianti in sentina.
 
-- `index.html`: pannello interattivo, modello 3D (`modello3d.js`), schema, circuito stampato, componenti, montaggio. Va aperta da un server web, per esempio `python3 -m http.server`.
+- `index.html`: pannello interattivo, modello 3D (`modello3d.js`, con levette da azionare), immagini di `foto/`, schema, circuito stampato, componenti, montaggio. Va aperta da un server web, per esempio `python3 -m http.server`.
 - `documentazione.pdf`: tutta la documentazione da stampare, con la scheda in scala 1:1. Si rigenera con `genera_pdf.js`.
 - `foto/`: immagini fotorealistiche della scheda montata, calcolate al computer (non sono fotografie), e gli script per rifarle.
 - `lista-spesa.pdf`: componenti da comprare, con quantità e ricambi.

@@ -3,83 +3,116 @@
 <title>Allarme 4 celle</title>
 <meta name="claude:search" content="Progetto di ricostruzione di un allarme nautico a quattro celle degli anni 80. Un pannello interattivo mostra il funzionamento; sotto ci sono un modello 3D da ruotare, circuito stampato, schema elettrico, componenti, collegamenti e collaudo. Schema di una vecchia centralina, reverse engineering.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#171313);--ink:light-dark(#1c1716,#f2ecea);--red:light-dark(#b3121d,#7d0c15);--acc:light-dark(#b3121d,#ff8a8a);--rule:light-dark(#d5cecb,#453b39)}
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(bobine/caratteri/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(bobine/caratteri/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(bobine/caratteri/barlow-semi-condensed-latin-600-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;--carta:light-dark(#f7f8f8,#16191b);--campo:light-dark(#fff,#23282b);--velo:light-dark(#eceff0,#1d2123);--riga:light-dark(#d3d8db,#3a4146);--bordo:light-dark(#b4bcc1,#566067);--testo:light-dark(#1b1f22,#eceff0);--tenue:light-dark(#59636a,#a4afb6);--rame:light-dark(#a23a17,#f2926b);--targa:#16191ce0}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,Arial,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0 0 14px}
-h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{margin:0 0 4px;font-size:18px}
-p{margin:0 0 14px;max-width:68ch}
-.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
-.hero{background:var(--red);color:#fff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:0}
+body{margin:0;background:var(--carta);color:var(--testo);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.nums b,.cella strong,nav a{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:600}
+h1{font-size:25px;line-height:1.05;margin:0}h2{font-size:clamp(27px,3vw,36px);line-height:1.1;margin:0 0 14px}h3{margin:0 0 4px;font-size:18px;font-weight:600;line-height:1.3}
+p{margin:0 0 14px;max-width:68ch}a{color:inherit}
+header{display:flex;align-items:center;justify-content:space-between;gap:6px 24px;padding:10px 18px;border-bottom:1px solid var(--riga);flex-wrap:wrap}
+nav{display:flex;flex-wrap:wrap;gap:0 4px;margin:0 -10px}nav a{display:flex;align-items:center;min-height:44px;padding:0 10px;font-size:17px;color:var(--tenue);text-decoration:none;border-radius:6px}nav a:hover{color:var(--testo);background:var(--velo)}
+.band{padding:clamp(34px,4.6vw,68px) max(4vw,16px)}.in{max-width:1240px;margin:auto}.chk{background:var(--velo)}
 .two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
-.panel{background:linear-gradient(160deg,#eceeeb,#c9cdca);color:#1b1b1b;border-radius:4px;padding:clamp(14px,2.6vw,30px);box-shadow:0 14px 0 -4px #0004,inset 0 0 0 1px #fff8;display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:14px;align-items:center;justify-items:center;text-align:center;font:700 clamp(15px,2vw,22px) "Barlow Condensed","Arial Narrow",sans-serif}
-.lamp{width:clamp(62px,9vw,104px);aspect-ratio:1;border-radius:10px;background:#6d0d14;box-shadow:inset 0 0 0 9px #8a141c,inset 0 0 0 11px #4b070c,0 4px 6px #0005;margin:0 auto 6px}
-.lamp.on{background:#ff4a3d;box-shadow:inset 0 0 0 9px #ff2a22,inset 0 0 0 11px #ffb0a0,0 0 34px 8px #ff3b30}
-.gu{display:inline-block;width:18px;height:18px;border-radius:50%;background:#7a6210;box-shadow:inset 0 0 0 2px #4b3c07;vertical-align:-3px;margin-right:6px}.gu.on{background:#ffd21a;box-shadow:0 0 16px 5px #ffc400}
-.horn{width:clamp(92px,14vw,160px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#17181b 9%,#a08a3c 10% 20%,#17181b 21% 26%,#a08a3c 27% 40%,#17181b 41% 47%,#3a3c42 48% 52%,#1d1e22 53%)}
-.horn.on{outline:4px solid #b3121d;outline-offset:5px}
-.sw{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
-button{font:600 16px Barlow,Arial,sans-serif;min-height:44px;min-width:44px;padding:8px 12px;border:1px solid #0006;border-radius:6px;background:#f7f7f5;color:#1b1b1b;cursor:pointer;touch-action:manipulation}
-.panel button{background:linear-gradient(#fff,#b9bdba)}
-button[aria-pressed=true]{background:#1b1b1b;color:#fff}
-:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
-.ctl{display:grid;gap:16px}.cells{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-output{font-weight:700}.say{font-size:19px;font-weight:600;min-height:3.1em;margin:0}
-#v3{height:min(68vh,620px);background:light-dark(#e4e1dc,#2a2423);border-radius:4px;overflow:hidden}#v3 canvas{display:block;cursor:grab}.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}#i3{font-weight:600;margin:12px 0 0;min-height:1.6em}figure{margin:0}img{display:block;width:100%;height:auto;border-radius:4px}figcaption{margin-top:8px}
-.pcb{background:#07532f;color:#effff5}.scroll{overflow-x:auto}
+button,input{font:inherit;color:inherit}
+button{font-weight:600;min-height:44px;min-width:44px;padding:7px 10px;border:1px solid var(--bordo);border-radius:6px;background:var(--campo);cursor:pointer;touch-action:manipulation}button:hover{border-color:var(--testo)}
+button[aria-pressed=true]{background:var(--rame);border-color:var(--rame);color:light-dark(#fff,#1b1f22)}
+:focus-visible{outline:3px solid light-dark(#2f74c0,#7db8f5);outline-offset:2px}
+/* banco: scena 3D e comandi */
+.banco{display:grid;grid-template-columns:minmax(0,1fr) 430px;height:max(600px,min(calc(100svh - 66px),820px));border-bottom:1px solid var(--riga)}
+#scena{position:relative;overflow:hidden;background:#cfd3d5}#v3{position:absolute;inset:0;overflow:hidden}#v3 canvas{display:block;cursor:grab}#v3 canvas:active{cursor:grabbing}
+.sopra{position:absolute;background:var(--targa);color:#fff;border-radius:7px}
+#i3{left:14px;top:14px;margin:0;padding:8px 12px;font-size:15px;line-height:1.3;max-width:min(500px,calc(100% - 84px));pointer-events:none}
+.viste{left:14px;bottom:14px;display:flex;gap:4px;padding:5px}.lente{right:14px;top:14px;display:grid;gap:4px;padding:5px}
+.sopra button{background:none;border-color:transparent;color:#fff;padding:7px 12px}.sopra button:hover{background:#3a4046}.sopra button[aria-pressed=true]{background:#f2f4f4;color:#1b1f22}.lente button{font-size:21px;padding:0;line-height:1}
+.sopra :focus-visible{outline-color:#8cc4ff}
+#misure span{position:absolute;left:0;top:0;background:#fff;color:#1b1f22;border-radius:4px;padding:1px 7px;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums;box-shadow:0 1px 3px #0005}
+.ctl{display:flex;flex-direction:column;gap:12px;border-left:1px solid var(--riga);padding:18px;overflow-y:auto}
+.say{font-size:20px;line-height:1.35;font-weight:600;min-height:4.05em;margin:0}
+.cella{display:grid;grid-template-columns:34px 1fr repeat(3,minmax(0,86px));gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--riga)}.cella strong{font-size:18px;line-height:1.1}
+.cella.capo{border:0;padding:0;font-size:14px;color:var(--tenue);text-align:center;line-height:1.2}.cella button{padding:7px 4px}
+.lamp{width:34px;height:34px;border-radius:6px;background:radial-gradient(circle at 50% 42%,#a31c24,#6d0d14 75%);border:4px solid #4f0a10;box-shadow:inset 0 2px 2px #ffffff38,0 1px 3px #0006}
+.lamp.on{background:radial-gradient(circle at 50% 50%,#fff3ea 4%,#ff6a50 34%,#f0281a 80%);border-color:#a5150f;box-shadow:inset 0 1px 2px #ffffff90,0 0 16px 4px #ff3b30a0}
+.segnali{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid var(--riga);padding-top:12px}
+.segnale{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.25;color:var(--tenue)}.segnale b{display:block;font-size:16px;font-weight:600;color:var(--testo)}
+.gu,.horn{flex:none;width:30px;height:30px;border-radius:50%}
+.gu{background:radial-gradient(circle at 40% 34%,#d8b45a,#8a6a12 60%);border:3px solid #b9bfc3;box-shadow:0 1px 3px #0006}.gu.on{background:radial-gradient(circle at 46% 42%,#fffbe2 8%,#ffd21a 46%,#f0a800);box-shadow:0 0 16px 5px #ffc400a0}
+.horn{width:34px;height:34px;background:radial-gradient(circle,#17181b 9%,#b8934a 12% 21%,#17181b 24% 30%,#b8934a 33% 44%,#17181b 47% 54%,#3a3c42 57%,#17181b 64%);box-shadow:0 1px 3px #0006}.horn.on{box-shadow:0 0 0 3px var(--carta),0 0 0 6px var(--rame)}
+.altro{display:grid;gap:6px;border-top:1px solid var(--riga);padding-top:10px}.altro label{display:flex;align-items:center;gap:10px;min-height:40px}.altro input{accent-color:var(--rame)}.altro input[type=checkbox]{width:20px;height:20px;flex:none}.altro input[type=range]{flex:1;min-height:32px}
+/* contenuti */
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;margin:6px 0 26px;color:var(--tenue)}.nums b{display:block;font-size:34px;line-height:1.15;color:var(--rame);font-variant-numeric:tabular-nums}
+figure{margin:0}img{display:block;width:100%;height:auto;border-radius:6px;background:var(--riga)}figcaption{margin-top:8px;color:var(--tenue)}
+.foto{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 18px;margin-top:22px}.foto figure{grid-column:span 2}.foto figure:first-child{grid-column:span 4;grid-row:span 2}
+.foglio{background:#fff;border-radius:3px;box-shadow:0 1px 2px #0003,0 10px 30px -12px #0006;padding:clamp(8px,1.4vw,20px);overflow-x:auto}
 svg{display:block;width:100%;min-width:1120px;height:auto;font:600 13px Barlow,Arial,sans-serif}
-svg .w{fill:none;stroke:#8fe3b5;stroke-width:2}svg .c{fill:#07532f;stroke:#effff5;stroke-width:2}svg text{fill:#effff5}
-svg .dot{fill:#8fe3b5}svg .on{stroke:#ffd84a}svg .lit{fill:#ff3b30}
-table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--rule)}
-ol,ul{margin:0;padding-left:1.3em}li{margin-bottom:10px;max-width:72ch}
-.chk{background:light-dark(#ececea,#262120)}b.k{color:var(--acc)}
-.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;margin:6px 0 24px}.nums b{display:block;font:700 40px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--acc)}
-@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){#v3{height:340px}.panel{gap:10px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600}}
+svg .w{fill:none;stroke:#6c777e;stroke-width:1.7;transition:stroke .2s}svg .c{fill:#fff;stroke:#1b1f22;stroke-width:1.9}svg text{fill:#1b1f22}
+svg .dot{fill:#1b1f22}svg .on{stroke:#d0430f;stroke-width:3}svg .lit{fill:#ff5040}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--riga)}th{font-weight:600;border-bottom-color:var(--testo)}td:first-child{font-weight:600}
+ol,ul{margin:0;padding-left:1.3em}li{margin-bottom:10px;max-width:72ch}li::marker{color:var(--tenue)}b{font-weight:600}b.k{color:var(--rame)}
+@media(max-width:1080px){.banco{grid-template-columns:minmax(0,1fr) 380px}.cella{grid-template-columns:34px 1fr repeat(3,minmax(0,74px));gap:6px}.sopra.viste button{padding:7px 9px}}
+@media(max-width:860px){header{padding:8px 14px 2px}h1{font-size:22px}.banco{display:block;height:auto}#scena{height:clamp(270px,45svh,420px)}nav{flex-wrap:nowrap;overflow-x:auto;max-width:100vw;scrollbar-width:none;margin:0 -14px;padding:0 9px;gap:0}nav a{flex:none;font-size:14.5px;padding:0 4px}.ctl{border-left:0;border-top:1px solid var(--riga);padding:14px;overflow:visible}.say{font-size:18px}
+.two{grid-template-columns:minmax(0,1fr)}.foto figure,.foto figure:first-child{grid-column:span 3}.foto figure:first-child{grid-column:1/-1}}
+@media(max-width:860px) and (min-height:640px){#scena{position:sticky;top:0;z-index:2}}
+@media(max-width:600px){#i3{left:8px;top:8px;font-size:14px;padding:6px 10px}.lente{right:8px;top:8px}.viste{left:8px;right:8px;bottom:8px;gap:2px}.sopra.viste button{flex:auto;padding:5px 3px;font-size:14px}#misure span{font-size:13px;padding:0 5px}
+.cella{grid-template-columns:34px minmax(0,1fr) repeat(3,minmax(0,76px))}.cella strong{font-size:16px}.segnale{font-size:13px;gap:7px}.segnale b{font-size:15px}
+.nums{gap:16px;grid-template-columns:1fr 1fr}.nums b{font-size:27px}.foto{gap:18px}.foto figure,.foto figure:first-child{grid-column:1/-1}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--riga)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:400;color:var(--tenue)}}
+@media(max-width:370px){.cella{grid-template-columns:24px minmax(0,1fr) repeat(3,64px);gap:5px}.cella .lamp{width:24px;height:24px;border-width:3px}.cella button{font-size:15px;padding:7px 1px}.segnali{grid-template-columns:1fr 1fr}#pw{grid-column:1/-1}.sopra.viste button{font-size:13px}}
 </style></head><body>
 
-<section class="band hero"><div class="in">
-<h1>Allarme nautico a quattro celle</h1>
-<p>Ricostruzione della centralina San Giorgio S.E.I.N. (scheda CAS01 / CS81B1, componenti datati 1983-84) per galleggianti in sentina. Alza un galleggiante: si accende la spia della cella, scatta il relè, suona il cicalino. Se un cavo si interrompe, si accende la spia gialla GUASTO.</p>
-<div class="two">
-<div class="panel">
- <div><div class="lamp" id="l0"></div>CELLA 1</div>
- <div class="horn" id="horn" role="img" aria-label="Cicalino"></div>
- <div><div class="lamp" id="l2"></div>CELLA 3</div>
- <div><div class="lamp" id="l1"></div>CELLA 2</div>
- <div>TEST (tieni premuto)<div class="sw" id="tests"></div><div style="margin-top:12px"><button id="pw" aria-pressed="true">ON / OFF</button></div><div style="margin-top:12px"><span class="gu" id="gu"></span>GUASTO</div></div>
- <div><div class="lamp" id="l3"></div>CELLA 4</div>
+<header><h1>Allarme nautico a quattro celle</h1>
+<nav aria-label="Sezioni"><a href="#schema">Schema</a><a href="#funziona">Come funziona</a><a href="#componenti">Componenti</a><a href="#galleggianti">Galleggianti</a><a href="#montaggio">Montaggio</a></nav></header>
+
+<section class="banco" aria-label="Pannello interattivo">
+<div id="scena">
+ <div id="v3" role="img" aria-label="Modello 3D del pannello e del circuito stampato"></div><div id="misure" class="sopra3d" aria-hidden="true"></div>
+ <p id="i3" class="sopra" aria-live="polite">Carico il modello 3D…</p>
+ <div class="sopra lente"><button id="zp" aria-label="Ingrandisci">+</button><button id="zm" aria-label="Rimpicciolisci">−</button></div>
+ <div class="sopra viste"><button data-v="fronte" id="v-f" aria-pressed="true">Fronte</button><button data-v="retro" id="v-r">Retro</button><button data-v="scheda" id="v-s">Solo scheda</button><button data-v="piste" id="v-p">Lato saldature</button></div>
 </div>
 <div class="ctl">
  <p class="say" id="say" aria-live="polite"></p>
- <div class="cells" id="cells"></div>
- <div class="cells" id="cavi"></div>
- <div><button id="snd" aria-pressed="false">Suono</button></div>
-</div></div></div></section>
+ <div><div class="cella capo"><span></span><span></span><span>Galleg&shy;giante</span><span>Cavo</span><span>TEST (tieni premuto)</span></div>
+ <div id="cells"></div></div>
+ <div class="segnali">
+  <div class="segnale"><span class="gu" id="gu"></span><span><b>GUASTO</b><span id="gut"></span></span></div>
+  <div class="segnale"><span class="horn" id="horn" role="img" aria-label="Cicalino"></span><span><b>Cicalino</b><span id="hornt"></span></span></div>
+  <button id="pw" aria-pressed="true" aria-label="Interruttore ON / OFF">ON / OFF</button>
+ </div>
+ <div class="altro"><label><input type="checkbox" id="snd">Suono del cicalino</label><label><input type="checkbox" id="quote" checked>Misure sul modello</label><label><span>Luce</span><input type="range" id="luce" min="0" max="1" step="0.02" value="1"></label></div>
+</div></section>
 
 <section class="band"><div class="in">
-<h2>Modello 3D</h2>
-<div class="bar"><button data-v="fronte" id="v-f" aria-pressed="true">Fronte</button><button data-v="retro" id="v-r">Retro</button><button data-v="scheda" id="v-s">Solo scheda</button><button data-v="piste" id="v-p">Lato saldature</button><button id="zp" aria-label="Ingrandisci">+</button><button id="zm" aria-label="Rimpicciolisci">−</button></div>
-<div id="v3" role="img" aria-label="Modello 3D del pannello e del circuito stampato"></div>
-<p id="i3" aria-live="polite">Carico il modello 3D…</p>
-<p>Spie e levette seguono il pannello in alto. La posizione dei componenti sulla scheda è quella reale del progetto. Le misure del pannello, invece, sono stimate dalle foto. I fili tra scheda e pannello non sono disegnati.</p>
-</div></section>
+<p style="font-size:19px">Ricostruzione della centralina San Giorgio S.E.I.N. (scheda CAS01 / CS81B1, componenti datati 1983-84) per galleggianti in sentina. Alza un galleggiante: si accende la spia della cella, scatta il relè, suona il cicalino. Se un cavo si interrompe, si accende la spia gialla GUASTO.</p>
+<p>La posizione dei componenti sulla scheda è quella reale del progetto. Le misure del pannello, invece, sono stimate dalle foto. I fili tra scheda e pannello non sono disegnati.</p>
+<h2 style="margin-top:34px">Come sarà la scheda montata</h2>
+<p>Immagini calcolate al computer: non sono fotografie, perché la scheda non è ancora stata costruita. Posizioni, piste e scritte vengono dal progetto; forma e colore dei componenti veri possono variare secondo la marca.</p>
+<div class="foto">
+<figure><img src="foto/tre.jpg" width="1800" height="1200" loading="lazy" alt="Scheda montata vista di tre quarti, su un tavolo di legno con un cacciavite"><figcaption>Vista d'insieme. In primo piano la morsettiera J1, verso la barca</figcaption></figure>
+<figure><img src="foto/alto.jpg" width="1800" height="1200" loading="lazy" alt="Scheda montata vista dall'alto"><figcaption>Dall'alto. J2, verso il pannello, è in alto; J1 in basso</figcaption></figure>
+<figure><img src="foto/chip.jpg" width="1800" height="1200" loading="lazy" alt="Primo piano di resistenze, condensatori e integrati"><figcaption>Resistenze, condensatori dei filtri e i due integrati su zoccolo</figcaption></figure>
+<figure><img src="foto/mors.jpg" width="1800" height="1200" loading="lazy" alt="Primo piano della morsettiera J1"><figcaption>Ingresso dei fili nella morsettiera J1</figcaption></figure>
+<figure><img src="foto/destra.jpg" width="1800" height="1200" loading="lazy" alt="Scheda vista dal lato del relè"><figcaption>Lato del relè K1, con i quattro LED rossi del controllo cavi</figcaption></figure>
+<figure><img src="foto/retro.jpg" width="1800" height="1200" loading="lazy" alt="Scheda capovolta, con le saldature in vista"><figcaption>Lato saldature, con la scheda capovolta</figcaption></figure>
+</div></div></section>
 
-<section class="band pcb"><div class="in">
+<section class="band chk" id="schema"><div class="in">
 <h2>Schema elettrico</h2>
-<p>I fili gialli seguono lo stato del pannello qui sopra. I numeri nei cerchi sono i morsetti. I triangoli sono gli otto canali di U1, con i piedini di ingresso e uscita; il piedino 9 va a 0 V e il 10 a +24 V. In basso c'è il controllo dei cavi: U2 confronta ogni ingresso filtrato con 0,45 V e, sotto quella soglia, accende i LED.</p>
-<div class="scroll"><svg id="sch" viewBox="0 0 1290 1010" role="img" aria-label="Schema: alimentatore stabilizzato, otto canali dell'integrato ULN2803A verso spie e relè, contatto che alimenta cicalino e morsetto 7"></svg></div>
+<p>I fili rossi seguono lo stato del pannello qui sopra. I numeri nei cerchi sono i morsetti. I triangoli sono gli otto canali di U1, con i piedini di ingresso e uscita; il piedino 9 va a 0 V e il 10 a +24 V. In basso c'è il controllo dei cavi: U2 confronta ogni ingresso filtrato con 0,45 V e, sotto quella soglia, accende i LED.</p>
+<div class="foglio" tabindex="0" role="group" aria-label="Foglio dello schema, scorre in orizzontale"><svg id="sch" viewBox="0 0 1290 1010" role="img" aria-label="Schema: alimentatore stabilizzato, otto canali dell'integrato ULN2803A verso spie e relè, contatto che alimenta cicalino e morsetto 7"></svg></div>
 </div></section>
 
-<section class="band chk"><div class="in">
+<section class="band"><div class="in">
 <h2>Circuito stampato</h2>
 <div class="nums"><div><b>100 × 90 mm</b>doppia faccia, 1,6 mm</div><div><b>0</b>errori nel controllo regole di KiCad</div><div><b>33 su 33</b>prove simulate superate</div></div>
 <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">
-<figure><img src="scheda-sopra.jpg" alt="Lato componenti del circuito stampato"><figcaption>Lato componenti</figcaption></figure>
-<figure><img src="scheda-sotto.jpg" alt="Lato saldature visto in trasparenza"><figcaption>Lato saldature, visto in trasparenza dall'alto</figcaption></figure></div>
+<figure><img src="scheda-sopra.jpg" width="2000" height="1800" loading="lazy" alt="Lato componenti del circuito stampato"><figcaption>Lato componenti</figcaption></figure>
+<figure><img src="scheda-sotto.jpg" width="2000" height="1800" loading="lazy" alt="Lato saldature visto in trasparenza"><figcaption>Lato saldature, visto in trasparenza dall'alto</figcaption></figure></div>
 <h3 style="margin-top:24px">Che cosa cambia rispetto all'originale</h3>
 <ul>
 <li>Non ci sono più transistor. Un solo integrato ULN2803A, su zoccolo, sostituisce gli otto 2N1711 e i quattro diodi del relè. Il TIP3055 non serve: ai galleggianti bastano pochi milliampere, forniti dallo zener.</li>
@@ -95,10 +128,10 @@ ol,ul{margin:0;padding-left:1.3em}li{margin-bottom:10px;max-width:72ch}
 <p>Carica il file allarme-gerber.zip sul sito di un produttore di circuiti stampati: 2 strati, 100 × 90 mm, spessore 1,6 mm, rame 35 µm, solder verde. Prima stampa la figura in scala 1:1 e appoggiaci i componenti che hai comprato, soprattutto relè, portafusibile e morsettiere.</p>
 </div></section>
 
-<section class="band"><div class="in">
+<section class="band chk" id="funziona"><div class="in">
 <h2>Come funziona</h2>
 <div class="nums"><div><b>24 V</b>alimentazione di bordo</div><div><b>23 mA</b>a riposo</div><div><b>80 mA</b>con una cella in allarme, senza sirena</div><div><b>0,2 s</b>di contatto stabile prima dell'allarme</div></div>
-<div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">
+<div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))">
 <div><h3>Alimentatore</h3><p>R1 e lo zener DZ1 ricavano circa 12 V, inviati a tutti i galleggianti dal comune (morsetti 4, 6, 10, 12). R1 limita la corrente anche se un cavo va in corto verso il negativo.</p></div>
 <div><h3>Quattro canali uguali</h3><p>Quando il galleggiante si alza, la tensione passa dal comune all'ingresso e attiva due canali di U1: uno accende la spia, l'altro il relè. Condensatore e resistenze ignorano i contatti brevissimi e l'umidità nei cavi. Le levette TEST simulano il galleggiante alzato.</p></div>
 <div><h3>Allarme comune</h3><p>Le quattro uscite di U1 per il relè sono unite: basta una cella. Dopo che il galleggiante si abbassa, l'allarme resta attivo per quasi un secondo. Il contatto alimenta il cicalino e il morsetto 7, utile per una sirena esterna fino a 1 A.</p></div>
@@ -107,7 +140,7 @@ ol,ul{margin:0;padding-left:1.3em}li{margin-bottom:10px;max-width:72ch}
 <p>Valori da simulazione SPICE, con spie a LED da 20 mA. L'allarme scatta con un contatto ossidato fino a 2 kΩ, con margine; un cavo umido da 15 kΩ o più non dà falsi allarmi. Il guasto del cavo viene segnalato in circa 0,3 s.</p>
 </div></section>
 
-<section class="band chk"><div class="in">
+<section class="band"><div class="in">
 <h2>Da controllare sull'originale</h2>
 <ul>
 <li><b class="k">Manca l'interruttore ON/OFF.</b> Il foro nel pannello è vuoto e i suoi due fili (rosso e arancio) sono liberi: così com'è, la scheda non riceve corrente. Serve un deviatore a leva da almeno 3 A, tra il morsetto 1 e il fusibile.</li>
@@ -118,14 +151,14 @@ ol,ul{margin:0;padding-left:1.3em}li{margin-bottom:10px;max-width:72ch}
 <li><b class="k">Fusibile e lampade.</b> La portata del fusibile e la potenza delle lampadine non si leggono.</li>
 </ul></div></section>
 
-<section class="band"><div class="in">
+<section class="band chk" id="componenti"><div class="in">
 <h2>Componenti</h2>
 <table class="stack"><thead><tr><th>Sigla<th>Pezzi<th>Originale<th>Da comprare oggi</tr></thead><tbody id="bom"></tbody></table>
 </div></section>
 
-<section class="band pcb"><div class="in">
+<section class="band" id="galleggianti"><div class="in">
 <h2>Galleggianti in sentina</h2>
-<div class="nums" style="--acc:#ffd84a"><div><b>3 e 4</b>cella 1</div><div><b>5 e 6</b>cella 2</div><div><b>9 e 10</b>cella 3</div><div><b>11 e 12</b>cella 4</div></div>
+<div class="nums"><div><b>3 e 4</b>cella 1</div><div><b>5 e 6</b>cella 2</div><div><b>9 e 10</b>cella 3</div><div><b>11 e 12</b>cella 4</div></div>
 <ul>
 <li>Usa galleggianti con contatto che <b>si chiude quando l'acqua sale</b>. Controllalo con il tester: abbassato aperto, alzato chiuso. I due fili non hanno polarità.</li>
 <li><b>In ogni galleggiante metti una resistenza da 47 kΩ 1%</b> tra i due fili, in parallelo al contatto e il più vicino possibile al galleggiante. Se la metti sui morsetti della scheda, il cavo non viene controllato. Proteggila con guaina termorestringente adesiva.</li>
@@ -147,7 +180,7 @@ ol,ul{margin:0;padding-left:1.3em}li{margin-bottom:10px;max-width:72ch}
 <table class="stack"><thead><tr><th>Nodo<th>Punti da unire</tr></thead><tbody id="nets"></tbody></table>
 </div></section>
 
-<section class="band"><div class="in">
+<section class="band" id="montaggio"><div class="in">
 <h2>Montaggio e collaudo</h2>
 <ol>
 <li>Salda i componenti dal più basso al più alto: il ponticello al posto di R3, diodi, resistenze, zoccolo di U1, condensatori, portafusibile, morsettiere, relè. Rispetta la riga dei diodi e il + dei condensatori. I LED D8-D11 hanno il piedino corto nella piazzola quadrata. Lascia vuoti gli zoccoli.</li>
@@ -209,19 +242,17 @@ rows('nets',[
 ['Uscita allarme','Contatto NA di K1 (piedino 14), + di BZ1, morsetto 7, catodo D7'],
 ['Nota su K1','Il relè è simmetrico. Nella numerazione Finder, vista dal lato saldature, i piedini usati risultano A2, A1, 21 e 24 invece di A1, A2, 11 e 14: il funzionamento è identico'],
 ['Negativo','Morsetti 2 e 8, piedino 9 di U1, piedino 12 di U2, anodi DZ1, DZ2, D6 e D7, - di C1 e C2, R21, - di C4-C7, R8-R11, - di BZ1']]);
-$('tests').innerHTML=[0,1,2,3].map(i=>`<button id="t${i}">C${i+1}</button>`).join('');
-$('cells').innerHTML=[0,1,2,3].map(i=>`<button id="c${i}" aria-pressed="false">Alza galleggiante ${i+1}</button>`).join('');
-$('cavi').innerHTML=[0,1,2,3].map(i=>`<button id="x${i}" aria-pressed="false">Taglia cavo ${i+1}</button>`).join('');
+$('cells').innerHTML=[0,1,2,3].map(i=>`<div class="cella"><span class="lamp" id="l${i}"></span><strong>Cella ${i+1}</strong><button id="c${i}" aria-pressed="false" aria-label="Galleggiante ${i+1} alzato"></button><button id="x${i}" aria-pressed="false" aria-label="Cavo ${i+1} interrotto"></button><button id="t${i}" aria-label="TEST cella ${i+1}, tieni premuto">C${i+1}</button></div>`).join('');
 // schema
 const w=(d,k='')=>`<path class="w" ${k?`data-k="${k}"`:''} d="${d}"/>`,dot=(x,y)=>`<circle class="dot" cx="${x}" cy="${y}" r="4"/>`,
 t=(x,y,s,a='start')=>`<text x="${x}" y="${y}" text-anchor="${a}">${s}</text>`,
 R=(x,y,s)=>`<rect class="c" x="${x-7}" y="${y-20}" width="14" height="40"/>`+t(x+12,y+5,s),
-C=(x,y,s,k)=>`<path d="M${x} ${y-5}V${y+5}" stroke="#07532f" stroke-width="5"/><path class="c" d="M${x-11} ${y-5}h22M${x-11} ${y+5}h22"/>`+t(x+14,y+5,s)+(k?t(x-13,y-8,'+','middle'):''),
+C=(x,y,s,k)=>`<path d="M${x} ${y-5}V${y+5}" stroke="#fff" stroke-width="5"/><path class="c" d="M${x-11} ${y-5}h22M${x-11} ${y+5}h22"/>`+t(x+14,y+5,s)+(k?t(x-13,y-8,'+','middle'):''),
 D=(x,y,s,dir=1,z='')=>`<path class="c" d="M${x-9} ${y-8*dir}h18L${x} ${y+8*dir}ZM${x-9} ${y+8*dir}h18${z}"/>`+t(x+13,y+5,s),
 U=(x,y,s)=>`<path class="c" d="M${x} ${y-12}v24l25 -12Z"/><circle class="c" cx="${x+29}" cy="${y}" r="4"/>`+t(x+14,y-15,s,'middle'),
 T=(x,y,n)=>`<circle class="c" cx="${x}" cy="${y}" r="13"/>`+t(x,y+5,n,'middle');
 let s=w('M43 60H1175','p')+w('M43 430H1230')+T(30,60,1)+T(30,430,2)+t(18,95,'+24 V')+t(18,465,'0 V')
-+`<path d="M62 60H92" stroke="#07532f" stroke-width="6"/><path id="s1" class="c" d="M62 60L92 60"/>`+t(77,40,'S1','middle')+`<rect class="c" x="112" y="52" width="38" height="16"/>`+t(131,40,'F1','middle')
++`<path d="M62 60H92" stroke="#fff" stroke-width="6"/><path id="s1" class="c" d="M62 60L92 60"/>`+t(77,40,'S1','middle')+`<rect class="c" x="112" y="52" width="38" height="16"/>`+t(131,40,'F1','middle')
 +w('M190 60V230','p')+w('M190 230V430')+dot(190,60)+R(190,145,'R1 820')+dot(190,230)+D(190,330,'DZ1',-1,'l0 5')
 +w('M190 230H330V560H980','c')+w('M255 230V430')+dot(255,230)+C(255,330,'C1',1)+dot(190,430)+dot(255,430)
 +w('M545 160H1060','r')+t(322,563,'comune celle','end');
@@ -234,7 +265,7 @@ w(`M${x+100} 60V195H${x+78}`,k)+dot(x+100,60)
 +dot(x+30,480)+w(`M${x+30} 480H${x+70}V505`,k)+w(`M${x+70} 535V560`,'c')+dot(x+70,560)+`<path class="c" id="st${i}" d="M${x+70} 535L${x+86} 507"/>`+t(x+92,525,'TEST')
 +w(`M${x+110} 560V627`,'c')+dot(x+110,560)+w(`M${x+30} 653V690H${x+50}`,k)+w(`M${x+110} 653V690H${x+90}`,'c')
 +T(x+30,640,N[i])+T(x+110,640,M[i])+`<rect class="c" stroke-dasharray="4 3" id="sc${i}" x="${x+42}" y="674" width="56" height="40"/>`+t(x+70,691,'gall. '+(i+1),'middle')+t(x+70,707,'+ 47k','middle')
-+`<path class="c" id="sx${i}" style="display:none;stroke:#ff6a5e;stroke-width:4" d="M${x+20} 662l20 16M${x+40} 662l-20 16"/>`}
++`<path class="c" id="sx${i}" style="display:none;stroke:#c01818;stroke-width:4" d="M${x+20} 662l20 16M${x+40} 662l-20 16"/>`}
 s+=w('M1060 60V160','r')+dot(1060,60)+t(1072,97,'R3: ponticello')+t(436,200,'U1','middle')+`<rect class="c" x="1042" y="124" width="36" height="34"/>`+t(1060,146,'K1','middle')
 +w('M160 60V430')+dot(160,60)+dot(160,430)+`<path d="M160 60V230" class="w" data-k="p"/>`+D(160,240,'',-1)+t(146,245,'D6','end')+w('M1215 290V430')+dot(1215,290)+dot(1215,430)+D(1215,385,'',-1)+t(1229,390,'D7')
 +w('M1175 60V180','p')+w('M1175 210V430','r')+`<path class="c" id="sk" d="M1175 210L1191 182"/>`+t(1197,200,'K1')+w('M1175 290H1227','r')+dot(1175,290)+dot(1175,430)+`<circle class="c" cx="1175" cy="355" r="18"/>`+t(1175,360,'BZ1','middle')
@@ -248,10 +279,10 @@ function draw(){
  const cl=[0,1,2,3].map(i=>cell[i]&&!taglio[i]||test[i]),gu=[0,1,2,3].map(i=>pw&&taglio[i]&&!test[i]),ag=gu.some(Boolean),a=cl.map(c=>pw&&c),any=a.some(Boolean);
  $('pw').setAttribute('aria-pressed',!!pw);$('pw').textContent=pw?'ON':'OFF';
  a.forEach((o,i)=>{$('l'+i).classList.toggle('on',!!o);$('sl'+i).classList.toggle('lit',!!o);
-  $('c'+i).setAttribute('aria-pressed',!!cell[i]);$('c'+i).textContent=(cell[i]?'Abbassa':'Alza')+' galleggiante '+(i+1);
+  $('c'+i).setAttribute('aria-pressed',!!cell[i]);$('c'+i).textContent=cell[i]?'Abbassa':'Alza';$('t'+i).setAttribute('aria-pressed',!!test[i]);
   const x=490+i*150;$('st'+i).setAttribute('d',`M${x} 535L${x+(test[i]?0:16)} ${test[i]?505:507}`)});
- window.aggiorna3d?.(a,any,pw,test,ag);$('gu').classList.toggle('on',ag);[0,1,2,3].forEach(i=>{$('x'+i).setAttribute('aria-pressed',!!taglio[i]);$('x'+i).textContent=(taglio[i]?'Ripara':'Taglia')+' cavo '+(i+1);$('sx'+i).style.display=taglio[i]?'':'none'});
- $('horn').classList.toggle('on',any);
+ window.aggiorna3d?.(a,any,pw,test,ag,gu);$('gu').classList.toggle('on',ag);[0,1,2,3].forEach(i=>{$('x'+i).setAttribute('aria-pressed',!!taglio[i]);$('x'+i).textContent=taglio[i]?'Ripara':'Taglia';$('sx'+i).style.display=taglio[i]?'':'none'});
+ $('horn').classList.toggle('on',any);$('hornt').textContent=any?'suona':'tace';$('gut').textContent=ag?'acceso':'spento';
  $('sk').setAttribute('d',any?'M1175 210L1175 180':'M1175 210L1191 182');$('s1').setAttribute('d',pw?'M62 60L92 60':'M62 60L88 44');
  document.querySelectorAll('#sch [data-k]').forEach(e=>{const k=e.dataset.k;e.classList.toggle('on',!!(k=='p'?pw:k=='c'?pw:k=='r'?any:k=='g'?ag:k[0]=='f'?gu[+k[1]]:a[+k[1]]))});
  const gn=gu.map((o,i)=>o?i+1:0).filter(Boolean),gt=!ag?'':gn.length>1?' Cavi '+gn.join(', ')+' interrotti: quelle celle non sono sorvegliate.':' Cavo '+gn[0]+' interrotto: quella cella non è sorvegliata.';$('say').textContent=!pw?'Spento: nessuna cella è sorvegliata.':any?'Acqua in sentina, cella '+a.map((o,i)=>o?i+1:0).filter(Boolean).join(', ')+'. Relè chiuso, 24 V sul morsetto 7.'+gt:ag?'Nessun allarme.'+gt:'Sorveglianza attiva, nessun allarme.';
@@ -261,7 +292,9 @@ function draw(){
 for(let i=0;i<4;i++){$('c'+i).onclick=()=>{cell[i]^=1;draw()};$('x'+i).onclick=()=>{taglio[i]^=1;draw()};const b=$('t'+i),f=()=>{if(test[i]){test[i]=0;draw()}},n=()=>{test[i]=1;draw()};
  b.onpointerdown=n;['pointerup','pointerleave','pointercancel','blur','keyup'].forEach(e=>b.addEventListener(e,f));b.onkeydown=e=>{if((e.key==' '||e.key=='Enter')&&!e.repeat)n()}}
 $('pw').onclick=()=>{pw^=1;draw()};
-$('snd').onclick=()=>{try{ac??=new AudioContext();ac.resume();snd^=1}catch{}$('snd').setAttribute('aria-pressed',!!snd);draw()};
+$('snd').checked=false;$('snd').onchange=()=>{snd=+$('snd').checked;try{ac??=new AudioContext();ac.resume()}catch{snd=0;$('snd').checked=false}draw()};
+// le levette del modello 3D passano da qui
+window.comandi={prova:(i,v)=>{test[i]=v;draw()},interruttore:()=>{pw^=1;draw()}};
 window.ridisegna=draw;
 const start=d=>{if(d&&d.cell){d.cell.forEach((v,i)=>cell[i]=v);d.taglio?.forEach((v,i)=>taglio[i]=v);pw=d.pw}else cell[0]=1;draw()},h=window.claude?.hot;
 h?.snapshot?.(()=>({cell,taglio,pw}));h?.ready?h.ready(start):start(h?.data);

@@ -43,4 +43,4 @@ Poi rigenerare `documentazione.pdf` con `genera_pdf.js` (istruzioni in testa al 
 
 ## Pagina
 
-HTML e JavaScript senza compilazione; three.js r128 da CDN. Provarla con `python3 -m http.server`, su computer e a 390 px di larghezza.
+HTML e JavaScript senza compilazione; three.js r128 da CDN; caratteri in `bobine/caratteri/`. Stesso stile della pagina in `bobine/`. Provarla con `python3 -m http.server`, su computer e a 390 px di larghezza.

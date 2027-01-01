@@ -4,6 +4,7 @@ const {chromium}=require('playwright'),fs=require('fs');(async()=>{
 const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist'],proxy:process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY,bypass:'localhost'}:undefined});
 const p=await b.newPage({viewport:{width:1000,height:800},deviceScaleFactor:2});p.on('pageerror',e=>console.log('ERR',e.message));
 await p.goto('http://localhost:8123/index.html',{waitUntil:'load'});await p.waitForTimeout(1500);
+await p.addStyleTag({content:'.sopra,#misure{opacity:0}.banco{height:auto;display:block}#scena{height:620px;position:relative}'});await p.$eval('#quote',e=>{e.checked=false;e.onchange()});
 const FOTO=(n,t)=>`<figure class="fr"><img src="foto/${n}.jpg"><figcaption>${t}</figcaption></figure>`;
 const foto={};for(const k of ['f','r','s']){await p.click('#v-'+k);await p.waitForTimeout(1300);foto[k]='data:image/jpeg;base64,'+(await p.locator('#v3').screenshot({type:'jpeg',quality:88})).toString('base64')}
 await p.click('#c0');
