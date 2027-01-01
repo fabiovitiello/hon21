@@ -5,60 +5,83 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Campo magnetico delle bobine</title>
 <style>
-:root{--fondo:#0c0f14;--pannello:#151a22;--riga:#2a323e;--testo:#e8ebef;--tenue:#9aa5b3;--rame:#e0925a;--errore:#ff9b8f;--avviso:#f1cf7a;color-scheme:dark}
+/*CARATTERI*/
+:root{--carta:#f7f8f8;--campo:#fff;--riga:#d3d8db;--testo:#1b1f22;--tenue:#59636a;--rame:#a23a17;--velo:#f4e4dc;--errore:#a8150f;--avviso:#7a4a00;--targa:#16191ce0;color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%}
-body{background:var(--fondo);color:var(--testo);font:14px/1.45 system-ui,sans-serif;display:flex;overflow:hidden}
-#scena{position:relative;flex:1;min-width:0;min-height:0}
+body{background:var(--carta);color:var(--testo);font:16px/1.45 Barlow,system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 420px;overflow:hidden}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 18px;border-bottom:1px solid var(--riga)}
+h1,h2,.grande,nav button,header button{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:600}
+h1{font-size:25px;line-height:1.05;margin:0}
+h2{font-size:19px;line-height:1.2;margin:24px 0 8px}h2:first-child{margin-top:0}
+.modi{display:flex;background:#e4e8ea;border-radius:8px;padding:3px;flex:none}
+.modi button{border:0;background:none;min-height:40px;padding:6px 16px;font-size:17px;border-radius:6px;color:var(--tenue)}
+.modi button[aria-pressed=true]{background:var(--campo);color:var(--testo);box-shadow:0 1px 3px #0003}
+#scena{position:relative;min-width:0;min-height:0;background:#22262a;overflow:hidden}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
-aside{width:370px;background:var(--pannello);border-left:1px solid var(--riga);display:flex;flex-direction:column;min-height:0}
-nav{display:flex;border-bottom:1px solid var(--riga);flex:none}
-nav button{flex:1;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--tenue);padding:12px 4px}
+aside{border-left:1px solid var(--riga);display:flex;flex-direction:column;min-height:0;min-width:0}
+nav{display:flex;border-bottom:1px solid var(--riga);flex:none;padding:0 10px}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--tenue);padding:11px 4px 8px;font-size:17px;min-height:46px}
 nav button[aria-selected=true]{color:var(--testo);border-color:var(--rame)}
-.scheda{overflow-y:auto;padding:14px 16px 24px;flex:1;min-height:0}
-h2{font-size:14px;margin:18px 0 8px;font-weight:600}h2:first-child{margin-top:0}
+.scheda{overflow-y:auto;padding:16px 18px 28px;flex:1;min-height:0}
 button,select,input{font:inherit;color:inherit}
-button,select,input[type=number],input[type=text]{background:#1f2631;border:1px solid var(--riga);border-radius:6px;padding:7px 9px;min-height:36px}
+button,select,input[type=number],input[type=text]{background:var(--campo);border:1px solid #b4bcc1;border-radius:6px;padding:7px 10px;min-height:44px}
 input[type=number],input[type=text],select{width:100%}
-button{cursor:pointer}button:hover{border-color:#51607a}
+button{cursor:pointer}button:hover{border-color:var(--testo)}
 button:disabled{opacity:.6;cursor:default}
-:focus-visible{outline:2px solid var(--rame);outline-offset:1px}
-.primo{background:var(--rame);border-color:var(--rame);color:#1c0f05;font-weight:600;width:100%}
-.fila{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.fila>button{flex:1}
-.griglia{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}.griglia .tutta{grid-column:1/-1}
-.griglia label{color:var(--tenue);font-size:12px;display:flex;flex-direction:column;justify-content:flex-end;gap:3px}
-.griglia input,.griglia select{color:var(--testo);font-size:14px}
-.tre{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-label.spunta{display:flex;flex-direction:row!important;justify-content:flex-start!important;align-items:center;gap:8px;color:var(--testo)!important;font-size:14px!important;min-height:32px}
-input[type=checkbox]{width:18px;height:18px;accent-color:var(--rame)}
-input[type=range]{width:100%;accent-color:var(--rame);min-height:28px}
-.cursore{display:flex;align-items:center;gap:10px;color:var(--tenue)}.cursore span{flex:none;width:86px}
+:focus-visible{outline:3px solid #2f74c0;outline-offset:1px}
+.primo{background:var(--rame);border-color:var(--rame);color:#fff;font-weight:600;width:100%}.primo:hover{background:#862d0f}
+.fila{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.fila>button{flex:1}
+.griglia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}.griglia .tutta{grid-column:1/-1}
+.griglia label{color:var(--tenue);font-size:14px;line-height:1.25;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+.griglia input,.griglia select{color:var(--testo);font-size:16px}
+.tre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+label.spunta{display:flex;flex-direction:row!important;justify-content:flex-start!important;align-items:center;gap:10px;color:var(--testo)!important;font-size:16px!important;min-height:38px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--rame);flex:none}
+input[type=range]{width:100%;accent-color:var(--rame);min-height:32px}
+.cursore{display:flex;align-items:center;gap:10px;color:var(--tenue)}.cursore span{flex:none;width:92px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-td{padding:4px 0;border-bottom:1px solid var(--riga);vertical-align:top}td:last-child{text-align:right}td:first-child{color:var(--tenue);padding-right:8px}
-.nota{color:var(--avviso);margin:8px 0;padding-left:10px;border-left:2px solid var(--avviso)}
-#errore{color:var(--errore);margin:8px 0}
-#elenco button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:6px;margin:6px 0;border-radius:8px}
-#elenco button[aria-current=true]{border-color:var(--rame);background:#2b2622}
-#s-modelli>#racconta{position:sticky;top:0;z-index:1;box-shadow:0 -6px 0 14px var(--pannello)}#elenco{padding-top:16px}#elenco button{scroll-margin:58px 0 10px}
-#elenco img{width:104px;height:70px;object-fit:cover;border-radius:4px;flex:none;background:var(--fondo)}
-#elenco strong{display:block;font-weight:600;font-size:15px}#elenco small{color:var(--tenue);font-size:12.5px;line-height:1.35;display:block}
-.piccolo{color:var(--tenue);font-size:12px}
-#scala{position:absolute;left:16px;top:16px;width:min(270px,60%);pointer-events:none;text-shadow:0 1px 3px #000}
-#barra{height:9px;border-radius:2px;margin:5px 0 3px}
-#tacche{display:flex;justify-content:space-between;font-size:12px;font-variant-numeric:tabular-nums}
-#tempo{position:absolute;left:16px;right:16px;bottom:14px;display:flex;gap:12px;align-items:center;text-shadow:0 1px 3px #000}
-#tempo input{flex:1;max-width:420px}#leggifase{font-variant-numeric:tabular-nums;white-space:nowrap}
-#sonda{position:absolute;pointer-events:none;background:#0c0f14ee;border:1px solid var(--riga);border-radius:6px;padding:6px 9px;font-size:12px;font-variant-numeric:tabular-nums;white-space:pre}
-#didascalia{position:absolute;left:16px;right:16px;bottom:64px;text-align:center;font-size:17px;line-height:1.4;text-shadow:0 1px 4px #000,0 0 12px #000;pointer-events:none;text-wrap:balance}
-#attesa{position:absolute;inset:0;display:grid;place-items:center;background:#0c0f14aa;font-size:16px}
-@media(max-width:760px){body{flex-direction:column}#scena{flex:1 1 52%}aside{width:100%;border-left:0;border-top:1px solid var(--riga);flex:1 1 48%}nav button{padding:9px 4px}#tempo{left:10px;right:10px;bottom:6px}#scala{left:10px;top:10px}input,select{font-size:16px!important}}
+td,th{padding:6px 0;border-bottom:1px solid var(--riga);vertical-align:top;font-weight:400}td:last-child,.due td,.due th{text-align:right}td:first-child,.due th:first-child{color:var(--tenue);padding-right:10px;text-align:left!important}
+.due th{font-weight:600}.due td+td,.due th+th{padding-left:10px;white-space:nowrap}
+.nota{margin:10px 0;padding:10px 12px;border-radius:6px;background:#fff0cf;color:#4e3100;font-size:15px}.nota.male{background:#fbdcd8;color:#6d0c08}
+#errore,#c-errore{color:var(--errore);margin:8px 0}
+.piccolo{color:var(--tenue);font-size:14px}
+#s-modelli>#racconta{position:sticky;top:0;z-index:1;box-shadow:0 -6px 0 14px var(--carta)}#elenco{padding-top:16px}
+#elenco button{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:6px;margin:4px 0;border-radius:8px;border-color:transparent;background:none;scroll-margin:64px 0 10px}
+#elenco button:hover{background:#eceff0}
+#elenco button[aria-current=true]{background:var(--velo)}
+#elenco img{width:120px;height:80px;object-fit:cover;border-radius:5px;flex:none;background:#333}
+#elenco strong{display:block;font-weight:600;font-size:17px;line-height:1.25}#elenco small{color:var(--tenue);font-size:14px;line-height:1.35;display:block}
+/* scritte sopra la scena: targhette scure, leggibili con ogni luce */
+#scala,#tempo,#didascalia,#sonda{background:var(--targa);color:#fff;border-radius:7px}
+#scala{position:absolute;left:14px;top:14px;width:min(270px,62%);pointer-events:none;padding:8px 11px;font-size:14px;line-height:1.3}
+#barra{height:9px;border-radius:2px;margin:6px 0 4px}
+#tacche{display:flex;justify-content:space-between;font-size:13px;font-variant-numeric:tabular-nums}
+#tempo{position:absolute;left:14px;right:14px;bottom:14px;display:flex;gap:12px;align-items:center;padding:6px 12px 6px 6px;max-width:560px;font-size:15px}
+#tempo button{background:#3a4046;border-color:#3a4046;color:#fff;min-height:40px}
+#tempo input{flex:1;min-width:60px}#leggifase{font-variant-numeric:tabular-nums;white-space:nowrap}
+#sonda{position:absolute;pointer-events:none;padding:6px 10px;font-size:13px;font-variant-numeric:tabular-nums;white-space:pre;z-index:2}
+#didascalia{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);bottom:82px;text-align:center;font-size:18px;line-height:1.35;padding:8px 14px;pointer-events:none;text-wrap:balance}
+#attesa{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:#16191cb0;color:#fff;font-size:18px}
+#misure span{position:absolute;left:0;top:0;background:#fff;color:#1b1f22;border-radius:4px;padding:1px 7px;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums;box-shadow:0 1px 3px #0005}
+/* calcolatore */
+#chiave{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 0 14px;border-bottom:2px solid var(--testo)}
+#chiave div{font-size:14px;line-height:1.3;color:var(--tenue)}.grande{display:block;font-size:27px;line-height:1.1;color:var(--testo);font-variant-numeric:tabular-nums}
+#finestra{display:flex;height:44px;border:2px solid #7d868f;border-radius:3px;overflow:hidden;background:#fff}#finestra i{display:block}
+#legenda{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:14px;color:var(--tenue)}#legenda span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;background:var(--c);box-shadow:inset 0 0 0 1px #0003;vertical-align:-1px}
+details{margin:12px 0}summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:8px;font-weight:600}summary::before{content:"+";width:1em;font-size:20px}details[open]>summary::before{content:"−"}
+@media(max-width:820px){body{grid-template:auto minmax(0,46fr) minmax(0,54fr)/minmax(0,1fr)}header{padding:7px 12px}h1{font-size:19px}.modi button{padding:5px 11px;font-size:16px}aside{border-left:0;border-top:1px solid var(--riga)}.scheda{padding:14px 14px 24px}
+#scala{left:8px;top:8px;padding:6px 9px}#tempo{left:8px;right:8px;bottom:8px}#didascalia{bottom:68px;font-size:16px;padding:6px 11px}#misure span{font-size:13px;padding:0 5px}}
+@media(max-width:380px){h1{font-size:16px}}
 </style>
 </head>
 <body>
+<header><h1>Bobine e trasformatori</h1><div class="modi" role="group" aria-label="Sezione"><button id="m-modelli" aria-pressed="true">Modelli</button><button id="m-calcolo" aria-pressed="false">Calcolatore</button></div></header>
 <div id="scena">
   <canvas id="tela" aria-label="Vista 3D delle bobine e del campo magnetico"></canvas>
+  <div id="misure"></div>
   <div id="scala"><div id="titoloscala"></div><div id="barra"></div><div id="tacche"></div></div>
   <div id="tempo"><button id="pausa">Pausa</button><input id="fase" type="range" min="0" max="360" step="1" value="0" aria-label="Fase del ciclo"><span id="leggifase"></span></div>
   <div id="sonda" hidden></div>
@@ -69,8 +92,9 @@ td{padding:4px 0;border-bottom:1px solid var(--riga);vertical-align:top}td:last-
   <nav role="tablist">
     <button role="tab" data-s="modelli" id="tabmodelli">Modelli</button>
     <button role="tab" data-s="bobine" id="tabbobine">Bobine</button>
+    <button role="tab" data-s="calcolo" id="tabcalcolo" hidden>Progetto</button>
     <button role="tab" data-s="vista">Vista</button>
-    <button role="tab" data-s="dati">Risultati</button>
+    <button role="tab" data-s="dati" id="tabdati">Risultati</button>
   </nav>
   <div class="scheda" id="s-modelli" hidden><div id="elenco"></div><p class="piccolo">Valori calcolati, non misurati su bobine vere. Le immagini sono ricostruzioni al computer.</p></div>
   <div class="scheda" id="s-bobine" hidden>
@@ -88,21 +112,46 @@ td{padding:4px 0;border-bottom:1px solid var(--riga);vertical-align:top}td:last-
     <div class="fila"><button id="salva">Salva dati</button><button id="carica">Apri dati</button><button id="esporta">Salva vista 3D</button></div>
     <input type="file" id="file" accept=".json,application/json" hidden>
   </div>
+  <div class="scheda" id="s-calcolo" hidden>
+    <div id="chiave"></div>
+    <h2>Che trasformatore serve</h2>
+    <div class="griglia">
+      <label>Tensione di rete (V)<input type="number" id="c-V1" step="any" inputmode="decimal"></label>
+      <label>Frequenza<select id="c-f"><option value="50">50 Hz</option><option value="60">60 Hz</option></select></label>
+      <label>Uscita sotto carico (V)<input type="number" id="c-V2" step="any" inputmode="decimal"></label>
+      <label>Corrente in uscita (A)<input type="number" id="c-I2" step="any" inputmode="decimal"></label>
+      <label class="tutta">Lamierino<select id="c-ei"><option value="">Il più piccolo che basta</option></select></label>
+    </div>
+    <details><summary>Altre scelte</summary><div class="griglia">
+      <label>Spessore del pacco (mm)<input type="number" id="c-pacco" step="any" inputmode="decimal" placeholder="automatico"></label>
+      <label>Isolamento tra gli avvolgimenti (mm)<input type="number" id="c-isolamento" step="any" inputmode="decimal"></label>
+      <label>Induzione nel ferro (T)<input type="number" id="c-B" step="any" inputmode="decimal"></label>
+      <label>Corrente nel rame (A/mm²)<input type="number" id="c-J" step="any" inputmode="decimal"></label>
+      <label>Riscaldamento massimo (°C)<input type="number" id="c-scaldaMax" step="any" inputmode="decimal"></label>
+      <label>Temperatura dell'aria (°C)<input type="number" id="c-ambiente" step="any" inputmode="decimal"></label>
+    </div><div class="fila"><button id="c-azzera">Torna ai valori di partenza</button></div></details>
+    <div id="c-errore" role="alert"></div>
+    <div id="c-esito"></div>
+  </div>
   <div class="scheda" id="s-vista" hidden>
     <button class="primo" id="racconta">Ricostruzione animata</button>
     <h2>Mostra</h2>
-    <label class="spunta"><input type="checkbox" id="v-rame" checked>Bobine</label>
+    <label class="spunta"><input type="checkbox" id="v-rame" checked>Avvolgimenti</label>
     <label class="spunta solo-nucleo"><input type="checkbox" id="v-nucleo" checked>Nucleo a lamierini</label>
     <label class="spunta solo-nucleo"><input type="checkbox" id="v-aperto" checked>Aperto a metà</label>
+    <label class="spunta solo-calcolo"><input type="checkbox" id="v-nastro" checked>Nastro ed etichetta</label>
+    <label class="spunta"><input type="checkbox" id="v-quote">Misure in millimetri</label>
+    <label class="spunta"><input type="checkbox" id="v-moneta" checked>Moneta da 1 euro, per la scala</label>
+    <label class="cursore"><span>Luce</span><input type="range" id="v-luce" min="0" max="1" step="0.02" value="0.24"></label>
     <label class="spunta"><input type="checkbox" id="v-corrente" checked>Corrente nel filo</label>
-    <label class="spunta"><input type="checkbox" id="v-linee" checked>Linee di campo</label>
-    <label class="spunta"><input type="checkbox" id="v-nebbia" checked>Intensità nel volume</label>
-    <label class="cursore"><span>Densità</span><input type="range" id="densita" min="0.1" max="2" step="0.05" value="0.7"></label>
-    <h2>Piano di misura</h2>
+    <label class="spunta solo-campo"><input type="checkbox" id="v-linee" checked>Linee di campo</label>
+    <label class="spunta solo-campo"><input type="checkbox" id="v-nebbia" checked>Intensità nel volume</label>
+    <label class="cursore solo-campo"><span>Densità</span><input type="range" id="densita" min="0.1" max="2" step="0.05" value="0.7"></label>
+    <div class="solo-campo"><h2>Piano di misura</h2>
     <select id="piano" aria-label="Piano di misura"><option value="">Nessuno</option><option value="0">Verticale YZ</option><option value="1">Verticale XZ</option><option value="2">Orizzontale XY</option></select>
     <label class="cursore"><span>Posizione</span><input type="range" id="posto" min="-1" max="1" step="0.005" value="0"></label>
     <p class="piccolo" id="leggiposto"></p>
-    <p class="piccolo">Passare sul piano, o toccarlo, per leggere il campo in quel punto.</p>
+    <p class="piccolo">Passare sul piano, o toccarlo, per leggere il campo in quel punto.</p></div>
     <h2>Animazione</h2>
     <label class="cursore"><span>Velocità</span><input type="range" id="velocita" min="0.1" max="3" step="0.05" value="1"></label>
     <label class="spunta"><input type="checkbox" id="v-gira">Gira attorno</label>
@@ -114,6 +163,7 @@ td{padding:4px 0;border-bottom:1px solid var(--riga);vertical-align:top}td:last-
   <div class="scheda" id="s-dati" hidden></div>
 </aside>
 <script>/*THREE*/</script>
+<script>/*CALCOLATORE*/</script>
 <script>
 "use strict";
 let D=/*DATI*/;
@@ -130,6 +180,7 @@ function si(v,u,c=4){
     if(Math.abs(v)>=k*.99995)return num(v/k,c)+" "+p+u;
   return v.toExponential(2)+" "+u;
 }
+const crudo=x=>typeof x==="string"?b64(x):x;       // dati calcolati da Python (testo) o dalla pagina
 function b64(s){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer}
 function mezzo(h){const s=h&32768?-1:1,e=h>>10&31,m=h&1023;return s*(e?Math.pow(2,e-15)*(1+m/1024):m*Math.pow(2,-24))}
 
@@ -145,15 +196,15 @@ const bersRT=gl&&new THREE.WebGLRenderTarget(4,4);
 if(gl){
   R.localClippingEnabled=true;R.setClearColor(0x0c0f14);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;
   bersRT.depthTexture=new THREE.DepthTexture(4,4,THREE.UnsignedIntType);
-  // stanza con pannelli luminosi: i riflessi danno al rame l'aspetto metallico
-  const st=new THREE.Scene();
-  st.add(new THREE.Mesh(new THREE.SphereGeometry(20,24,16),new THREE.MeshBasicMaterial({color:0x20242c,side:THREE.BackSide})));
-  for(const[x,y,z,w,h,i]of[[0,0,12,12,7,9],[12,-6,4,5,12,5],[-12,5,3,3,12,3],[3,13,-2,14,2,2.5],[0,-13,-6,10,2,1.5]]){
-    const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(i,i*.97,i*.92),side:THREE.DoubleSide}));
-    p.position.set(x,y,z);p.lookAt(0,0,0);st.add(p);
+  // studio con pannelli luminosi: i riflessi danno al metallo l'aspetto vero
+  const st=new THREE.Scene(),grigio=(k,c=[1,1,1])=>new THREE.MeshBasicMaterial({color:new THREE.Color(k*c[0],k*c[1],k*c[2]),side:THREE.DoubleSide});
+  const g=new THREE.SphereGeometry(20,32,24),cc=[];for(let i=0;i<g.attributes.position.count;i++){const z=g.attributes.position.getY(i)/20,k=z>0?.16+.34*z:.1;cc.push(k*(z>0?1:1.5),k*1.02,k*(z>0?1.06:.6))}
+  g.rotateX(Math.PI/2);g.setAttribute("color",new THREE.Float32BufferAttribute(cc,3));st.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide})));
+  for(const[x,y,z,w,h,i,c]of[[2,-3,13,11,8,7,[1,.97,.92]],[13,-7,5,6,11,5,[1,.95,.88]],[-13,-4,5,3,13,4.5,[.9,.96,1]],[3,13,3,14,3,2.2,[1,1,1]],[-3,-14,2,2,7,2.6,[1,.98,.95]]]){
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),grigio(i,c));p.position.set(x,y,z);p.lookAt(0,0,0);st.add(p);
   }
-  const pm=new THREE.PMREMGenerator(R);scena.environment=pm.fromScene(st,.02).texture;pm.dispose();
-  const l=new THREE.DirectionalLight(0xfff2e2,1.6);l.position.set(3,-4,6);scena.add(l);
+  const pm=new THREE.PMREMGenerator(R);scena.environment=pm.fromScene(st,.025).texture;pm.dispose();
+  R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
 }
 const COLORE=`
 float livello(float b){return clamp(log(max(b,1e-9)*300.)/log(300.),0.,1.);}
@@ -206,13 +257,85 @@ const mLinee=new THREE.ShaderMaterial({uniforms:uL,transparent:true,
    gl_FragColor=vec4(c*vLuce*(.4+.6*forza),(vPunta>.5?1.:.75+.25*scia)*(.2+.8*forza));}`});
 // spaccato: toglie il rame oltre un piano, per guardare dentro l'anello del toroide
 const spacco=new THREE.Plane(new THREE.Vector3(0,0,-1),99),uSpacco={value:new THREE.Vector4(0,0,1,99)};
-function spacca(a,q,linee){uL.spacco.value.set(...a,linee?q+.012:99);spacco.normal.set(...a).multiplyScalar(-1);spacco.constant=q;uSpacco.value.set(...a,q)}
-const mRame=new THREE.MeshStandardMaterial({color:0xd9713c,metalness:1,roughness:.27,side:THREE.DoubleSide,clippingPlanes:[spacco]});
+function spacca(a,q,linee){ombre();uL.spacco.value.set(...a,linee?q+.012:99);spacco.normal.set(...a).multiplyScalar(-1);spacco.constant=q;uSpacco.value.set(...a,q)}
+// rame smaltato: metallo sotto una vernice lucida, di tinta diversa da un avvolgimento all'altro
+const tinta=c=>new THREE.Color(c).convertSRGBToLinear();
+const mRami=[0xdc8452,0xe6a560,0xcb6644].map(c=>new THREE.MeshPhysicalMaterial({color:tinta(c),metalness:.92,roughness:.36,clearcoat:.7,clearcoatRoughness:.12,side:THREE.DoubleSide,clippingPlanes:[spacco],clipShadows:true})),mRame=mRami[0];
 // corrente: impulsi azzurri che scorrono sul rame, avanti e indietro in alternata (velocità non in scala)
 const mCorrente=()=>new THREE.ShaderMaterial({uniforms:{spacco:uSpacco,forza:{value:0},scorri:{value:0},verso:{value:1},grosso:{value:.001}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
   vertexShader:`attribute float arco;varying float vA;varying vec3 vP;uniform float grosso;void main(){vA=arco;vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position+normal*grosso,1.);}`,
-  fragmentShader:`varying float vA;varying vec3 vP;uniform vec4 spacco;uniform float forza,scorri,verso;void main(){if(dot(vP,spacco.xyz)>spacco.w)discard;float f=fract(verso*(vA*5.-scorri));gl_FragColor=vec4(vec3(.25,.75,1.)*(pow(f,4.)*1.2+.12)*forza,1.);}`});
+  fragmentShader:`varying float vA;varying vec3 vP;uniform vec4 spacco;uniform float forza,scorri,verso;void main(){if(dot(vP,spacco.xyz)>spacco.w)discard;float f=fract(verso*(vA*5.-scorri));gl_FragColor=vec4(vec3(.25,.75,1.)*(pow(f,4.)*1.05+.05)*forza,1.);}`});
 const gCorrente=new THREE.Group(),gCarico=new THREE.Group();
+// ---------- banco, moneta, quote e luce
+function tavola(l,disegno){const c=document.createElement("canvas");c.width=l[0];c.height=l[1];disegno(c.getContext("2d"),...l);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
+function legno(x,W,H){                     // assi di faggio: venature allungate, ripetibili
+  const caso=new Float32Array(65536);let q=7;for(let i=0;i<65536;i++){q=(q*16807)%2147483647;caso[i]=q/2147483647}
+  const rum=(u,v,pu,s)=>{const a=Math.floor(u),b=Math.floor(v),f=u-a,g=v-b,h=f*f*(3-2*f),k=g*g*(3-2*g),c=(i,j)=>caso[((i%pu+pu)%pu*131+(j&255)*257+s*911)&65535];
+    return(c(a,b)*(1-h)+c(a+1,b)*h)*(1-k)+(c(a,b+1)*(1-h)+c(a+1,b+1)*h)*k};
+  const im=x.createImageData(W,H),d=im.data,assi=5;
+  for(let j=0;j<H;j++){const v=j/H*assi,n=Math.floor(v),f=v-n,giunto=Math.min(f,1-f)*H/assi,tono=.9+.16*caso[n*37+5];
+    for(let i=0;i<W;i++){const u=i/W,o=rum(u*4,v*3,4,n+1),vena=rum(u*6+n,v*(26+8*n%5)+o*5,6,n+2),fine=rum(u*48,v*150,48,n+9),poro=rum(u*90,v*190,90,n+20)>.86?.1:0;
+      const k=tono*(.72+.2*vena+.14*fine-poro)*(giunto<.8?.6:giunto<2?.9:1),p=4*(j*W+i);d[p]=232*k;d[p+1]=(178+10*o)*k;d[p+2]=(118+14*o)*k;d[p+3]=255}}
+  x.putImageData(im,0,0);
+}
+const tLegno=gl&&tavola([768,768],legno);if(tLegno)tLegno.wrapS=tLegno.wrapT=THREE.RepeatWrapping;
+const mBanco=new THREE.MeshStandardMaterial({map:tLegno,bumpMap:tLegno,bumpScale:.004,color:0xb9b0a4,roughness:.58,metalness:0,transparent:true,depthWrite:false});
+mBanco.onBeforeCompile=q=>{q.vertexShader=q.vertexShader.replace("#include <common>","#include <common>\nvarying vec2 vQ;").replace("#include <begin_vertex>","#include <begin_vertex>\nvQ=position.xy;");
+  q.fragmentShader=q.fragmentShader.replace("#include <common>","#include <common>\nvarying vec2 vQ;").replace("#include <map_fragment>","#include <map_fragment>\ndiffuseColor.a*=1.-smoothstep(2.6,7.5,length(vQ));")};
+const banco=new THREE.Mesh(new THREE.PlaneGeometry(18,18),mBanco);banco.receiveShadow=true;banco.renderOrder=-2;
+// ombra di contatto, morbida, sotto l'oggetto
+const contatto=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:gl&&tavola([128,128],(x,W)=>{const g=x.createRadialGradient(64,64,8,64,64,64);g.addColorStop(0,"rgba(0,0,0,.62)");g.addColorStop(.55,"rgba(0,0,0,.3)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,W,W)})}));contatto.renderOrder=-1;
+const uSfondo={luce:{value:1}};
+const sfondo=new THREE.Mesh(new THREE.SphereGeometry(30,32,20),new THREE.ShaderMaterial({uniforms:uSfondo,side:THREE.BackSide,depthWrite:false,
+  vertexShader:"varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+  fragmentShader:"varying vec3 vD;uniform float luce;void main(){float z=normalize(vD).z;vec3 g=mix(vec3(.60,.62,.63),vec3(.80,.82,.83),smoothstep(-.25,.5,z)),b=mix(vec3(.035,.038,.045),vec3(.075,.082,.095),smoothstep(-.3,.6,z));gl_FragColor=vec4(mix(b,g,luce),1.);}"}));sfondo.renderOrder=-3;
+const sole=new THREE.DirectionalLight(0xfff1de,2);sole.castShadow=true;sole.shadow.mapSize.set(2048,2048);sole.shadow.radius=5;sole.shadow.normalBias=.012;sole.shadow.bias=-.0004;
+Object.assign(sole.shadow.camera,{left:-2.3,right:2.3,top:2.3,bottom:-2.3,near:1,far:12});sole.position.set(2.4,-2.8,5.2);
+const mMoneta=[new THREE.MeshStandardMaterial({color:tinta(0xd9bd6a),metalness:1,roughness:.36}),new THREE.MeshStandardMaterial({metalness:1,roughness:.34,map:gl&&tavola([512,512],(x,W)=>{
+  const c=W/2;x.fillStyle="#d9bd6a";x.fillRect(0,0,W,W);x.fillStyle="#c9cbcb";x.beginPath();x.arc(c,c,W*.36,0,7);x.fill();x.strokeStyle="#8d7a3c";x.lineWidth=5;x.stroke();x.beginPath();x.arc(c,c,W*.485,0,7);x.stroke();
+  x.fillStyle="#7f8484";x.font="700 250px Barlow,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("1",c-84,c+12);x.font="700 92px Barlow,sans-serif";x.fillText("EURO",c+54,c+20);
+  x.fillStyle="#9a8545";for(let i=0;i<12;i++){x.beginPath();x.arc(c+W*.425*Math.cos(i*Math.PI/6),c+W*.425*Math.sin(i*Math.PI/6),9,0,7);x.fill()}})})];
+const moneta=new THREE.Mesh(new THREE.CylinderGeometry(.011625,.011625,.00233,72),[mMoneta[0],mMoneta[1],mMoneta[1]]);moneta.castShadow=moneta.receiveShadow=true;
+const gQuote=new THREE.Group(),mQuote=new THREE.LineBasicMaterial({color:0}),mFrecce=new THREE.MeshBasicMaterial({color:0});
+if(gl)scena.add(sfondo,banco,contatto,sole,moneta,gQuote);
+let luce=.24;
+function illumina(k){                       // 1 = luce di giorno, 0 = buio: si vede solo il campo
+  luce=k;uSfondo.luce.value=k;sole.intensity=2.1*k*(.35+.65*k);const e=.12+.88*k;
+  for(const m of mRami)m.envMapIntensity=1.25*e;
+  for(const m of[mFerro,mRocchetto,mVite,mNastro,mStagno,...mMoneta])m.envMapIntensity=e;mBanco.envMapIntensity=.02+.66*k*k;mEtichetta.envMapIntensity=.05+.5*k;
+  const c=k>.45?.03:.8;mQuote.color.setScalar(c);mFrecce.color.setScalar(c);contatto.material.opacity=.25+.75*k;
+}
+let quote=[];
+function arreda(){                          // appoggia l'oggetto sul banco, mette la moneta e le quote, in scala
+  const a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9],N=D.nucleo;
+  for(const g of gRame.children){g.geometry.computeBoundingBox();const q=g.geometry.boundingBox;for(let i=0;i<3;i++){a[i]=Math.min(a[i],q.min.getComponent(i));b[i]=Math.max(b[i],q.max.getComponent(i))}}
+  const rame=[...a,...b];
+  if(N){const W=(N.colonna+N.larga)*S,T=(N.alta/2+N.colonna/2)*S,e=Math.max(N.pacco/2+N.ingombro,0)*S;a[0]=-W;b[0]=W;a[2]=-T;b[2]=T;a[1]=Math.min(a[1],-e);b[1]=Math.max(b[1],e)}
+  const z=a[2]-.002;banco.position.set(0,0,z);contatto.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,z+.001);contatto.scale.set((b[0]-a[0])*1.5+.1,(b[1]-a[1])*1.5+.1,1);
+  if(tLegno)tLegno.repeat.setScalar(18/S/.5);                       // il disegno copre 50 cm veri
+  moneta.scale.setScalar(S);moneta.rotation.set(Math.PI/2,Math.PI*.62,0);moneta.position.set(a[0]-.0117*S-.17,a[1]*.35,z+.00117*S);
+  // quote: p e q sono gli spigoli misurati, v il verso in cui si sposta la linea
+  const mm=x=>num(Math.round(x/S*1e4)/10,4)+" mm",w=.13;quote=[];
+  const Q=(p,q,v,testo,aperto)=>quote.push({p,q,v,testo,aperto});
+  Q([a[0],a[1],z+.004],[b[0],a[1],z+.004],[0,-w*1.5,0],mm(b[0]-a[0]));
+  Q([b[0],a[1],z+.004],[b[0],b[1],z+.004],[w,0,0],mm(b[1]-a[1]));
+  const f=N?-N.pacco/2*S:a[1];Q([a[0],f,a[2]],[a[0],f,b[2]],[-w,0,0],mm(b[2]-a[2]));
+  if(N){const c=N.colonna/2*S,T=b[2],l=N.larga*S;Q([-c,0,T],[c,0,T],[0,-.02,w*.7],mm(2*c),true);Q([c,0,T],[c+l,0,T],[0,-.02,w*.7],mm(l),true);Q([b[0],-N.pacco/2*S,T],[b[0],N.pacco/2*S,T],[w*.8,0,0],mm(N.pacco*S))}
+  while(gQuote.children.length){const c=gQuote.children[0];gQuote.remove(c);c.geometry.dispose()}
+  const box=$("misure");box.replaceChildren();
+  for(const k of quote){
+    const V=THREE.Vector3,p=new V(...k.p),q=new V(...k.q),v=new V(...k.v),P=p.clone().add(v),Q=q.clone().add(v),d=Q.clone().sub(P).normalize(),o=v.clone().multiplyScalar(1.18),g=new THREE.BufferGeometry().setFromPoints([p.clone().addScaledVector(v,.12),p.clone().add(o),q.clone().addScaledVector(v,.12),q.clone().add(o),P,Q]);
+    const l=new THREE.LineSegments(g,mQuote);l.userData=k;gQuote.add(l);
+    for(const[x,n]of[[P,-1],[Q,1]]){const c=new THREE.Mesh(new THREE.ConeGeometry(.0095,.04,10),mFrecce);c.quaternion.setFromUnitVectors(new V(0,1,0),d.clone().multiplyScalar(n));c.position.copy(x).addScaledVector(d,-.02*n);c.userData=k;gQuote.add(c)}
+    k.m=P.add(Q).multiplyScalar(.5);k.e=document.createElement("span");k.e.textContent=k.testo;box.append(k.e);
+  }
+}
+function scriviQuote(){                     // etichette delle quote, sopra la scena
+  const si=$("v-quote").checked&&racconto<0,ap=$("v-aperto").checked,v=new THREE.Vector3();gQuote.visible=si;$("misure").hidden=!si;if(!si)return;
+  for(const c of gQuote.children)c.visible=!c.userData.aperto||ap;
+  for(const k of quote){v.copy(k.m).project(cam);k.e.hidden=k.aperto&&!ap||v.z>1;k.e.style.transform=`translate(${((v.x+1)/2*largo).toFixed(1)}px,${((1-v.y)/2*alto).toFixed(1)}px) translate(-50%,-50%)`}
+}
+const ombre=()=>{if(gl)R.shadowMap.needsUpdate=true};
 const gRame=new THREE.Group(),gLinee=new THREE.Group();
 const nebbia=new THREE.Mesh(new THREE.BoxGeometry(2,2,2),mNebbia);nebbia.renderOrder=5;nebbia.frustumCulled=false;
 const piano=new THREE.Mesh(new THREE.PlaneGeometry(1,1),mPiano);piano.renderOrder=1;piano.visible=false;gLinee.renderOrder=3;
@@ -283,7 +406,7 @@ function carico3d(f,P){
   const[dentro,fuori]=rad(a).length()<rad(b).length()-1e-6?[a,b]:[b,a];
   let Rm=0;for(let i=0;i<n;i+=3)Rm=Math.max(Rm,rad(new V(P[3*i],P[3*i+1],P[3*i+2])).length());
   const u=rad(fuori).normalize(),w=new V().crossVectors(z,u),su=c.dot(z)<0?-1:1,m=c.clone().addScaledVector(u,Rm+.2).addScaledVector(z,su*.1);
-  const g=new THREE.Group(),filo=(...p)=>g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p,false,"catmullrom",.35),60,Math.max(f.a*S,.004),8),mRame));
+  const g=new THREE.Group(),filo=(...p)=>g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p,false,"catmullrom",.35),60,Math.max(f.a*S,.004),8),mRami[1]));
   const e1=m.clone().addScaledVector(w,-.13),e2=m.clone().addScaledVector(w,.13),alza=.09*su;
   filo(fuori.clone(),fuori.clone().addScaledVector(u,.07).addScaledVector(w,-.05),e1.clone().addScaledVector(w,-.05),e1);
   const alto=Math.abs(dentro.clone().sub(c).dot(z))+.09;
@@ -299,21 +422,48 @@ function carico3d(f,P){
   corpo.position.copy(m);corpo.quaternion.setFromUnitVectors(new V(0,1,0),w);g.add(corpo);return g;
 }
 // nucleo: lamierini a E e a I alternati, uno per uno
-const mFerro=new THREE.MeshStandardMaterial({color:0x7d868f,metalness:.9,roughness:.42,envMapIntensity:.8,side:THREE.DoubleSide,clippingPlanes:[spacco]});
-const mRocchetto=new THREE.MeshStandardMaterial({color:0xcfc4a4,roughness:.7,envMapIntensity:.4,side:THREE.DoubleSide,clippingPlanes:[spacco]});
-const gNucleo=new THREE.Group();scena.add(gNucleo);let lamiere=null;
+const tLamiera=gl&&tavola([512,512],(x,W)=>{x.fillStyle="#e4e6e8";x.fillRect(0,0,W,W);let q=11;const k=()=>(q=(q*16807)%2147483647)/2147483647;
+  for(let i=0;i<46;i++){const X=k()*W,Y=k()*W,r=30+k()*90,g=x.createRadialGradient(X,Y,0,X,Y,r),c=k()<.5?"120,135,160":"235,225,205";g.addColorStop(0,`rgba(${c},.2)`);g.addColorStop(1,`rgba(${c},0)`);x.fillStyle=g;x.fillRect(0,0,W,W)}
+  for(let i=0;i<900;i++){x.fillStyle=`rgba(${k()<.5?"40,45,50":"255,255,255"},${.02+.04*k()})`;x.fillRect(0,k()*W,W,.5+k())}});
+if(tLamiera){tLamiera.wrapS=tLamiera.wrapT=THREE.RepeatWrapping;tLamiera.repeat.set(1.3,1.3)}
+const diSpacco={side:THREE.DoubleSide,clippingPlanes:[spacco],clipShadows:true};
+const mFerro=new THREE.MeshStandardMaterial({color:tinta(0xd3d8dd),map:tLamiera,metalness:.8,roughness:.5,...diSpacco});
+const mRocchetto=new THREE.MeshStandardMaterial({color:tinta(0x2b2a29),roughness:.5,...diSpacco});
+const mVite=new THREE.MeshStandardMaterial({color:tinta(0xd8dadb),metalness:.9,roughness:.3,...diSpacco}),mStagno=new THREE.MeshStandardMaterial({color:tinta(0xd4d6d6),metalness:1,roughness:.38,...diSpacco});
+const mNastro=new THREE.MeshPhysicalMaterial({color:tinta(0xc98a12),transparent:true,opacity:.58,roughness:.3,clearcoat:1,clearcoatRoughness:.12,depthWrite:false,...diSpacco});
+const mEtichetta=new THREE.MeshStandardMaterial({roughness:.72,...diSpacco,side:THREE.FrontSide});
+const gNastro=new THREE.Group();
+const gNucleo=new THREE.Group();scena.add(gNucleo,gNastro);let lamiere=null;
 function lastra(punti,spesso,fori){          // profilo nel piano xz, spessore lungo y, centrato
   const f=new THREE.Shape(punti.map(p=>new THREE.Vector2(p[0]*S,p[1]*S)));
   if(fori)f.holes.push(new THREE.Path(fori.map(p=>new THREE.Vector2(p[0]*S,p[1]*S))));
   const g=new THREE.ExtrudeGeometry(f,{depth:spesso*S,bevelEnabled:false});g.rotateX(Math.PI/2);g.translate(0,spesso*S/2,0);return g;
 }
+function tondo(x,y,r){const p=[];for(const[sx,sy,a]of[[1,-1,-.5],[1,1,0],[-1,1,.5],[-1,-1,1]])for(let i=0;i<=8;i++){const b=(a+i/16)*Math.PI;p.push([sx*(x-r)+r*Math.cos(b),sy*(y-r)+r*Math.sin(b)])}return p}   // rettangolo con gli angoli tondi
+function finitura(N){                        // viti, nastro, etichetta e linguette: solo per il trasformatore progettato
+  const c=N.colonna,W=c+N.larga,H=N.alta/2,T=H+c/2,p=N.pacco/2,e=N.ingombro,m=c/2,ag=(g,q,mat,dove=gNucleo)=>{const x=new THREE.Mesh(g,mat);x.position.set(...q.map(v=>v*S));x.castShadow=true;dove.add(x);return x};
+  for(const sx of[1,-1])for(const sz of[1,-1])for(const sy of[1,-1]){const X=sx*(W-c/4),Z=sz*(T-c/4);
+    ag(new THREE.CylinderGeometry(c*.115*S,c*.115*S,c*.02*S,28),[X,sy*(p+c*.01),Z],mVite);ag(new THREE.CylinderGeometry(c*.08*S,c*.08*S,c*.07*S,6),[X,sy*(p+c*.06),Z],mVite)}
+  const h=N.alta-2*N.rocchetto,g=new THREE.ExtrudeGeometry(new THREE.Shape(tondo(m+e+.0002,p+e+.0002,e).map(q=>new THREE.Vector2(q[0]*S,q[1]*S))),{depth:h*S,bevelEnabled:false,steps:1});
+  // del solido serve solo il fianco
+  const n=g.groups[1],l=g.toNonIndexed?g:g,pos=l.attributes.position.array.slice(3*n.start,3*(n.start+n.count)),b=new THREE.BufferGeometry();b.setAttribute("position",new THREE.BufferAttribute(pos,3));b.computeVertexNormals();g.dispose();
+  const nastro=new THREE.Mesh(b,mNastro);nastro.position.z=-h/2*S;nastro.renderOrder=1;gNastro.add(nastro);
+  const lw=Math.min((c+2*e)*.86,(W+m)*.9),lh=Math.min(h*.72,lw*.72),t=tavola([768,Math.round(768*lh/lw)],(x,w,hh)=>{
+    x.fillStyle="#f6f4ee";x.fillRect(0,0,w,hh);x.strokeStyle="#1b1f22";x.lineWidth=5;x.strokeRect(14,14,w-28,hh-28);x.fillStyle="#1b1f22";const righe=D.etichetta,u=(hh-56)/(righe.length+.3);
+    righe.forEach((q,i)=>{let f=u*(i?.66:.8);do{x.font="600 "+f+"px 'Barlow Semi Condensed',Barlow,sans-serif";f*=.96}while(x.measureText(q).width>w-76);x.fillText(q,38,28+u*(i+.84))})});
+  if(mEtichetta.map)mEtichetta.map.dispose();mEtichetta.map=t;mEtichetta.needsUpdate=true;
+  const q=new THREE.Mesh(new THREE.PlaneGeometry(lw*S,lh*S),mEtichetta);q.rotation.x=Math.PI/2;q.position.set(0,-(p+e+.0005)*S,0);q.renderOrder=2;gNastro.add(q);
+  for(const sy of[1,-1])for(const k of sy>0?[-.3,.3]:[-.3,.3]){const x=k*(c+2*e),y=p+e*.86;      // primario davanti, secondario dietro
+    ag(new THREE.BoxGeometry(c*.1*S,c*.018*S,c*.26*S),[x,-sy*y,H-N.rocchetto*.2+c*.09],mStagno)}
+}
 function nucleo3d(N){
   const c=N.colonna,W=c+N.larga,H=N.alta/2,T=H+c/2,m=c/2,q=m+N.larga,d=N.pacco/N.n;
   const E=lastra([[-W,-T],[W,-T],[W,H],[q,H],[q,-H],[m,-H],[m,H],[-m,H],[-m,-H],[-q,-H],[-q,H],[-W,H]],d*.8),I=lastra([[-W,H],[W,H],[W,T],[-W,T]],d*.8);
-  lamiere=[E,I].map(g=>{const x=new THREE.InstancedMesh(g,mFerro,N.n);x.frustumCulled=false;gNucleo.add(x);return x});
+  lamiere=[E,I].map(g=>{const x=new THREE.InstancedMesh(g,mFerro,N.n);x.castShadow=x.receiveShadow=true;x.frustumCulled=false;gNucleo.add(x);return x});
   lamiere.n=N.n;lamiere.d=d;
   const r=N.rocchetto,e=N.ingombro,p=N.pacco/2;           // guance del rocchetto
-  if(r>0)for(const s of[1,-1]){const g=lastra([[-m-e,-p-e],[m+e,-p-e],[m+e,p+e],[-m-e,p+e]],r*.9,[[-m,-p],[m,-p],[m,p],[-m,p]]);g.rotateX(Math.PI/2);g.translate(0,0,s*(H-r/2)*S);gNucleo.add(new THREE.Mesh(g,mRocchetto))}
+  if(r>0)for(const s of[1,-1]){const g=lastra([[-m-e,-p-e],[m+e,-p-e],[m+e,p+e],[-m-e,p+e]],r*.9,[[-m,-p],[m,-p],[m,p],[-m,p]]);g.rotateX(Math.PI/2);g.translate(0,0,s*(H-r/2)*S);const q=new THREE.Mesh(g,mRocchetto);q.castShadow=q.receiveShadow=true;gNucleo.add(q)}
+  if(D.etichetta)finitura(N);
   impila(1);
 }
 function impila(p){                          // p da 0 a 1: i lamierini entrano a turno, dai due lati
@@ -322,14 +472,14 @@ function impila(p){                          // p da 0 a 1: i lamierini entrano 
     const a=Math.max(0,Math.min(1,(p*(n+insieme)-i)/insieme)),v=(1-a)*(1-a)*1.3,su=i%2?-1:1,y=(lamiere.d*n/2-(i+.5)*lamiere.d)*S;
     lamiere.forEach((x,k)=>{const z=(k?1:-1)*su*v;M.makeScale(a>0?1:0,a>0?1:0,a>0?su:0);M.setPosition(0,y,z);x.setMatrixAt(i,M)});
   }
-  lamiere.forEach(x=>x.instanceMatrix.needsUpdate=true);
+  lamiere.forEach(x=>x.instanceMatrix.needsUpdate=true);ombre();
 }
 let CRe,CIm,S=1,assiM=[1,1,1];
 function costruisci(){
   S=1/Math.max(...D.mezzi);assiM=D.mezzi.map(m=>m*S);
-  CRe=new Uint16Array(b64(D.re));CIm=new Uint16Array(b64(D.im));
+  CRe=new Uint16Array(crudo(D.re));CIm=new Uint16Array(crudo(D.im));
   if(!gl)return;
-  lamiere=null;for(const g of[gRame,gLinee,gCorrente,gCarico,gNucleo])while(g.children.length){const c=g.children[0];g.remove(c);c.traverse(x=>x.geometry&&x.geometry.dispose())}
+  lamiere=null;for(const g of[gRame,gLinee,gCorrente,gCarico,gNucleo,gNastro])while(g.children.length){const c=g.children[0];g.remove(c);c.traverse(x=>x.geometry&&x.geometry.dispose())}
   for(const[k,a]of[["tRe",CRe],["tIm",CIm]]){
     if(U[k].value)U[k].value.dispose();
     const t=new THREE.DataTexture3D(a,...D.dim);t.format=THREE.RGBAFormat;t.type=THREE.HalfFloatType;t.internalFormat="RGBA16F";
@@ -337,15 +487,15 @@ function costruisci(){
   }
   U.mezzi.value.set(...assiM);U.dim.value.set(...D.dim);nebbia.scale.set(...assiM);
   for(const f of D.fili){
-    const P=new Float32Array(b64(f.p));for(let i=0;i<P.length;i++)P[i]=(P[i]-D.centro[i%3])*S;
+    const P=new Float32Array(crudo(f.p));for(let i=0;i<P.length;i++)P[i]=(P[i]-D.centro[i%3])*S;
     const r=Math.max(f.a*S,.003),g=filo3d(P,r,P.length>15000?8:12);g.userData.passi=[P.length/3-1,(P.length>15000?8:12)*6];
-    gRame.add(new THREE.Mesh(g,mRame));
+    const t=new THREE.Mesh(g,mRami[gRame.children.length%3]);t.castShadow=t.receiveShadow=true;gRame.add(t);
     const m=mCorrente();m.uniforms.grosso.value=r*.06+.0006;const c=new THREE.Mesh(g,m);c.renderOrder=2;c.frustumCulled=false;gCorrente.add(c);
     if(f.carico)gCarico.add(carico3d(f,P));
   }
   if(D.nucleo)nucleo3d(D.nucleo);
   for(const s of D.linee)gLinee.add(linee3d(s.l,S,D.centro));
-  spostaPiano();
+  spostaPiano();arreda();ombre();
 }
 
 // ---------- fase e animazione
@@ -372,6 +522,8 @@ function aggiornaFase(){
 function testiVista(){
   const a=alternata();$("fase").hidden=!a;$("leggifase").textContent=a?"":"Corrente continua";
   document.querySelectorAll(".solo-nucleo").forEach(e=>e.hidden=!D.nucleo);
+  for(const[k,v]of[[".solo-calcolo",!D.calcolo],[".solo-campo",!!D.calcolo]])document.querySelectorAll(k).forEach(e=>e.hidden=v);
+  $("scala").hidden=$("tempo").hidden=!!D.calcolo;
   $("titoloscala").textContent="Intensità del campo magnetico"+(a?", istante per istante":"");
   $("barra").style.background="linear-gradient(90deg,"+COL.map(c=>"rgb("+c.map(x=>Math.round(255*x))+")")+")";
   $("tacche").replaceChildren(...[BMIN,Math.sqrt(BMIN),1].map((x,i)=>{const s=document.createElement("span");s.textContent=(i?"":"≤ ")+(i===2?"≥ ":"")+si(D.scala*x,"T",2);return s}));
@@ -395,42 +547,52 @@ function disegna(){
   const strettezza=Math.max(1,.85/cam.aspect),r=sfera.r*strettezza;
   cam.position.set(Math.cos(sfera.el)*Math.cos(sfera.az),Math.cos(sfera.el)*Math.sin(sfera.az),Math.sin(sfera.el)).multiplyScalar(r).add(bersaglio);
   cam.lookAt(bersaglio);cam.updateMatrixWorld();cam.getWorldDirection(U.avanti.value);
+  scriviQuote();
   const v=[gLinee.visible,nebbia.visible,gCorrente.visible];
-  if(nebbia.visible){gLinee.visible=nebbia.visible=gCorrente.visible=false;R.setRenderTarget(bersRT);R.render(scena,cam);R.setRenderTarget(null);[gLinee.visible,nebbia.visible,gCorrente.visible]=v}
+  if(nebbia.visible){gLinee.visible=nebbia.visible=gCorrente.visible=false;gQuote.visible=false;R.setRenderTarget(bersRT);R.render(scena,cam);R.setRenderTarget(null);scriviQuote();[gLinee.visible,nebbia.visible,gCorrente.visible]=v}
   R.render(scena,cam);
 }
 function giro(t){
   const dt=Math.min(.1,(t-ultimo)/1000);ultimo=t;
   if(corre){tempo+=dt*$("velocita").value;fase=(fase+dt*$("velocita").value*2*Math.PI/5)%(2*Math.PI)}
-  if(racconto>=0){racconto+=dt;if(racconto>=DURATA)fermaRacconto();else tappa(racconto);daRifare=true}
+  if(racconto>=0){racconto+=dt;if(racconto>=durata())fermaRacconto();else tappa(racconto);daRifare=true}
   else if($("v-gira").checked){sfera.az+=dt*.25;daRifare=true}
   if(corre||daRifare){daRifare=false;aggiornaFase();disegna()}requestAnimationFrame(giro);
 }
 
 // ---------- ricostruzione animata
-const DURATA=33;let racconto=-1,mano=false,partenza=-.95,lato="1",davanti=1;
+const durata=()=>D.calcolo?18:33;let racconto=-1,mano=false,partenza=-.95,lato="1",davanti=1;
 const sale=(t,a,b)=>{const x=Math.max(0,Math.min(1,(t-a)/(b-a)));return x*x*(3-2*x)};
-function spunte(){gNucleo.visible=$("v-nucleo").checked;if(D.nucleo&&$("v-aperto").checked)spacca([0,-1,0],0);else spacca([0,0,1],99);gRame.visible=gCarico.visible=$("v-rame").checked;gCorrente.visible=$("v-corrente").checked;gLinee.visible=$("v-linee").checked;nebbia.visible=$("v-nebbia").checked;U.densita.value=+$("densita").value}
-function avvolgi(k,p){const g=gRame.children[k].geometry,[n,l]=g.userData.passi;g.setDrawRange(0,p>=1?Infinity:Math.floor(p*n)*l)}
+function spunte(){gNucleo.visible=$("v-nucleo").checked;gNastro.visible=!!D.calcolo&&$("v-nastro").checked&&$("v-rame").checked;moneta.visible=$("v-moneta").checked;$("scala").hidden=!!D.calcolo;mBanco.opacity=1;contatto.visible=true;illumina(+$("v-luce").value);ombre();
+  if(D.nucleo&&$("v-aperto").checked)spacca([0,-1,0],0);else spacca([0,0,1],99);gRame.visible=gCarico.visible=$("v-rame").checked;gCorrente.visible=$("v-corrente").checked;gLinee.visible=$("v-linee").checked;nebbia.visible=!D.calcolo&&$("v-nebbia").checked;U.densita.value=+$("densita").value}
+function avvolgi(k,p){const g=gRame.children[k].geometry,[n,l]=g.userData.passi;const q=p>=1?Infinity:Math.floor(p*n)*l;if(g.drawRange.count!==q){g.setDrawRange(0,q);ombre()}}
 function tappaNucleo(t){                 // trasformatore: avvolgimenti, lamierini, corrente, flusso
   const X=D.testi,n=D.fili.length,r=D.ris;let d="";
   if(!mano)sfera={r:3.5+.3*sale(t,4,6)-.6*sale(t,9.5,11.5)-.3*sale(t,13,17),az:-Math.PI/2+.75*Math.cos(t*.2),el:.42-.16*sale(t,13,17)};
   for(let k=0;k<n;k++)avvolgi(k,sale(t,.2+5*k/n,5*(k+1)/n));
   gRame.visible=true;gNucleo.visible=true;gCarico.visible=false;impila(Math.max(0,Math.min(1,(t-5)/5.2)));
+  // i lamierini arrivano anche da sotto: in quel momento il banco sparisce; poi la luce si abbassa per mostrare il campo
+  const C=D.calcolo,via=sale(t,4.6,5.4)*(1-sale(t,10.2,11));mBanco.opacity=1-via;contatto.visible=moneta.visible=via<.02;
+  illumina(C?1:1-.8*sale(t,11,14.5)+.55*sale(t,30,32.5));gNastro.visible=C&&t>10.4&&t<12.6;
   acceso=sale(t,10.8,12.5);gCorrente.visible=acceso>0;
+  if(C){for(const c of gNucleo.children)if(c.material===mVite||c.material===mStagno)c.visible=t>10.3}
   spacca([0,-1,0],1.2-1.2*sale(t,12.8,15.5)+1.2*sale(t,30,32.5));
   uL.cresce.value=sale(t,14.5,18.5);gLinee.visible=t>14.5&&!(t>24.5&&t<28);
-  nebbia.visible=t>18.5&&t<30.5;U.densita.value=.5*sale(t,18.5,20.5)*(1-sale(t,22,23)*(1-sale(t,28,29)))*(1-sale(t,29.5,30.5));
-  const taglio=t>22&&t<28;if(piano.visible!==taglio||taglio){$("piano").value=taglio?"1":"";$("posto").value=taglio?-.9+.899*sale(t,22,24.5):0;spostaPiano()}
+  nebbia.visible=!C&&t>18.5&&t<30.5;U.densita.value=.5*sale(t,18.5,20.5)*(1-sale(t,22,23)*(1-sale(t,28,29)))*(1-sale(t,29.5,30.5));
+  const taglio=!C&&t>22&&t<28;if(piano.visible!==taglio||taglio){$("piano").value=taglio?"1":"";$("posto").value=taglio?-.9+.899*sale(t,22,24.5):0;spostaPiano()}
   if(t<5){const b=r.bobine[Math.min(n-1,Math.floor(t/5*n))];d=b.nome+": "+num(b.spire)+" spire, "+num(b.lunghezza,3)+" m di filo da "+num(b.sezione,3)+" mm²"}
-  else d=t<10.8?X.lamierini:t<14.5?X.corrente:t<18.5?X.linee:t<22.5?X.nebbia:t<28?X.sezione:X.fine;
-  if($("didascalia").textContent!==d)$("didascalia").textContent=d;
+  else d=t<10.8?X.lamierini:C?(t<14.5?X.corrente:X.fine):t<14.5?X.corrente:t<18.5?X.linee:t<22.5?X.nebbia:t<28?X.sezione:X.fine;
+  scriviDidascalia(d);
+}
+function scriviDidascalia(d){              // numero e unità restano sulla stessa riga
+  d=d.replace(/(\d) (?=(?:[kmµnp]?(?:T|A|V|W|Hz|m|Ω|s)|mm|mm²|%)(?![a-zà-ù]))/g,"$1\u00a0");if($("didascalia").textContent!==d)$("didascalia").textContent=d;
+  $("scala").hidden=D.calcolo||!gLinee.visible&&!nebbia.visible&&!piano.visible;
 }
 function tappa(t){if(D.nucleo)return tappaNucleo(t);                       // ogni istante dipende solo da t
   const n=D.fili.length,r=D.ris,rotante=r.campo.minore>.8*r.campo.centro&&r.campo.centro>.02*D.scala,toro=r.campo.anello!=null,nullo=n===2&&D.linee.length>0&&r.campo.centro<.005*D.scala,conCarico=gCarico.children.length>0;let d="";
   if(!mano)sfera={r:toro?2.35-.1*sale(t,12.5,16):2.35+.95*sale(t,12.5,16)-.35*sale(t,27,33),az:partenza+t*.17,el:.62-.2*sale(t,8,14)+((rotante||toro)&&r.campo.piano===2?.45*sale(t,19,22):0)};
   for(let k=0;k<n;k++)avvolgi(k,sale(t,.3+7*k/n,.1+7*(k+1)/n));
-  gRame.visible=true;gCarico.visible=t>7.4;
+  gRame.visible=true;gCarico.visible=t>7.4;illumina(1-.85*sale(t,9.8,14)+.4*sale(t,28.5,32));
   acceso=sale(t,10.2,12);gCorrente.visible=acceso>0;
   uL.cresce.value=sale(t,14,18.5);gLinee.visible=t>14;
   nebbia.visible=t>18.5;U.densita.value=.7*sale(t,18.5,20.5)*(1-.8*sale(t,21.7,22.7)*(1-sale(t,27,28)));
@@ -452,10 +614,10 @@ if(piano.visible!==taglio||taglio){$("piano").value=taglio?lato:"";$("posto").va
   else if(t<22)d="Accanto ai fili il campo è più intenso: oltre "+si(D.scala,"T",2);
   else if(t<28)d=toro?"Il campo resta quasi tutto nell'anello: "+si(r.campo.anello,"T",3)+" dentro, "+si(r.campo.centro,"T",2)+" al centro del foro":nullo?"Al centro i due campi si annullano, poi l'intensità cresce in ogni direzione":"Sezione del campo: al centro "+si(r.campo.centro,"T",3)+(r.campo.scarto<.05?", uniforme entro "+num(Math.ceil(r.campo.scarto*1e3)/10,2)+" % fino a "+num(r.campo.raggio_uniforme*1e3,2)+" mm":rotante?", quasi costanti mentre il campo gira":r.f?" di picco":"");
   else{const t=r.totale,b=r.bobine.find(b=>b.carico);d=b&&t.rendimento!=null?"Il carico riceve "+si(b.Pcarico,"W",3)+" a "+si(b.V.m,"V",3)+", rendimento "+num(t.rendimento*100,2)+" %":"Calore nel rame: "+si(r.totale.P,"W",3)}
-  if($("didascalia").textContent!==d)$("didascalia").textContent=d;
+  scriviDidascalia(d);
 }
 function racconta(){if(!gl)return;racconto=0;mano=false;partenza=-.95;corre=true;$("pausa").textContent="Pausa";$("velocita").value=1;$("didascalia").hidden=false;$("racconta").textContent="Ferma l'animazione"}
-function fermaRacconto(){if(racconto<0)return;racconto=-1;acceso=1;impila(1);uL.cresce.value=1;D.fili.forEach((_,k)=>avvolgi(k,1));$("piano").value="";$("posto").value=0;spostaPiano();spunte();$("didascalia").hidden=true;$("racconta").textContent="Ricostruzione animata";daRifare=true}
+function fermaRacconto(){if(racconto<0)return;racconto=-1;acceso=1;impila(1);for(const c of gNucleo.children)c.visible=true;uL.cresce.value=1;D.fili.forEach((_,k)=>avvolgi(k,1));$("piano").value="";$("posto").value=0;spostaPiano();spunte();$("didascalia").hidden=true;$("racconta").textContent="Ricostruzione animata";daRifare=true}
 $("racconta").onclick=()=>racconto<0?racconta():fermaRacconto();
 
 // ---------- comandi della vista
@@ -475,8 +637,8 @@ tela.addEventListener("pointermove",e=>{
 });
 tela.addEventListener("wheel",e=>{e.preventDefault();mano=true;avvicina(Math.exp(e.deltaY*.0011))},{passive:false});
 document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{bersaglio.set(0,0,0);const v=b.dataset.v;sfera={r:3.6,az:v==="tre"?-.95:-Math.PI/2,el:v==="tre"?.42:v==="alto"?1.55:0}});
-for(const i of["v-nucleo","v-aperto","v-rame","v-corrente","v-linee","v-nebbia"])$(i).onchange=()=>{fermaRacconto();spunte()};
-$("densita").oninput=()=>{fermaRacconto();spunte()};
+for(const i of["v-nucleo","v-nastro","v-aperto","v-rame","v-corrente","v-linee","v-nebbia"])$(i).onchange=()=>{fermaRacconto();spunte()};
+$("densita").oninput=$("v-luce").oninput=()=>{fermaRacconto();spunte()};
 function spostaPiano(){
   const a=$("piano").value;piano.visible=a!=="";$("posto").disabled=a==="";$("sonda").hidden=true;
   if(a===""){$("leggiposto").textContent="";return}
@@ -580,7 +742,7 @@ function modulo(){
       else if(b.forma.includes("rett")){b.lato_x_mm??=60;b.lato_y_mm??=40;b.raggio_angoli_mm??=3}else if(b.forma==="punti")b.punti_mm??=[[-20,0,0],[20,0,0]];else b.raggio_mm??=20;
       modulo()}));
   if(f==="punti"){
-    const l=document.createElement("label");l.className="tutta";l.append("Punti in mm, uno per riga: x y z");const t=document.createElement("textarea");t.rows=7;t.style.cssText="font:13px monospace;background:#1f2631;color:#e8ebef;border:1px solid #2a323e;border-radius:6px;padding:8px";
+    const l=document.createElement("label");l.className="tutta";l.append("Punti in mm, uno per riga: x y z");const t=document.createElement("textarea");t.rows=7;t.style.cssText="font:13px monospace;background:#fff;color:#1b1f22;border:1px solid #b4bcc1;border-radius:6px;padding:8px";
     t.value=(b.punti_mm||[]).map(p=>p.join(" ")).join("\n");t.oninput=()=>{b.punti_mm=t.value.trim().split("\n").map(r=>r.trim().split(/[\s;]+/).map(x=>+x.replace(",",".")));modificato()};l.append(t);c.push(l);
   }else{
     if(rett)c.push(campo(b,"lato_x_mm","Lato X interno (mm)"),campo(b,"lato_y_mm","Lato Y interno (mm)"),campo(b,"raggio_angoli_mm","Raggio angoli (mm)",{vuoto:"1"}));
@@ -608,7 +770,7 @@ async function manda(dove){
 }
 function mostra(){fermaRacconto();daRifare=true;
   // si parte dall'istante in cui il campo è massimo
-  fase=alternata()?(D.fase0%(2*Math.PI)+2*Math.PI)%(2*Math.PI):0;costruisci();spunte();testiVista();risultati()}
+  fase=alternata()?(D.fase0%(2*Math.PI)+2*Math.PI)%(2*Math.PI):0;costruisci();spunte();testiVista();if(!D.calcolo)risultati()}
 $("calcola").onclick=async()=>{const r=await manda("/calcola");if(r){D=await r.json();mostra();$("calcola").textContent="Calcola"}};
 $("esporta").onclick=async()=>{const r=await manda("/html");if(r)scarica("campo-magnetico.html",await r.blob())};
 $("salva").onclick=()=>scarica("bobine.json",new Blob([JSON.stringify(conf,null,1)],{type:"application/json"}));
@@ -623,6 +785,84 @@ function apri(s){for(const b of document.querySelectorAll("nav button")){const k
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>apri(b.dataset.s));
 $("tabbobine").hidden=!SERVER;
 if(SERVER)modulo();
+// ---------- calcolatore di trasformatori
+const INIZIO={V1:220,f:50,V2:24,I2:4,ei:"",pacco:"",isolamento:.5,B:1.2,J:3,scaldaMax:60,ambiente:30},CHIAVI=Object.keys(INIZIO);
+let sezione="modelli",dModello=D,progetto=null,attesaCalcolo=0;
+for(const[n]of LAMIERINI)$("c-ei").add(new Option("EI "+n,n));
+const scriviCampi=v=>CHIAVI.forEach(k=>$("c-"+k).value=v[k]??"");
+scriviCampi(INIZIO);try{scriviCampi({...INIZIO,...JSON.parse(localStorage.getItem("trasformatore")||"{}")})}catch{}
+function avvolgimento(A,x){                 // percorso del filo in metri: strati uno sull'altro, angoli tondi
+  let N=A.N*A.mano,d=A.d,L=A.strati;const max=1700;     // oltre 1700 spire il disegno le raggruppa
+  if(N>max){d=Math.sqrt(A.spesso*x.utile/max);N=max;L=Math.max(1,Math.round(A.spesso/d))}
+  const per=Math.ceil(N/L),p=[],passo=x.utile/per,sr=A.spesso/L;
+  for(let i=0;i<N;i++){const s=Math.floor(i/per),j=i%per,r=A.dentro+sr*(s+.5),giu=s%2?1:-1;
+    for(let k=0;k<4;k++)for(let q=0;q<3;q++){const a=(-.5+k*.5+q*.25)*Math.PI,cx=(k===0||k===1?1:-1)*x.a/2,cy=(k===1||k===2?1:-1)*x.pacco/2,z=(j+.5+((k*3+q)/12-.5)*(q||1)*.0)*passo;
+      p.push((cx+r*Math.cos(a))*1e-3,(cy+r*Math.sin(a))*1e-3,giu*(x.utile/2-z)*1e-3)}}
+  return{p:new Float32Array(p).buffer,a:d/2e3};
+}
+function disegnaProgetto(x){                // stessa forma dei dati calcolati da Python, senza campo
+  const[A,B]=[x.primario,x.secondario],f=x.q.f,m=[x.largo/2,x.fondo/2,x.alto/2].map(v=>v*1.3e-3),zero=()=>new Uint16Array(32).buffer,v=(y,c=3)=>num(y,c);
+  const fili=[A,B].map((o,k)=>({...avvolgimento(o,x),nome:k?"Secondario":"Primario",c:[0,0,0],asse:[0,0,1],carico:null,I:k?[-x.i2,0]:[x.i1,0]}));
+  return{calcolo:true,centro:[0,0,0],mezzi:m,dim:[2,2,2],scala:1,fase0:0,re:zero(),im:zero(),fili,linee:[],conf:null,
+    nucleo:{colonna:x.a/1e3,larga:x.finestra/1e3,alta:x.alta/1e3,pacco:x.pacco/1e3,n:Math.min(x.lamierini,200),k:.96,ingombro:(x.secondario.dentro+x.secondario.spesso+.2)/1e3,rocchetto:x.roc/1e3},
+    etichetta:["TRASFORMATORE  "+v(x.VA)+" VA","PRI  "+v(x.q.V1)+" V  "+v(f)+" Hz  "+v(x.i1)+" A","SEC  "+v(x.q.V2)+" V  "+v(x.q.I2)+" A","EI "+x.ei+" / "+v(x.pacco)+(x.fusibile?"   T "+v(x.fusibile)+" A":""),"Progetto, da collaudare"],
+    testi:{lamierini:"Nucleo: "+x.lamierini+" lamierini EI "+x.ei+" da 0,5 mm, montati alternati",corrente:"Corrente: "+si(x.i1,"A",3)+" nel primario e "+si(x.i2,"A",3)+" nel secondario",fine:"Aperto a metà: gli avvolgimenti occupano il "+Math.round(100*x.occupa)+" % della finestra"},
+    ris:{f,note:[],campo:{centro:0,massimo:0,minore:0,piano:1},totale:{P:0},bobine:[A,B].map((o,k)=>({nome:k?"Secondario":"Primario",spire:o.N,lunghezza:o.lungo,sezione:o.sezione,I:{m:k?x.i2:x.i1,f:0},V:{m:0,f:0}})),accoppiamenti:[]}};
+}
+const filoBreve=o=>(o.mano>1?o.mano+" fili in parallelo da ":"filo da ")+num(o.d,3)+"\u00a0mm";
+const filoTesto=o=>(o.mano>1?o.mano+" fili Ø ":"Ø ")+num(o.d,3);
+function scriviProgetto(x){
+  const c=$("c-esito"),A=x.primario,B=x.secondario,n=(v,k=3)=>num(v,k);c.replaceChildren();
+  const el=(t,testo,classe,in_=c)=>{const e=document.createElement(t);if(testo!=null)e.textContent=testo;if(classe)e.className=classe;in_.append(e);return e};
+  const k=$("chiave");k.replaceChildren();
+  for(const[g,p]of[[num(A.N)+" spire","primario, "+filoBreve(A)],[num(B.N)+" spire","secondario, "+filoBreve(B)],["EI "+x.ei,"pacco da "+n(x.pacco)+" mm, "+x.lamierini+" lamierini"]]){const d=el("div",null,null,k);el("span",g,"grande",d);d.append(p)}
+  for(const[g,t]of x.note)el("p",t,"nota "+g);
+  el("h2","Avvolgimenti");const t=el("table",null,"due"),riga=(a,...b)=>{const r=t.insertRow();[a,...b].forEach(v=>r.insertCell().textContent=v)};
+  const h=t.createTHead().insertRow();["","Primario","Secondario"].forEach(v=>{const e=document.createElement("th");e.textContent=v;e.scope="col";h.append(e)});t.createTBody();
+  for(const[a,f]of[["Spire",o=>num(o.N)],["Filo di rame nudo",o=>filoTesto(o)+" mm"],["Sezione",o=>n(o.sezione)+" mm²"],["Diametro con lo smalto",o=>n(o.esterno)+" mm"],["Strati",o=>num(o.strati)],["Spire per strato",o=>num(o.perStrato)],["Spessore",o=>n(o.spesso)+" mm"],
+    ["Lunghezza del filo",o=>n(o.lungo)+" m"],["Peso del rame",o=>si(o.peso*1e3,"g",3)],["Resistenza a 20 °C",o=>si(o.r20,"Ω",3)],["Corrente",o=>si(o===A?x.i1:x.i2,"A",3)],["Densità",o=>n((o===A?x.i1:x.i2)/o.sezione,2)+" A/mm²"]])riga(a,f(A),f(B));
+  el("h2","Spazio nella finestra");const f=el("div");f.id="finestra";const leg=el("div");leg.id="legenda";
+  const tot=Math.max(x.finestra,x.occupa*x.finestra);
+  for(const[nome,mm,col]of[["rocchetto",x.roc,"#2b2a29"],["primario",A.spesso,"#b85c33"],["isolamento",x.isolo,"#e2a11c"],["secondario",B.spesso,"#d88f4e"]]){const i=el("i",null,null,f);i.style.cssText="width:"+100*mm/tot+"%;background:"+col;const s=el("span",nome+" "+n(mm,2)+" mm",null,leg);s.style.setProperty("--c",col)}
+  const lib=x.finestra*(1-x.occupa),s=el("span",lib>0?"libero "+n(lib,2)+" mm":"mancano "+n(-lib,2)+" mm",null,leg);s.style.setProperty("--c","#fff");
+  const tab=(tit,righe)=>{el("h2",tit);const t=el("table");for(const r of righe){const q=t.insertRow();r.forEach(v=>q.insertCell().textContent=v)}};
+  tab("Nucleo",[["Sezione del pacco",n(x.sezioneFe)+" cm²"],["Induzione massima",n(x.b)+" T"],["Spire per volt",n(x.perVolt)],["Peso del ferro",si(x.pesoFe*1e3,"g",3)],["Ingombro",n(x.largo)+" x "+n(x.alto)+" x "+n(Math.round(x.fondo))+" mm"]]);
+  tab("Funzionamento",[["Uscita sotto carico",n(x.v2)+" V, "+n(x.i2)+" A"],["Uscita a vuoto",n(x.v0)+" V"],["Potenza resa",si(x.p2,"W",3)],["Potenza assorbita",si(x.p1,"W",3)],["Rendimento",n(100*x.rendimento)+" %"],["Corrente a vuoto",si(x.vuoto,"A",2)],["Calore nel rame",si(x.cu1+x.cu2,"W",2)],["Calore nel ferro",si(x.pfe,"W",2)],["Riscaldamento","circa "+Math.round(Math.min(999,x.scalda))+" °C sopra l'aria"],["Fusibile sul primario",x.fusibile?"ritardato, "+n(x.fusibile)+" A":"oltre 32 A"]]);
+  const b=el("div",null,"fila"),copia=(nome,testo)=>{const e=el("button",nome,null,b);e.onclick=()=>navigator.clipboard.writeText(testo()).then(()=>e.textContent="Copiato",()=>{const a=document.createElement("textarea");a.value=testo();a.rows=8;a.readOnly=true;a.style.width="100%";b.after(a);a.select()}).finally(()=>setTimeout(()=>e.textContent=nome,1800))};
+  copia("Copia la scheda",()=>c.dataset.testo);
+  if(SERVER)el("button","Calcola il campo in 3D","",b).onclick=()=>{conf=perPython(x);q=0;vai("modelli");modulo();$("calcola").click()};
+  else copia("Copia i dati per il programma",()=>JSON.stringify(perPython(x),null,1));
+  el("p","Calcolo di progetto per un carico resistivo, non provato su un trasformatore vero. Ferro comune da 0,5 mm. Riscaldamento e fusibile sono indicativi. Tra rete e uscita servono isolamento rinforzato e distanze di sicurezza: prima dell'uso va provato da chi ha gli strumenti adatti.","piccolo");
+  const righe=["Trasformatore "+n(x.q.V1)+" V / "+n(x.q.V2)+" V, "+n(x.q.I2)+" A, "+n(x.q.f)+" Hz"];
+  for(const e of c.querySelectorAll("h2,tr")){if(e.tagName==="H2")righe.push("",e.textContent);else if(e.cells[0].textContent)righe.push([...e.cells].map(y=>y.textContent).join("\t"))}
+  c.dataset.testo=righe.join("\n");
+}
+const perPython=x=>({tipo:"trasformatore",tensione_V:x.q.V1,frequenza_Hz:x.q.f,temperatura_C:Math.round(x.t),carico_ohm:+(x.q.V2/x.q.I2).toPrecision(5),spire_primario:x.primario.N,sezione_primario_mm2:+x.primario.sezione.toPrecision(4),
+  spire_secondario:x.secondario.N,sezione_secondario_mm2:+x.secondario.sezione.toPrecision(4),isolante_mm:.03,colonna_mm:x.a,finestra_larga_mm:x.finestra,finestra_alta_mm:x.alta,pacco_mm:x.pacco,lamierino_mm:.5,riempimento:.96,traferro_mm:.03,rocchetto_mm:x.roc,isolamento_mm:x.isolo});
+function calcolaProgetto(){
+  const d={},v={};for(const k of CHIAVI){const t=$("c-"+k).value;v[k]=t;if(k==="ei"||k==="pacco")d[k]=t===""?null:+t;else d[k]=t===""?NaN:+t}
+  try{localStorage.setItem("trasformatore",JSON.stringify(v))}catch{}
+  try{progetto=progetta(d);$("c-errore").textContent="";scriviProgetto(progetto);$("c-esito").hidden=$("chiave").hidden=false}
+  catch(e){progetto=null;$("c-errore").textContent=e.message;$("c-esito").hidden=$("chiave").hidden=true;return}
+  if(sezione==="calcolo"){D=disegnaProgetto(progetto);mostra()}
+}
+for(const k of CHIAVI)$("c-"+k).addEventListener(k==="ei"||k==="f"?"change":"input",()=>{clearTimeout(attesaCalcolo);attesaCalcolo=setTimeout(calcolaProgetto,350)});
+$("c-azzera").onclick=()=>{scriviCampi(INIZIO);calcolaProgetto()};
+const VISTE={modelli:{"v-aperto":true,"v-quote":false,"v-luce":.24,"v-corrente":true},calcolo:{"v-aperto":false,"v-quote":true,"v-luce":1,"v-corrente":false}};
+function vai(s){                            // passa dai modelli al calcolatore e ritorno, ognuno con la sua vista
+  if(s===sezione)return;fermaRacconto();
+  for(const k in VISTE[sezione])VISTE[sezione][k]=k==="v-luce"?+$(k).value:$(k).checked;
+  if(sezione==="modelli")dModello=D;sezione=s;
+  for(const k in VISTE[s])if(k==="v-luce")$(k).value=VISTE[s][k];else $(k).checked=VISTE[s][k];
+  const c=s==="calcolo";$("m-calcolo").setAttribute("aria-pressed",c);$("m-modelli").setAttribute("aria-pressed",!c);
+  $("tabcalcolo").hidden=!c;$("tabdati").hidden=c;$("tabbobine").hidden=c||!SERVER;$("tabmodelli").hidden=c||!MODELLI;
+  $(c||!MODELLI?"s-vista":"s-modelli").prepend($("racconta"));
+  bersaglio.set(0,0,0);sfera=c?{r:3.5,az:-1.05,el:.36}:{r:3.6,az:-.95,el:.42};$("piano").value="";$("posto").value=0;
+  if(c){apri("calcolo");calcolaProgetto()}else{D=dModello;apri(MODELLI?"modelli":SERVER?"bobine":"vista");mostra()}
+}
+$("m-calcolo").onclick=()=>{if(MODELLI)location.hash="calcolatore";else vai("calcolo")};
+$("m-modelli").onclick=()=>{if(MODELLI&&attuale)location.hash=attuale.id;else vai("modelli")};
+
 // ---------- pagina con tutti i modelli
 let attuale=null,richiesta=0;
 async function scompatta(m){
@@ -636,7 +876,7 @@ async function scegli(m){
   await new Promise(r=>setTimeout(r,30));                    // lascia comparire la scritta
   try{
     const d=await scompatta(m);if(io!==richiesta)return;
-    fermaRacconto();D=d;attuale=m;bersaglio.set(0,0,0);sfera={r:3.6,az:-.95,el:.42};$("piano").value="";$("posto").value=0;
+    vai("modelli");fermaRacconto();D=dModello=d;attuale=m;bersaglio.set(0,0,0);sfera={r:3.6,az:-.95,el:.42};$("piano").value="";$("posto").value=0;
     mostra();document.title=m.nome+" - Bobine e trasformatori in 3D";
     for(const b of $("elenco").querySelectorAll("button")){const s=b.dataset.id===m.id;b.setAttribute("aria-current",s);if(s)b.scrollIntoView({block:"nearest"})}
     $("attesa").hidden=true;if(corre)racconta();
@@ -651,10 +891,10 @@ if(MODELLI){
     n.textContent=m.nome;s.textContent=m.dice;t.append(n,s);if(m.foto){const i=new Image;i.src=m.foto;i.alt="";b.append(i)}
     b.append(t);b.dataset.id=m.id;b.onclick=()=>{if(location.hash==="#"+m.id||m===attuale)scegli(m);else location.hash=m.id};$("elenco").append(b);
   }
-  addEventListener("hashchange",()=>{const m=daIndirizzo();if(m&&m!==attuale)scegli(m)});
+  addEventListener("hashchange",()=>{if(location.hash==="#calcolatore"){if(!attuale)attuale=MODELLI[0];richiesta++;$("attesa").hidden=true;return vai("calcolo")}const m=daIndirizzo();if(m&&m!==attuale)scegli(m);else if(m)vai("modelli")});
   $("s-modelli").prepend($("racconta"));                     // il comando dell'animazione sta sopra l'elenco
   $("foto").hidden=self!==top;                               // dentro una cornice i salvataggi sono bloccati
-  apri("modelli");scegli(daIndirizzo()||MODELLI[0]);
+  apri("modelli");if(location.hash==="#calcolatore"){attuale=MODELLI[0];mostra();vai("calcolo")}else scegli(daIndirizzo()||MODELLI[0]);
 }else{apri(SERVER?"bobine":"vista");mostra();if(D.avvio)racconta()}
 if(gl)requestAnimationFrame(t=>{ultimo=t;giro(t)});
 </script>

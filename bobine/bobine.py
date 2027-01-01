@@ -832,8 +832,20 @@ def pagina_modelli():
     return p.replace("<title>Campo magnetico delle bobine</title>", "<title>Bobine e trasformatori in 3D</title>\n"
                      '<meta name="claude:search" content="Raccolta di dieci modelli 3D animati del campo magnetico: '
                      "solenoide, spirale, bobina conica, toroide, Helmholtz, bobine opposte, campo rotante trifase, "
-                     "trasformatori in aria e a lamierini. Si sceglie un modello, si gira in 3D e si leggono i valori "
-                     'calcolati. Vista scura con linee di campo colorate.">', 1)
+                     "trasformatori in aria e a lamierini, su un banco di legno con linee di campo colorate. Comprende un "
+                     "calcolatore di trasformatori da rete: date tensioni e corrente indica lamierino, spire, sezione "
+                     'del filo, riscaldamento e ingombro, e disegna il trasformatore in 3D con le quote.">', 1)
+
+
+def caratteri():
+    righe = []
+    for file, nome, peso in (("barlow-latin-400-normal", "Barlow", 400), ("barlow-latin-600-normal", "Barlow", 600),
+                             ("barlow-semi-condensed-latin-600-normal", "Barlow Semi Condensed", 600)):
+        with open(os.path.join(CARTELLA, "caratteri", file + ".woff2"), "rb") as fh:
+            dati = base64.b64encode(fh.read()).decode()
+        righe.append(f'@font-face{{font-family:"{nome}";font-weight:{peso};font-display:swap;'
+                     f"src:url(data:font/woff2;base64,{dati}) format('woff2')}}")
+    return "\n".join(righe)
 
 
 def pagina(dati, server, modelli=None):
@@ -845,7 +857,8 @@ def pagina(dati, server, modelli=None):
                 esempi[n[:-5].replace("_", " ")] = json.loads(leggi(os.path.join("esempi", n)))
     p = leggi("vista.html")
     for segno, valore in (("/*DATI*/", in_script(dati)), ("/*ESEMPI*/", in_script(esempi)),
-                          ("/*SERVER*/", "true" if server else "false"), ("/*MODELLI*/", in_script(modelli)), ("/*THREE*/", leggi("three.min.js"))):
+                          ("/*SERVER*/", "true" if server else "false"), ("/*MODELLI*/", in_script(modelli)),
+                          ("/*CARATTERI*/", caratteri()), ("/*CALCOLATORE*/", leggi("calcolatore.js")), ("/*THREE*/", leggi("three.min.js"))):
         p = p.replace(segno, valore, 1)
     return p
 

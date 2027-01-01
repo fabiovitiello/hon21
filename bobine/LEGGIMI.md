@@ -28,9 +28,18 @@ python3 bobine.py esempi/solenoide.json --testo --tensione 24 --frequenza 400
 
 Il pulsante **Ricostruzione animata**, nella scheda Vista, mostra in 33 secondi il filo che si avvolge, l'eventuale carico, la corrente, il campo e una sezione. Le bobine singole vengono aperte a metà per mostrare il campo all'interno. Tempi e velocità della corrente sono rallentati per renderli visibili. La resistenza di carico è un disegno schematico: i suoi collegamenti non entrano nel calcolo del campo.
 
+## Calcolatore di trasformatori
+
+Il pulsante **Calcolatore**, in alto, dimensiona un trasformatore da rete a lamierini E-I: si indicano tensione di rete, tensione e corrente in uscita, e si ottengono lamierino e pacco, spire, diametro e sezione dei fili, strati, lunghezze, pesi, tensione a vuoto, perdite, riscaldamento e fusibile. Il disegno 3D è in scala, con le quote. Il calcolo è in `calcolatore.js` e si fa nella pagina, anche senza Python; dal programma, **Calcola il campo in 3D** passa il progetto al calcolo completo.
+
+- Sceglie il nucleo più piccolo che rispetta finestra (90 %), riscaldamento e caduta di tensione. Fili in commercio fino a 2,5 mm, poi più fili in parallelo.
+- `python3 prova_calcolatore.py` (serve node) lo confronta con il calcolo 3D su cinque progetti: tensioni, correnti primarie e induzione entro l'1 %, corrente a vuoto circa 11 % in meno, perdite nel ferro circa 15 % in più.
+- Un solo secondario, carico resistivo. Riscaldamento (formula empirica), smalto e fusibile sono indicativi.
+- Isolamento e distanze di sicurezza verso la rete vanno progettati a parte: il calcolatore non sostituisce le norme né il collaudo.
+
 ## Pagina con tutti i modelli
 
-`--modelli` crea una pagina unica (circa 13 MB, funziona senza Internet) con i dieci esempi: si sceglie dall'elenco, si gira in 3D e si avvia l'animazione. Ogni modello ha il suo indirizzo, per esempio `modelli.html#toroide`. Per cambiare i dati serve invece il programma. Nomi e descrizioni stanno in `MODELLI`, in `bobine.py`; le miniature si rifanno con `miniature/fai.js`.
+`--modelli` crea una pagina unica (circa 13 MB, funziona senza Internet) con i dieci esempi: si sceglie dall'elenco, si gira in 3D e si avvia l'animazione. Ogni modello ha il suo indirizzo, per esempio `modelli.html#toroide`. Per cambiare i dati serve invece il programma. Il calcolatore è all'indirizzo `modelli.html#calcolatore`. Nomi e descrizioni stanno in `MODELLI`, in `bobine.py`; le miniature si rifanno con `miniature/fai.js`.
 
 ## Dati
 
@@ -73,3 +82,5 @@ Con `"tipo": "trasformatore"` si calcola un trasformatore classico con nucleo a 
 `python3 prova_bobine.py` confronta i risultati con formule note e calcola tutti gli esempi; esito atteso `TUTTO OK`. Con `formule` esegue solo i confronti. Sono verifiche di calcolo: nessuna bobina è stata misurata dal vero.
 
 `three.min.js` è three.js r128, licenza MIT in `three-LICENSE.txt`.
+
+Il carattere Barlow, in `caratteri/`, è distribuito con licenza SIL Open Font (`caratteri/OFL.txt`). Legno, metallo ed etichette sono disegnati dal programma: le immagini non sono fotografie.
