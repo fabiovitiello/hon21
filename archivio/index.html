@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>Archivio componenti</title>
-<meta name="claude:search" content="Archivio dei componenti elettronici e delle attrezzature di casa: cassette, buste, scatole e strumenti fotografati uno per uno e un elenco da cercare, filtrare e aggiornare con quantità, posto, sigla e note. Inventario, magazzino, catalogo di elettronica. Fondo bianco e giallo.">
+<meta name="claude:search" content="Archivio dei componenti elettronici e delle attrezzature di casa: cassette, buste, scatole, strumenti e schede fotografati uno per uno e un elenco da cercare, filtrare e aggiornare con quantità, posto, sigla e note. Inventario, magazzino, catalogo di elettronica. Fondo bianco e giallo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=Archivo+Narrow:wght@700&display=swap">
 <style>
@@ -44,8 +44,8 @@ form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}form la
 .act{display:flex;flex-wrap:wrap;gap:8px}.act #del{margin-left:auto;color:var(--hot)}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:520px;background:#1b1a17;color:#fff;padding:10px 10px 10px 16px;border-radius:8px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:5;box-shadow:0 6px 24px #0007}#toast button{background:#f6c02c;color:#1b1a17;border:0;flex:none}
 [hidden]{display:none!important}
-section.buste{grid-column:1/-1}.buste .grid{grid-template-columns:repeat(6,minmax(0,1fr))}.buste .t,.tre .t{aspect-ratio:4/3}.tre .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:620px){.buste .grid{grid-template-columns:repeat(3,minmax(0,1fr))}.boxes{grid-template-columns:1fr}.bar .in{grid-template-columns:1fr 1fr}.bar input{grid-column:1/-1}.bar .pri{grid-column:1/-1}.bar{position:static}li{display:flex;flex-wrap:wrap;gap:8px}li>div:first-child{flex:1 0 100%}li .mod{order:1}li .q{order:2;margin-left:auto;width:132px}.where{justify-self:start;padding:8px 14px}.sel{grid-template-columns:110px 1fr;gap:14px}form{grid-template-columns:1fr}}
+section.buste,section.larga{grid-column:1/-1}.larga .t{aspect-ratio:4/3}.buste .grid{grid-template-columns:repeat(6,minmax(0,1fr))}.buste .t,.tre .t{aspect-ratio:4/3}.tre .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:620px){.larga .grid{grid-template-columns:1fr 1fr}.buste .grid{grid-template-columns:repeat(3,minmax(0,1fr))}.boxes{grid-template-columns:1fr}.bar .in{grid-template-columns:1fr 1fr}.bar input{grid-column:1/-1}.bar .pri{grid-column:1/-1}.bar{position:static}li{display:flex;flex-wrap:wrap;gap:8px}li>div:first-child{flex:1 0 100%}li .mod{order:1}li .q{order:2;margin-left:auto;width:132px}.where{justify-self:start;padding:8px 14px}.sel{grid-template-columns:110px 1fr;gap:14px}form{grid-template-columns:1fr}}
 </style></head><body>
 <header class="band top"><div class="in">
 <div class="head"><h1>Archivio componenti</h1><p class="sum" id="sum" aria-live="polite"></p></div>
@@ -82,8 +82,8 @@ const CAT=['Circuiti integrati','Transistor','Diodi','LED e display','Resistenze
 const ST={ok:'Controllato',foto:'Visto solo in foto',dubbio:'Da identificare'}
 const ZONE=[1,2].map(b=>({t:'Cassetta '+b,p:[...'ABCD'].flatMap(r=>[1,2,3,4].map(c=>`${b}-${r}${c}`))}))
 // per aggiungere una busta, una scatola o uno strumento: aumenta n e pubblica foto/<sigla><numero>.jpg
-for(const[t,s,k,n]of[['Buste','S','buste',6],['Scatole','K','tre',3],['Strumenti e attrezzi','T','tre',3]])ZONE.push({t,k,p:Array.from({length:n},(_,i)=>s+(i+1))})
-const TIPO={S:'Busta',K:'Scatola',T:'Strumento'}
+for(const[t,s,k,n]of[['Buste','S','buste',6],['Scatole','K','tre',3],['Strumenti e attrezzi','T','tre',3],['Schede elettroniche','M','larga',4]])ZONE.push({t,k,p:Array.from({length:n},(_,i)=>s+(i+1))})
+const TIPO={S:'Busta',K:'Scatola',T:'Strumento',M:'Scheda'}
 const POSTI=ZONE.flatMap(z=>z.p),num=p=>p[0]in TIPO
 const corto=p=>num(p)?p.slice(1):p.slice(2),lungo=p=>num(p)?TIPO[p[0]]+' '+p.slice(1):`Cassetta ${p[0]}, scomparto ${p.slice(2)}`
 const F=['nome','sigla','cat','qta','stato','posto','altro','note']
