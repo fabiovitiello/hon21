@@ -12,5 +12,6 @@ Ricostruzione, ricavata da fotografie, di una centralina San Giorgio S.E.I.N. de
 - `pcb/genera_pcb.py`, `pcb/finisci_pcb.py`: rigenerano la scheda (piste con Freerouting 1.9: `.dsn` -> `.ses`).
 - `pcb/verifica_galleggianti.py`: prove con contatti brevi e cavi umidi; risultati in `verifica_galleggianti.txt`.
 - `simulazione/`: simulazione SPICE del circuito originale.
+- `archivio/`: pagina dell'archivio personale di componenti e attrezzature, con le foto degli scomparti. I dati non sono qui: stanno nella pagina https://claude.ai/artifact/Snxh1Tixagssjw8v5uA7Qz (privata).
 
 La scheda non e' ancora stata costruita e provata. Progetto non certificato per la sicurezza a bordo.
