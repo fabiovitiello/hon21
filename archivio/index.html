@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>Archivio componenti</title>
-<meta name="claude:search" content="Archivio dei componenti elettronici e delle attrezzature di casa: due cassette fotografate scomparto per scomparto e un elenco da cercare, filtrare e aggiornare con quantità, posto, sigla e note. Inventario, magazzino, catalogo di elettronica. Fondo bianco e giallo.">
+<meta name="claude:search" content="Archivio dei componenti elettronici e delle attrezzature di casa: cassette e buste fotografate una per una e un elenco da cercare, filtrare e aggiornare con quantità, posto, sigla e note. Inventario, magazzino, catalogo di elettronica. Fondo bianco e giallo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=Archivo+Narrow:wght@700&display=swap">
 <style>
@@ -44,7 +44,8 @@ form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}form la
 .act{display:flex;flex-wrap:wrap;gap:8px}.act #del{margin-left:auto;color:var(--hot)}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:520px;background:#1b1a17;color:#fff;padding:10px 10px 10px 16px;border-radius:8px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:5;box-shadow:0 6px 24px #0007}#toast button{background:#f6c02c;color:#1b1a17;border:0;flex:none}
 [hidden]{display:none!important}
-@media(max-width:620px){.boxes{grid-template-columns:1fr}.bar .in{grid-template-columns:1fr 1fr}.bar input{grid-column:1/-1}.bar .pri{grid-column:1/-1}.bar{position:static}li{grid-template-columns:auto auto minmax(0,1fr);gap:8px 12px}li>div:first-child{grid-column:1/-1}li .mod{order:1}li .q{order:2;justify-self:end;width:150px}.where{justify-self:start;padding:8px 14px}.sel{grid-template-columns:110px 1fr;gap:14px}form{grid-template-columns:1fr}}
+section.buste{grid-column:1/-1}.buste .grid{grid-template-columns:repeat(5,minmax(0,1fr))}.buste .t{aspect-ratio:4/3}
+@media(max-width:620px){.buste .grid{grid-template-columns:repeat(3,minmax(0,1fr))}.boxes{grid-template-columns:1fr}.bar .in{grid-template-columns:1fr 1fr}.bar input{grid-column:1/-1}.bar .pri{grid-column:1/-1}.bar{position:static}li{grid-template-columns:auto auto minmax(0,1fr);gap:8px 12px}li>div:first-child{grid-column:1/-1}li .mod{order:1}li .q{order:2;justify-self:end;width:150px}.where{justify-self:start;padding:8px 14px}.sel{grid-template-columns:110px 1fr;gap:14px}form{grid-template-columns:1fr}}
 </style></head><body>
 <header class="band top"><div class="in">
 <div class="head"><h1>Archivio componenti</h1><p class="sum" id="sum" aria-live="polite"></p></div>
@@ -79,20 +80,23 @@ form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}form la
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const CAT=['Circuiti integrati','Transistor','Diodi','LED e display','Resistenze','Trimmer e potenziometri','Condensatori','Quarzi','Bobine e trasformatori','Relè','Pulsanti e interruttori','Connettori e zoccoli','Audio','Moduli e sensori','Viteria e meccanica','Strumenti di misura','Attrezzi','Cavi','Altro']
 const ST={ok:'Controllato',foto:'Visto solo in foto',dubbio:'Da identificare'}
-const POSTI=[1,2].flatMap(b=>[...'ABCD'].flatMap(r=>[1,2,3,4].map(c=>`${b}-${r}${c}`)))
+const BUSTE=5 // per aggiungere una busta: aumenta il numero e pubblica foto/S<numero>.jpg
+const ZONE=[1,2].map(b=>({t:'Cassetta '+b,p:[...'ABCD'].flatMap(r=>[1,2,3,4].map(c=>`${b}-${r}${c}`))})).concat({t:'Buste',k:'buste',p:Array.from({length:BUSTE},(_,i)=>'S'+(i+1))})
+const POSTI=ZONE.flatMap(z=>z.p),busta=p=>p[0]==='S'
+const corto=p=>busta(p)?p.slice(1):p.slice(2),lungo=p=>busta(p)?'Busta '+p.slice(1):`Cassetta ${p[0]}, scomparto ${p.slice(2)}`
 const F=['nome','sigla','cat','qta','stato','posto','altro','note']
 let db=null,dl=null,items=[],loaded=false,posto='',edit=null,undo=null,tt=0
 const pend={},chain={}
 const opt=(a,v)=>a.map(x=>`<option value="${esc(x)}">${esc(v?v(x):x)}</option>`).join('')
 $('fcat').innerHTML='<option value="">Tutte le categorie</option>'+opt(CAT)
 $('i-cat').innerHTML=opt(CAT)
-$('i-posto').innerHTML=opt(POSTI,p=>`Cassetta ${p[0]}, ${p.slice(2)}`)+'<option value="">Altro posto</option>'
-$('boxes').innerHTML=[1,2].map(b=>`<section><h2>Cassetta ${b}</h2><div class="grid">${POSTI.filter(p=>p[0]==b).map(p=>`<button type="button" class="t" data-p="${p}" aria-pressed="false" aria-label="Cassetta ${b}, scomparto ${p.slice(2)}"><img src="foto/${p}.jpg" alt=""><span>${p.slice(2)}</span><i></i></button>`).join('')}</div></section>`).join('')
-const dove=o=>o.posto||o.altro||'Senza posto'
+$('i-posto').innerHTML=opt(POSTI,lungo)+'<option value="">Altro posto</option>'
+$('boxes').innerHTML=ZONE.map(z=>`<section class="${z.k||''}"><h2>${z.t}</h2><div class="grid">${z.p.map(p=>`<button type="button" class="t" data-p="${p}" aria-pressed="false" aria-label="${lungo(p)}"><img src="foto/${p}.jpg" alt=""><span>${corto(p)}</span><i></i></button>`).join('')}</div></section>`).join('')
+const dove=o=>(o.posto&&busta(o.posto)?lungo(o.posto):o.posto)||o.altro||'Senza posto'
 const q=o=>o.id in pend?pend[o.id].v:o.qta
 function filtra(conPosto){
   const w=$('cerca').value.toLowerCase().split(/\s+/).filter(Boolean),c=$('fcat').value,s=$('fst').value
-  return items.filter(o=>{const t=[o.nome,o.sigla,o.cat,o.note,o.posto,o.altro].join(' ').toLowerCase()
+  return items.filter(o=>{const t=[o.nome,o.sigla,o.cat,o.note,o.posto,dove(o)].join(' ').toLowerCase()
     return w.every(x=>t.includes(x))&&(!c||o.cat===c)&&(!s||(s==='conta'?q(o)==null:o.stato===s))&&(!conPosto||!posto||o.posto===posto)})
 }
 function draw(){
@@ -101,14 +105,14 @@ function draw(){
   document.querySelectorAll('.t').forEach(t=>{const k=n[t.dataset.p]||0;t.lastChild.textContent=k;t.lastChild.hidden=!k;t.classList.toggle('off',!!att&&!k);t.setAttribute('aria-pressed',t.dataset.p===posto)})
   if(loaded)$('sum').innerHTML=[['voci',items.length],['da identificare',items.filter(o=>o.stato==='dubbio').length],['da contare',items.filter(o=>q(o)==null).length]].map(([a,b])=>`<span><b>${b}</b> ${a}</span>`).join('')
   const s=$('sel');s.hidden=!posto
-  if(posto&&s.dataset.p!==posto){s.dataset.p=posto;s.innerHTML=`<img src="foto/${posto}.jpg" alt="Foto dello scomparto"><div><h2>Cassetta ${posto[0]}, scomparto ${posto.slice(2)}</h2><button type="button" id="qui">Aggiungi qui</button><button type="button" id="tutti">Mostra tutto</button></div>`}
+  if(posto&&s.dataset.p!==posto){s.dataset.p=posto;s.innerHTML=`<img src="foto/${posto}.jpg" alt="Foto del contenuto"><div><h2>${lungo(posto)}</h2><button type="button" id="qui">Aggiungi qui</button><button type="button" id="tutti">Mostra tutto</button></div>`}
   $('tit').textContent=att||posto?`${v.length} ${v.length===1?'voce':'voci'}`:'Elenco'
   v.sort((a,b)=>(CAT.indexOf(a.cat)-CAT.indexOf(b.cat))||String(a.nome).localeCompare(String(b.nome),'it'))
   $('ul').innerHTML=v.map(o=>{const n=q(o),i=esc(o.id);return `<li data-id="${i}"><div><b>${esc(o.nome)}</b><p>${[o.sigla,o.cat].filter(Boolean).map(esc).join(', ')}. <span class="st ${o.stato in ST?o.stato:''}">${esc(ST[o.stato]||'')}</span></p>${o.note?`<p>${esc(o.note)}</p>`:''}</div>
 <button type="button" class="where" data-a="dove" aria-label="Posto: ${esc(dove(o))}">${esc(dove(o))}</button>
 <div class="q">${n==null?'<button type="button" class="conta" data-a="conta">Da contare</button>':`<button type="button" data-a="meno" aria-label="Togli uno"${n<=0?' disabled':''}>−</button><b>${esc(n)}</b><button type="button" data-a="piu" aria-label="Aggiungi uno">+</button>`}</div>
 <button type="button" class="mod" data-a="mod">Modifica</button></li>`}).join('')
-  if(loaded){$('msg').hidden=!!v.length;$('msg').textContent=!items.length?'L\'archivio è vuoto. Premi Aggiungi per inserire il primo oggetto.':posto&&!att?'Scomparto vuoto.':'Nessun oggetto corrisponde alla ricerca.'}
+  if(loaded){$('msg').hidden=!!v.length;$('msg').textContent=!items.length?'L\'archivio è vuoto. Premi Aggiungi per inserire il primo oggetto.':posto&&!att?'Qui non c\'è ancora niente.':'Nessun oggetto corrisponde alla ricerca.'}
 }
 function toast(t,f){clearTimeout(tt);undo=f||null;$('toast').firstChild.textContent=t;$('toast').lastChild.hidden=!f;$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,8000)}
 const ref=id=>db.doc('oggetti/'+id)
