@@ -5,6 +5,7 @@ Due schede da 90 x 50 mm, 2 strati, alimentate a 12 V: TX trasforma il segnale d
 - `index.html`: modello 3D, schemi, livelli, componenti, prima accensione. Va aperta da un server web (`python3 -m http.server`).
 - `pcb/tx.kicad_pcb`, `pcb/rx.kicad_pcb`: schede KiCad 7. `pcb/*-gerber.zip`: file per il produttore, con posizioni dei componenti.
 - `pcb/*-drc.txt`: controllo regole. `pcb/verifica.txt`: simulazione ngspice del circuito letto dalle piazzole.
+- `lista-spesa.pdf`: componenti da comprare per le due schede, con ricambi. Si rigenera con `genera_lista.py`, che controlla di non dimenticare pezzi.
 - `foto/`: immagini calcolate con Blender, non fotografie. `3d/fibra-tv.glb`: modello 3D.
 
 ## Rifare le schede
