@@ -9,7 +9,8 @@
     python3 bobine.py x.json --testo            stampa solo i risultati
 
 Serve solo numpy (pip install numpy). Bobine in aria; il ferro è previsto solo
-nel trasformatore a lamierini (trasformatore.py).
+nel trasformatore a lamierini (trasformatore.py). I magneti di un piccolo tokamak
+stanno in tokamak.py.
 Tensioni e correnti sono valori efficaci (RMS); in continua coincidono col valore reale.
 """
 import argparse
@@ -646,6 +647,9 @@ def analizza(conf, punti_griglia=50000):
     if isinstance(conf, dict) and conf.get("tipo") == "trasformatore":
         import trasformatore
         return trasformatore.analizza(conf)
+    if isinstance(conf, dict) and conf.get("tipo") == "tokamak":
+        import tokamak
+        return tokamak.analizza(conf, punti_griglia)
     bobine = prepara(conf)
     e = elettrico(conf, bobine)
     ris = riassunto(conf, bobine, e)
@@ -757,6 +761,8 @@ def testo(r):
     if t.get("rendimento") is not None:
         fuori.append(f"  potenza fornita {si(t['Pfornita'], 'W')}, al carico {si(t['Pcarico'], 'W')}, "
                      f"rendimento {t['rendimento']:.1%}")
+    for nome, v, u in r.get("tokamak", ()):
+        fuori.append(f"  {nome}: " + (f"{v:.2%}" if u == "%" else si(v, u) if u not in ("", "°C") else f"{v:.3g} {u}"))
     if "campo" in r:
         c = r["campo"]
         fuori.append(f"\nCampo al centro delle bobine {si(c['centro'], 'T')}" + (" di picco" if r["f"] else ""))
@@ -770,7 +776,7 @@ def testo(r):
 
 def scrivi_csv(conf, nome, n=401):
     """Campo lungo l'asse della prima bobina: con segno in continua, valori di picco in alternata."""
-    if conf.get("tipo") == "trasformatore":
+    if conf.get("tipo"):
         raise Errore("Il CSV lungo l'asse è previsto solo per le bobine in aria.")
     bobine = prepara(conf)
     e = elettrico(conf, bobine)
@@ -807,6 +813,7 @@ MODELLI = [
     ("Trasformatori", "trasformatore_in_aria", "Trasformatore in aria", "Due bobine affacciate senza nucleo, secondario aperto."),
     ("Trasformatori", "trasformatore_con_carico", "In aria, con carico", "Lo stesso, con una resistenza sul secondario."),
     ("Trasformatori", "trasformatore_a_lamierini", "A lamierini", "Trasformatore classico: il flusso corre nel nucleo di ferro."),
+    ("Fusione", "tokamak", "Mini tokamak", "I magneti che tengono sospeso il plasma: il campo si avvolge a elica."),
 ]
 
 
@@ -830,9 +837,9 @@ def pagina_modelli():
         fatti = list(gruppo.map(calcola_modello, MODELLI))
     p = pagina(fatti[0][1], False, [m for m, _ in fatti])
     return p.replace("<title>Campo magnetico delle bobine</title>", "<title>Bobine e trasformatori in 3D</title>\n"
-                     '<meta name="claude:search" content="Raccolta di dieci modelli 3D animati del campo magnetico: '
+                     '<meta name="claude:search" content="Raccolta di undici modelli 3D animati del campo magnetico: '
                      "solenoide, spirale, bobina conica, toroide, Helmholtz, bobine opposte, campo rotante trifase, "
-                     "trasformatori in aria e a lamierini, su un banco di legno con linee di campo colorate. Comprende un "
+                     "trasformatori in aria e a lamierini, magneti di un mini tokamak, su un banco di legno con linee di campo colorate. Comprende un "
                      "calcolatore di trasformatori da rete: date tensioni e corrente indica lamierino, spire, sezione "
                      'del filo, riscaldamento e ingombro, e disegna il trasformatore in 3D con le quote.">', 1)
 
@@ -940,6 +947,8 @@ def main():
         with open(a.config or os.path.join(CARTELLA, "esempi", "solenoide.json"), encoding="utf-8") as fh:
             conf = json.load(fh)
         if a.tensione is not None or a.corrente is not None:
+            if conf.get("tipo") == "tokamak":
+                raise Errore("Per il tokamak le correnti si indicano nel file, bobina per bobina.")
             if conf.get("tipo") == "trasformatore" and a.corrente is not None:
                 raise Errore("Per il trasformatore si indica solo la tensione: la corrente la decide il carico.")
             if conf.get("collegamento") == "indipendenti":
@@ -961,6 +970,9 @@ def main():
         elif a.testo and conf.get("tipo") == "trasformatore":
             import trasformatore
             print(testo(trasformatore.analizza(conf, solo_testo=True)["ris"]))
+        elif a.testo and conf.get("tipo") == "tokamak":
+            import tokamak
+            print(testo(tokamak.analizza(conf, solo_testo=True)["ris"]))
         elif a.testo:
             b = prepara(conf)
             print(testo(riassunto(conf, b, elettrico(conf, b))))

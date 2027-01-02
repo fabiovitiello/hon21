@@ -188,6 +188,88 @@ prova("lamierini, induttanza dispersa (formula approssimata)", r["ls"],
 fc = [np.abs(q).max() for q in (t.g.divergenza([a * t.g.area(k) for k, a in enumerate(t.fmain)]),)][0]
 prova("lamierini, il flusso si conserva (div B = 0)", fc / (r["b"] * t.area), 0, 1e-4)
 
+# tokamak
+import tokamak  # noqa: E402
+
+ct = json.load(open(os.path.join(B.CARTELLA, "esempi", "tokamak.json")))
+k = tokamak.Tokamak(ct)
+r = k.calcola()
+ang = np.arange(160) * 2 * math.pi / 160
+q = np.column_stack([k.R * np.cos(ang), k.R * np.sin(ang), 0 * ang])
+bd = k.Id * B.campo(q, k.bobine[:1], np.float64)[0]
+prova("tokamak, campo toroidale = mu0 N I / (2 pi R)",
+      abs(np.mean(bd[:, 1] * np.cos(ang) - bd[:, 0] * np.sin(ang))), B.MU0 * 256 * 300 / (2 * math.pi * 0.15), 2e-3)
+q = np.array([[0.1, 0.05, 0.03], [0.17, 0, -0.04], [0.01, 0, 0.02]])
+for i in (1, 2):                                        # anelli ellittici contro filo elicoidale
+    b = k.bobine[i]
+    a1 = B.MU0 / (4 * math.pi) * b.anelli.campo(q)
+    a2 = B.MU0 / (4 * math.pi) * B.Sorgente(b.punti, b.a, np.float64).campo(q)
+    prova(f"tokamak, {b.nome}: anelli e filo danno lo stesso campo",
+          np.abs(a1 - a2).max() / np.abs(a2).max(), 0, 2e-2)
+for dove, p, tolleranza in (("fuori", (0.225, 0.05), 1e-4), ("dentro", (0.165, 0.02), 3e-3)):
+    # dentro il plasma gli anelli sono smussati: il campo è esatto a meno di termini raggio dell'anello / R
+    (x, y), h = np.array(p)[:, None], 1e-4
+    d2 = [float(k.flusso(x + i * h, y + j * h)[0]) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+    br, bz = k.poloidale(x, y)
+    prova(f"tokamak, {dove} il plasma, Bz dal flusso", bz[0], (d2[0] - d2[1]) / (2 * h * x[0]), tolleranza)
+    prova(f"tokamak, {dove} il plasma, Br dal flusso", br[0], -(d2[2] - d2[3]) / (2 * h * x[0]), tolleranza)
+# equilibrio: campo verticale di Shafranov con beta poloidale e induttanza interna della soluzione
+pl, dA = k.plasma, (k.a / 9) ** 2
+fl = k.flusso(pl.r, pl.z)
+norm = np.clip((k.fa - fl) / (k.fa - k.fb), 0, 1)
+vol = 2 * math.pi * pl.r * dA
+bp2 = np.sum((np.array(k.poloidale(pl.r, pl.z)) ** 2).sum(0) * vol)
+giro = k.giro_di(0.985, 200)[1]
+perim = np.linalg.norm(np.diff(giro, axis=0), axis=1).sum()
+bpa = B.MU0 * k.Ip / perim
+betap = 2 * B.MU0 * np.sum(k.p0 * (1 - norm) ** 2 * vol) / vol.sum() / bpa ** 2
+li = bp2 / vol.sum() / bpa ** 2
+ester = k.poloidale(np.array([k.Ra]), np.zeros(1))[1] - pl.brz(np.array([k.Ra]), np.zeros(1))[1] * k.Ip
+prova("tokamak, campo verticale di Shafranov", abs(ester[0]), B.MU0 * k.Ip / (4 * math.pi * k.R) *
+      (math.log(8 * k.R / (k.a * math.sqrt(k.kappa))) + betap + li / 2 - 1.5), 0.12)
+prova("tokamak, flusso costante sul bordo voluto", k.errore_bordo, 0, 0.06)
+# q seguendo in 3D una linea vera, con l'ondulazione delle bobine
+veloce, x, fi, s = k.campo_veloce(), np.array([[k.fuori(0.6), 0, 0]]), 0.0, 1.5e-3
+for passo in range(20000):
+    m = veloce(x)
+    m = veloce(x + s / 2 * m / np.linalg.norm(m))
+    y = x + s * m / np.linalg.norm(m)
+    fi += math.remainder(math.atan2(y[0, 1], y[0, 0]) - math.atan2(x[0, 1], x[0, 0]), 2 * math.pi)
+    if passo > 50 and x[0, 2] * y[0, 2] < 0 and math.hypot(*y[0, :2]) > k.Ra:
+        break
+    x = y
+prova("tokamak, fattore di sicurezza da una linea in 3D", abs(fi) / (2 * math.pi), k.giro_di(0.6)[0], 1e-2)
+# formule del toro: induttanza e spinta verso l'asse, sul profilo medio della D
+pr = k.p + k.n * k.spesso / 2
+pr = np.vstack([pr, pr[:1]])
+rm, dr, dz = (pr[1:, 0] + pr[:-1, 0]) / 2, np.diff(pr[:, 0]), np.diff(pr[:, 1])
+zm = (pr[1:, 1] + pr[:-1, 1]) / 2
+prova("tokamak, induttanza delle bobine a D", r["L"][0, 0], B.MU0 * 256 ** 2 / (2 * math.pi) * abs(np.sum(zm / rm * dr)), 0.06)
+
+
+def spinta(n):
+    """Spinta totale su n anelli a D di una spira sola, a pari ampere-spire: solo il campo degli altri anelli."""
+    u, tot = pr[::8] if len(pr) % 8 == 1 else np.vstack([pr[:-1:8], pr[:1]]), 256 * 300
+    x = np.column_stack([u[:, 0], 0 * u[:, 0], u[:, 1]])
+    bb = sum(B.MU0 / (4 * math.pi) * B.Sorgente(np.column_stack([
+        u[:, 0] * math.cos(t), u[:, 0] * math.sin(t), u[:, 1]]), 1e-3, np.float64).campo((x[1:] + x[:-1]) / 2)
+        for t in 2 * math.pi * np.arange(1, n) / n)
+    return -np.cross(np.diff(x, axis=0), bb).sum(0)[0] * tot ** 2 / n
+
+
+prova("tokamak, spinta verso l'asse, 16 anelli concentrati", r["forza"] * 16, spinta(16), 2e-2)
+prova("la stessa con 128 anelli tende alla formula del toro", spinta(128),
+      B.MU0 * (256 * 300) ** 2 / (4 * math.pi) * abs(np.sum(dz / rm)), 2.5e-2)
+for nome, cambia in (("plasma troppo largo", dict(raggio_minore_mm=90)), ("solenoide troppo grosso", dict(raggio_solenoide_mm=45)),
+                     ("bobine a D che si toccano", dict(spire_d=25, strati_d=2)), ("plasma troppo alto", dict(allungamento=3)),
+                     ("tokamak in alternata", dict(frequenza_Hz=50)), ("corrente non numerica", dict(corrente_d_A="tanta"))):
+    try:
+        tokamak.Tokamak({**ct, **cambia})
+        trovato = 0.0
+    except B.Errore:
+        trovato = 1.0
+    prova(f"tokamak, rifiuta: {nome}", trovato, 1, 0)
+
 # configurazioni sbagliate: messaggio chiaro, non un arresto
 base = conf(raggio_mm=10)
 for nome, cambia in (("passo troppo piccolo", dict(spire=5, passo_mm=0.1)), ("raggio negativo", dict(raggio_mm=-1)),

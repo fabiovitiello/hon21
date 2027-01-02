@@ -138,7 +138,9 @@ details{margin:12px 0}summary{cursor:pointer;min-height:40px;display:flex;align-
     <h2>Mostra</h2>
     <label class="spunta"><input type="checkbox" id="v-rame" checked>Avvolgimenti</label>
     <label class="spunta solo-nucleo"><input type="checkbox" id="v-nucleo" checked>Nucleo a lamierini</label>
-    <label class="spunta solo-nucleo"><input type="checkbox" id="v-aperto" checked>Aperto a metà</label>
+    <label class="spunta solo-plasma"><input type="checkbox" id="v-plasma" checked>Plasma</label>
+    <label class="spunta solo-plasma"><input type="checkbox" id="v-telai" checked>Telai isolanti</label>
+    <label class="spunta solo-aperto"><input type="checkbox" id="v-aperto" checked>Aperto a metà</label>
     <label class="spunta solo-calcolo"><input type="checkbox" id="v-nastro" checked>Nastro ed etichetta</label>
     <label class="spunta"><input type="checkbox" id="v-quote">Misure in millimetri</label>
     <label class="spunta"><input type="checkbox" id="v-moneta" checked>Moneta da 1 euro, per la scala</label>
@@ -301,7 +303,7 @@ if(gl)scena.add(sfondo,banco,contatto,sole,moneta,gQuote);
 let luce=.24;
 function illumina(k){                       // 1 = luce di giorno, 0 = buio: si vede solo il campo
   luce=k;uSfondo.luce.value=k;sole.intensity=2.1*k*(.35+.65*k);const e=.12+.88*k;
-  for(const m of mRami)m.envMapIntensity=1.25*e;
+  for(const m of mRami)m.envMapIntensity=1.25*e;mTelaio.envMapIntensity=.7*e;
   for(const m of[mFerro,mRocchetto,mVite,mNastro,mStagno,...mMoneta])m.envMapIntensity=e;mBanco.envMapIntensity=.02+.66*k*k;mEtichetta.envMapIntensity=.05+.5*k;
   const c=k>.45?.03:.8;mQuote.color.setScalar(c);mFrecce.color.setScalar(c);contatto.material.opacity=.25+.75*k;
 }
@@ -311,6 +313,7 @@ function arreda(){                          // appoggia l'oggetto sul banco, met
   for(const g of gRame.children){g.geometry.computeBoundingBox();const q=g.geometry.boundingBox;for(let i=0;i<3;i++){a[i]=Math.min(a[i],q.min.getComponent(i));b[i]=Math.max(b[i],q.max.getComponent(i))}}
   const rame=[...a,...b];
   if(N){const W=(N.colonna+N.larga)*S,T=(N.alta/2+N.colonna/2)*S,e=Math.max(N.pacco/2+N.ingombro,0)*S;a[0]=-W;b[0]=W;a[2]=-T;b[2]=T;a[1]=Math.min(a[1],-e);b[1]=Math.max(b[1],e)}
+  if(D.tokamak){const r=Math.max(...D.tokamak.telaio.map(p=>p[0]))*S;for(const i of[0,1]){a[i]=Math.min(a[i],-r);b[i]=Math.max(b[i],r)}b[2]=-(a[2]=-D.tokamak.fondo*S)}
   const z=a[2]-.002;banco.position.set(0,0,z);contatto.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,z+.001);contatto.scale.set((b[0]-a[0])*1.5+.1,(b[1]-a[1])*1.5+.1,1);
   if(tLegno)tLegno.repeat.setScalar(18/S/.5);                       // il disegno copre 50 cm veri
   moneta.scale.setScalar(S);moneta.rotation.set(Math.PI/2,Math.PI*.62,0);moneta.position.set(a[0]-.0117*S-.17,a[1]*.35,z+.00117*S);
@@ -337,10 +340,31 @@ function scriviQuote(){                     // etichette delle quote, sopra la s
 }
 const ombre=()=>{if(gl)R.shadowMap.needsUpdate=true};
 const gRame=new THREE.Group(),gLinee=new THREE.Group();
+// tokamak: telai isolanti e plasma (il plasma è gas che brilla: qui superfici trasparenti, una dentro l'altra)
+const gTelai=new THREE.Group(),gPlasma=new THREE.Group(),gGiri=new THREE.Group();
+const mTelaio=new THREE.MeshPhysicalMaterial({color:tinta(0xbfc79a),metalness:0,roughness:.38,clearcoat:.35,clearcoatRoughness:.3,side:THREE.DoubleSide,clippingPlanes:[spacco],clipShadows:true});
+const uPlasma={forza:{value:1},taglio:{value:99}};
+const mPlasma=dentro=>new THREE.ShaderMaterial({uniforms:{...uPlasma,dentro:{value:dentro}},transparent:true,depthWrite:false,side:THREE.DoubleSide,
+  vertexShader:"varying vec3 vN,vV;varying float vZ;void main(){vec4 p=modelViewMatrix*vec4(position,1.);vN=normalMatrix*normal;vV=-p.xyz;vZ=position.z;gl_Position=projectionMatrix*p;}",
+  fragmentShader:"varying vec3 vN,vV;varying float vZ;uniform float forza,taglio,dentro;void main(){if(vZ>taglio)discard;float f=1.-abs(dot(normalize(vN),normalize(vV)));vec3 c=mix(vec3(.98,.24,.52),vec3(1.,.78,.86),dentro);gl_FragColor=vec4(c*(.95+.35*f*f),forza*(mix(.08,.2,dentro)+.5*pow(f,2.5)));}"});
+function tokamak3d(T){
+  const giro=(l,mat,n=160)=>{                // sagoma (r, z) chiusa fatta girare attorno all'asse
+    const g=new THREE.LatheGeometry(l.map(p=>new THREE.Vector2(p[0]*S,p[1]*S)),n);g.rotateX(Math.PI/2);return new THREE.Mesh(g,mat)};
+  T.superfici.forEach((l,i)=>{const m=giro([...l,l[0]],mPlasma(1-i/2));m.renderOrder=4+(2-i)*.1;m.frustumCulled=false;gPlasma.add(m)});
+  const f=new THREE.Shape(T.telaio.map(p=>new THREE.Vector2(p[0]*S,p[1]*S))),q=.005*S,
+    g=new THREE.ExtrudeGeometry(f,{depth:q,bevelEnabled:false,curveSegments:1});g.translate(0,0,-q/2);g.rotateX(Math.PI/2);
+  const quante=T.n%2?T.n:T.n/2;               // una costola ogni due spazi tra le bobine a D
+  for(let i=0;i<quante;i++){const m=new THREE.Mesh(g,mTelaio);m.rotation.z=(2*i*(T.n%2?.5:1)+.5)*2*Math.PI/T.n;gTelai.add(m)}
+  const z=-T.fondo,t=T.tubo-.0005,a=T.alto;   // rocchetto del solenoide centrale, con il piede
+  gTelai.add(giro([[t-.003,z],[T.fuori+.004,z],[T.fuori+.004,z+.004],[t,z+.004],[t,-a-.005],[T.fuori,-a-.005],[T.fuori,-a-.001],[t,-a-.001],[t,a+.001],[T.fuori,a+.001],[T.fuori,a+.005],[t-.003,a+.005],[t-.003,z]],mTelaio,72));
+  for(const m of gTelai.children)m.castShadow=m.receiveShadow=true;
+  gGiri.add(linee3d(T.linee,S,D.centro));
+}
+const taglioD=()=>{const a=Math.PI/D.tokamak.n;return[Math.sin(a),-Math.cos(a),0]};   // il taglio passa tra due bobine a D
 const nebbia=new THREE.Mesh(new THREE.BoxGeometry(2,2,2),mNebbia);nebbia.renderOrder=5;nebbia.frustumCulled=false;
 const piano=new THREE.Mesh(new THREE.PlaneGeometry(1,1),mPiano);piano.renderOrder=1;piano.visible=false;gLinee.renderOrder=3;
 const telaio=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1,1)),new THREE.LineBasicMaterial({color:0x8a96a6}));piano.add(telaio);
-scena.add(gCorrente,gCarico,gRame,gLinee,nebbia,piano);
+scena.add(gCorrente,gCarico,gRame,gLinee,gTelai,gPlasma,gGiri,nebbia,piano);
 
 // ---------- geometria: tubo lungo una spezzata, con riferimento trasportato
 function terne(P){
@@ -479,7 +503,7 @@ function costruisci(){
   S=1/Math.max(...D.mezzi);assiM=D.mezzi.map(m=>m*S);
   CRe=new Uint16Array(crudo(D.re));CIm=new Uint16Array(crudo(D.im));
   if(!gl)return;
-  lamiere=null;for(const g of[gRame,gLinee,gCorrente,gCarico,gNucleo,gNastro])while(g.children.length){const c=g.children[0];g.remove(c);c.traverse(x=>x.geometry&&x.geometry.dispose())}
+  lamiere=null;for(const g of[gRame,gLinee,gCorrente,gCarico,gNucleo,gNastro,gTelai,gPlasma,gGiri])while(g.children.length){const c=g.children[0];g.remove(c);c.traverse(x=>x.geometry&&x.geometry.dispose())}
   for(const[k,a]of[["tRe",CRe],["tIm",CIm]]){
     if(U[k].value)U[k].value.dispose();
     const t=new THREE.DataTexture3D(a,...D.dim);t.format=THREE.RGBAFormat;t.type=THREE.HalfFloatType;t.internalFormat="RGBA16F";
@@ -489,11 +513,12 @@ function costruisci(){
   for(const f of D.fili){
     const P=new Float32Array(crudo(f.p));for(let i=0;i<P.length;i++)P[i]=(P[i]-D.centro[i%3])*S;
     const r=Math.max(f.a*S,.003),g=filo3d(P,r,P.length>15000?8:12);g.userData.passi=[P.length/3-1,(P.length>15000?8:12)*6];
-    const t=new THREE.Mesh(g,mRami[gRame.children.length%3]);t.castShadow=t.receiveShadow=true;gRame.add(t);
+    const t=new THREE.Mesh(g,mRami[D.tokamak?Math.min(2,gRame.children.length):gRame.children.length%3]);t.castShadow=t.receiveShadow=true;gRame.add(t);
     const m=mCorrente();m.uniforms.grosso.value=r*.06+.0006;const c=new THREE.Mesh(g,m);c.renderOrder=2;c.frustumCulled=false;gCorrente.add(c);
     if(f.carico)gCarico.add(carico3d(f,P));
   }
   if(D.nucleo)nucleo3d(D.nucleo);
+  if(D.tokamak)tokamak3d(D.tokamak);
   for(const s of D.linee)gLinee.add(linee3d(s.l,S,D.centro));
   spostaPiano();arreda();ombre();
 }
@@ -521,8 +546,7 @@ function aggiornaFase(){
 }
 function testiVista(){
   const a=alternata();$("fase").hidden=!a;$("leggifase").textContent=a?"":"Corrente continua";
-  document.querySelectorAll(".solo-nucleo").forEach(e=>e.hidden=!D.nucleo);
-  for(const[k,v]of[[".solo-calcolo",!D.calcolo],[".solo-campo",!!D.calcolo]])document.querySelectorAll(k).forEach(e=>e.hidden=v);
+  for(const[k,v]of[[".solo-nucleo",!D.nucleo],[".solo-plasma",!D.tokamak],[".solo-aperto",!D.nucleo&&!D.tokamak],[".solo-calcolo",!D.calcolo],[".solo-campo",!!D.calcolo]])document.querySelectorAll(k).forEach(e=>e.hidden=v);
   $("scala").hidden=$("tempo").hidden=!!D.calcolo;
   $("titoloscala").textContent="Intensità del campo magnetico"+(a?", istante per istante":"");
   $("barra").style.background="linear-gradient(90deg,"+COL.map(c=>"rgb("+c.map(x=>Math.round(255*x))+")")+")";
@@ -561,10 +585,11 @@ function giro(t){
 }
 
 // ---------- ricostruzione animata
-const durata=()=>D.calcolo?18:33;let racconto=-1,mano=false,partenza=-.95,lato="1",davanti=1;
+const durata=()=>D.calcolo?18:D.tokamak?46:33;let racconto=-1,mano=false,partenza=-.95,lato="1",davanti=1;
 const sale=(t,a,b)=>{const x=Math.max(0,Math.min(1,(t-a)/(b-a)));return x*x*(3-2*x)};
 function spunte(){gNucleo.visible=$("v-nucleo").checked;gNastro.visible=!!D.calcolo&&$("v-nastro").checked&&$("v-rame").checked;moneta.visible=$("v-moneta").checked;$("scala").hidden=!!D.calcolo;mBanco.opacity=1;contatto.visible=true;illumina(+$("v-luce").value);ombre();
-  if(D.nucleo&&$("v-aperto").checked)spacca([0,-1,0],0);else spacca([0,0,1],99);gRame.visible=gCarico.visible=$("v-rame").checked;gCorrente.visible=$("v-corrente").checked;gLinee.visible=$("v-linee").checked;nebbia.visible=!D.calcolo&&$("v-nebbia").checked;U.densita.value=+$("densita").value}
+  const K=D.tokamak;gGiri.visible=false;gPlasma.visible=!!K&&$("v-plasma").checked;gTelai.visible=!!K&&$("v-telai").checked;uPlasma.forza.value=1;uPlasma.taglio.value=99;
+  if((D.nucleo||K)&&$("v-aperto").checked)spacca(K?taglioD():[0,-1,0],0);else spacca([0,0,1],99);gRame.visible=gCarico.visible=$("v-rame").checked;gCorrente.visible=$("v-corrente").checked;gLinee.visible=$("v-linee").checked;nebbia.visible=!D.calcolo&&$("v-nebbia").checked;U.densita.value=$("densita").value*(D.tokamak?.12:1)}
 function avvolgi(k,p){const g=gRame.children[k].geometry,[n,l]=g.userData.passi;const q=p>=1?Infinity:Math.floor(p*n)*l;if(g.drawRange.count!==q){g.setDrawRange(0,q);ombre()}}
 function tappaNucleo(t){                 // trasformatore: avvolgimenti, lamierini, corrente, flusso
   const X=D.testi,n=D.fili.length,r=D.ris;let d="";
@@ -586,9 +611,36 @@ function tappaNucleo(t){                 // trasformatore: avvolgimenti, lamieri
 }
 function scriviDidascalia(d){              // numero e unità restano sulla stessa riga
   d=d.replace(/(\d) (?=(?:[kmµnp]?(?:T|A|V|W|Hz|m|Ω|s)|mm|mm²|%)(?![a-zà-ù]))/g,"$1\u00a0");if($("didascalia").textContent!==d)$("didascalia").textContent=d;
-  $("scala").hidden=D.calcolo||!gLinee.visible&&!nebbia.visible&&!piano.visible;
+  $("scala").hidden=D.calcolo||!gLinee.visible&&!gGiri.visible&&!nebbia.visible&&!piano.visible;
 }
-function tappa(t){if(D.nucleo)return tappaNucleo(t);                       // ogni istante dipende solo da t
+function tappaTokamak(t){                // magneti uno alla volta, poi campo, plasma ed eliche
+  const r=D.ris,b=r.bobine,v=Object.fromEntries(r.tokamak.map(x=>[x[0].split(" ").slice(0,3).join(" "),x[1]])),n=D.fili.length,a=Math.PI/D.tokamak.n;let d="";
+  const aperto=sale(t,15,17.5)*(1-sale(t,35,36.5)),piatto=sale(t,36.5,39)*(1-sale(t,42.5,44.5));
+  if(!mano)sfera={r:3.9-.45*sale(t,15,18)+.5*sale(t,36,39)+.1*sale(t,43,46),az:-1.25+a+.55*Math.sin(t*.13),el:.5-.12*sale(t,8,15)+.5*piatto};
+  avvolgi(0,sale(t,.2,6));avvolgi(1,sale(t,6.2,8.4));for(let k=2;k<n;k++)avvolgi(k,sale(t,8.6+(k-2)*.45,9.6+(k-2)*.45));
+  gRame.visible=true;gCarico.visible=gNucleo.visible=false;gTelai.visible=t>12;moneta.visible=true;
+  illumina(1-.84*sale(t,14,17)+.5*sale(t,42.5,45));
+  acceso=sale(t,15,16.5);gCorrente.visible=acceso>0;
+  if(piatto>0)spacca([0,0,1],1.1*(1-piatto));else spacca(taglioD(),1.1*(1-aperto));
+  const eliche=t>25.5;gGiri.visible=t>16.5&&!eliche&&t<25;gLinee.visible=eliche&&piatto<.6;
+  uL.cresce.value=eliche?sale(t,25.5,31)*3:sale(t,16.5,20);
+  uPlasma.forza.value=sale(t,21,23.5);gPlasma.visible=t>21;uPlasma.taglio.value=piatto>0?1.1*(1-piatto):99;
+  const taglio=piatto>0;nebbia.visible=false;
+  if(piano.visible!==taglio||taglio){$("piano").value=taglio?"2":"";$("posto").value=taglio?Math.min(1,1.1*(1-piatto)/assiM[2]):0;spostaPiano()}
+  const A=i=>si(b[i].I.m,"A",3);
+  if(t<6.1)d=b[0].nome+" in serie, attorno alla ciambella: "+num(b[0].spire)+" spire, "+num(b[0].lunghezza,3)+" m di filo";
+  else if(t<8.5)d="Solenoide centrale: "+num(b[1].spire)+" spire";
+  else if(t<12)d="Sei bobine poloidali, a coppie sopra e sotto";
+  else if(t<15)d="Telai isolanti, per reggere tutto";
+  else if(t<21)d=A(0)+" nelle bobine a D: un campo ad anello, "+si(v["Campo toroidale al"],"T",3)+" al centro della ciambella";
+  else if(t<25.5)d="Il solenoide centrale, cambiando corrente, fa da primario: il plasma è l'unica spira del secondario, con "+si(v["Corrente nel plasma"],"A",3);
+  else if(t<31)d="I due campi sommati fanno linee a elica, che avvolgono il plasma";
+  else if(t<36.5)d="Le bobine poloidali, fino a "+si(Math.max(...b.slice(2).map(x=>x.I.m)),"A",3)+", lo tengono centrato e gli danno la forma";
+  else if(t<42.5)d="Sezione orizzontale: il campo cresce verso l'asse, dove le bobine a D sono vicine";
+  else d="Calcolati i magneti e l'equilibrio in un istante, non la fusione";
+  scriviDidascalia(d);
+}
+function tappa(t){if(D.tokamak)return tappaTokamak(t);if(D.nucleo)return tappaNucleo(t);                       // ogni istante dipende solo da t
   const n=D.fili.length,r=D.ris,rotante=r.campo.minore>.8*r.campo.centro&&r.campo.centro>.02*D.scala,toro=r.campo.anello!=null,nullo=n===2&&D.linee.length>0&&r.campo.centro<.005*D.scala,conCarico=gCarico.children.length>0;let d="";
   if(!mano)sfera={r:toro?2.35-.1*sale(t,12.5,16):2.35+.95*sale(t,12.5,16)-.35*sale(t,27,33),az:partenza+t*.17,el:.62-.2*sale(t,8,14)+((rotante||toro)&&r.campo.piano===2?.45*sale(t,19,22):0)};
   for(let k=0;k<n;k++)avvolgi(k,sale(t,.3+7*k/n,.1+7*(k+1)/n));
@@ -637,7 +689,8 @@ tela.addEventListener("pointermove",e=>{
 });
 tela.addEventListener("wheel",e=>{e.preventDefault();mano=true;avvicina(Math.exp(e.deltaY*.0011))},{passive:false});
 document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{bersaglio.set(0,0,0);const v=b.dataset.v;sfera={r:3.6,az:v==="tre"?-.95:-Math.PI/2,el:v==="tre"?.42:v==="alto"?1.55:0}});
-for(const i of["v-nucleo","v-nastro","v-aperto","v-rame","v-corrente","v-linee","v-nebbia"])$(i).onchange=()=>{fermaRacconto();spunte()};
+for(const i of["v-nucleo","v-plasma","v-telai","v-nastro","v-aperto","v-rame","v-corrente","v-linee","v-nebbia"])$(i).onchange=()=>{fermaRacconto();spunte()};
+$("v-quote").addEventListener("change",()=>{if(D.tokamak&&$("v-quote").checked){bersaglio.set(0,0,0);sfera.r=Math.max(sfera.r,5.1)}});   // oggetto grande: le quote devono starci
 $("densita").oninput=$("v-luce").oninput=()=>{fermaRacconto();spunte()};
 function spostaPiano(){
   const a=$("piano").value;piano.visible=a!=="";$("posto").disabled=a==="";$("sonda").hidden=true;
@@ -678,13 +731,13 @@ function risultati(){
   for(const n of r.note)el("p",n,"nota");
   const t=r.totale;el("h2","Insieme");
   tab([r.campo.anello!=null&&["Campo dentro l'anello"+(f?" (picco)":""),si(r.campo.anello,"T")],["Campo massimo mostrato"+(f?" (picco)":""),si(r.campo.massimo,"T")],["Campo al centro"+(f?" (picco)":""),si(r.campo.centro,"T")],r.campo.scarto<.05&&["Variazione entro "+num(r.campo.raggio_uniforme*1e3,2)+" mm dal centro","≤ "+num(Math.ceil(r.campo.scarto*1e3)/10,2)+" %"],
-    ...(r.extra||[]).map(x=>[x[0],si(x[1],x[2])]),t.V!=null&&["Tensione",si(t.V,"V")],t.I!=null&&["Corrente",si(t.I,"A")],t.Z!=null&&["Impedenza",si(t.Z,"Ω")],t.L!=null&&["Induttanza",si(t.L,"H")],
+    ...(r.tokamak||[]).map(x=>[x[0],x[2]==="%"?num(x[1]*100,2)+" %":si(x[1],x[2],x[2]?4:3).trim()]),...(r.extra||[]).map(x=>[x[0],si(x[1],x[2])]),t.V!=null&&["Tensione",si(t.V,"V")],t.I!=null&&["Corrente",si(t.I,"A")],t.Z!=null&&["Impedenza",si(t.Z,"Ω")],t.L!=null&&["Induttanza",si(t.L,"H")],
     f&&t.cosfi!=null&&["cos φ",num(t.cosfi,3)],t.rendimento!=null&&["Potenza fornita",si(t.Pfornita,"W")],t.rendimento!=null&&["Potenza al carico",si(t.Pcarico,"W")],["Calore nel rame",si(t.P,"W")],t.rendimento!=null&&["Rendimento",num(t.rendimento*100,3)+" %"],t.energia!=null&&["Energia nel campo"+(f?" (media)":""),si(t.energia,"J")],["Frequenza",f?si(r.f,"Hz"):"continua"],r.delta&&["Profondità di pelle",num(r.delta,3)+" mm"],["Temperatura del rame",num(r.temp)+" °C"]]);
   for(const b of r.bobine){el("h2",b.nome);
     tab([["Corrente",si(b.I.m,"A")+g(b.I)],["Tensione",si(b.V.m,"V")+g(b.V)],b.carico&&["Carico",si(b.carico,"Ω")],b.carico&&["Potenza al carico",si(b.Pcarico,"W")],["Densità di corrente",num(b.J,3)+" A/mm²"],["Induttanza",si(b.L,"H")],
       ["Resistenza in continua",si(b.Rdc,"Ω")],f&&["Resistenza a "+si(r.f,"Hz"),si(b.Rac,"Ω")],["Filo",num(b.lunghezza)+" m"],["Rame",num(b.sezione,3)+" mm², Ø "+num(b.diametro,3)+" mm"],["Peso del rame",si(b.peso*1e3,"g",3)]])}
   if(r.accoppiamenti.length){el("h2","Accoppiamento");tab(r.accoppiamenti.map(a=>[a.a+" con "+a.b,si(a.M,"H",3)+", k = "+num(a.k,3)]))}
-  el("p",r.extra?"Valori efficaci, salvo dove è scritto picco. Curva del ferro e perdite indicative per lamierino M530-50A.":"Valori efficaci, salvo dove è scritto picco. Bobine in aria, senza nucleo; capacità tra le spire non considerate.","piccolo");
+  el("p",r.tokamak?"Equilibrio a simmetria assiale, in un istante, senza camera metallica. Il flusso che serve non comprende quello consumato dalla resistenza del plasma. Non sono calcolati accensione, temperatura, stabilità e fusione. I telai sono solo disegnati.":r.extra?"Valori efficaci, salvo dove è scritto picco. Curva del ferro e perdite indicative per lamierino M530-50A.":"Valori efficaci, salvo dove è scritto picco. Bobine in aria, senza nucleo; capacità tra le spire non considerate.","piccolo");
 }
 
 // ---------- modulo delle bobine
@@ -712,9 +765,13 @@ const CAMPI_NUCLEO=[["tensione_V","Tensione primario (V)"],["frequenza_Hz","Freq
   ["spire_primario","Spire primario"],["sezione_primario_mm2","Filo primario (mm²)"],["spire_secondario","Spire secondario"],["sezione_secondario_mm2","Filo secondario (mm²)"],
   ["colonna_mm","Colonna centrale (mm)"],["pacco_mm","Spessore del pacco (mm)"],["finestra_larga_mm","Finestra, larghezza (mm)"],["finestra_alta_mm","Finestra, altezza (mm)"],
   ["lamierino_mm","Spessore lamierino (mm)","0,5"],["traferro_mm","Traferro dei giunti (mm)","0,03"]];
+const CAMPI_TOKAMAK=[["corrente_plasma_A","Corrente nel plasma (A)","2000"],["quota_pressione","Quota di pressione, da 0 a 1","0,4"],["raggio_maggiore_mm","Raggio della ciambella (mm)","150"],["raggio_minore_mm","Raggio del plasma (mm)","48"],
+  ["allungamento","Allungamento","1,3"],["triangolarita","Triangolarità","0,2"],["bobine_d","Numero di bobine a D","16"],["spire_d","Spire per bobina a D","16"],["strati_d","Strati per bobina a D","4"],["sezione_d_mm2","Filo bobine a D (mm²)","10"],["corrente_d_A","Corrente bobine a D (A)","300"],
+  ["gamba_interna_mm","Bobine a D, raggio interno (mm)","62"],["gamba_esterna_mm","Bobine a D, raggio esterno (mm)","250"],["spire_solenoide","Spire solenoide centrale","280"],["strati_solenoide","Strati solenoide","4"],["sezione_solenoide_mm2","Filo solenoide (mm²)","8"],["corrente_solenoide_A","Corrente solenoide (A)","300"],["raggio_solenoide_mm","Raggio solenoide (mm)","25"],
+  ["spire_poloidali","Spire per bobina poloidale","32"],["strati_poloidali","Strati bobine poloidali","4"],["sezione_poloidali_mm2","Filo bobine poloidali (mm²)","10"],["isolante_mm","Spessore isolante (mm)","0,1"],["temperatura_C","Temperatura rame (°C)","20"]];
 function modulo(){
-  const T=conf.tipo==="trasformatore";$("parte-bobina").hidden=T;$("nota-alim").hidden=T;$("titolo-alim").textContent=T?"Trasformatore a lamierini":"Alimentazione";
-  if(T){$("alim").replaceChildren(...CAMPI_NUCLEO.map(([k,n,v])=>campo(conf,k,n,{vuoto:v})));return}
+  const T=!!conf.tipo,K=conf.tipo==="tokamak";$("parte-bobina").hidden=T;$("nota-alim").hidden=T;$("titolo-alim").textContent=K?"Mini tokamak":T?"Trasformatore a lamierini":"Alimentazione";
+  if(T){$("alim").replaceChildren(...(K?CAMPI_TOKAMAK:CAMPI_NUCLEO).map(([k,n,v])=>campo(conf,k,n,{vuoto:v})));return}
   conf.collegamento??="serie";const ind=conf.collegamento==="indipendenti";
   const a=[scelta(conf,"collegamento","Collegamento",{serie:"In serie",parallelo:"In parallelo",indipendenti:"Indipendenti"},()=>{
     if(conf.collegamento==="indipendenti")for(const b of conf.bobine)if(b.tensione_V==null&&b.corrente_A==null&&!b.aperta&&b.carico_ohm==null){b.tensione_V=conf.tensione_V;b.corrente_A=conf.corrente_A}
@@ -775,7 +832,7 @@ $("calcola").onclick=async()=>{const r=await manda("/calcola");if(r){D=await r.j
 $("esporta").onclick=async()=>{const r=await manda("/html");if(r)scarica("campo-magnetico.html",await r.blob())};
 $("salva").onclick=()=>scarica("bobine.json",new Blob([JSON.stringify(conf,null,1)],{type:"application/json"}));
 $("carica").onclick=()=>$("file").click();
-$("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const c=JSON.parse(await f.text());if(c.tipo!=="trasformatore"&&(!Array.isArray(c.bobine)||!c.bobine.length))throw 0;conf=c;q=0;modulo();$("calcola").click()}catch{$("errore").textContent="Il file non contiene una configurazione di bobine valida."}};
+$("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const c=JSON.parse(await f.text());if(!c.tipo&&(!Array.isArray(c.bobine)||!c.bobine.length))throw 0;conf=c;q=0;modulo();$("calcola").click()}catch{$("errore").textContent="Il file non contiene una configurazione di bobine valida."}};
 $("quale").onchange=e=>{q=+e.target.value;modulo()};
 $("aggiungi").onclick=()=>{const n=JSON.parse(JSON.stringify(conf.bobine[q])),p=n.posizione_mm||[0,0,0];n.nome="Bobina "+(conf.bobine.length+1);n.posizione_mm=[p[0],p[1],p[2]+50];conf.bobine.push(n);q=conf.bobine.length-1;modificato();modulo()};
 $("togli").onclick=()=>{conf.bobine.splice(q,1);modificato();modulo()};

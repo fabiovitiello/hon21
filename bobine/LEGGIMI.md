@@ -26,7 +26,7 @@ python3 bobine.py esempi/solenoide.json --testo --tensione 24 --frequenza 400
 
 ## Ricostruzione animata
 
-Il pulsante **Ricostruzione animata**, nella scheda Vista, mostra in 33 secondi il filo che si avvolge, l'eventuale carico, la corrente, il campo e una sezione. Le bobine singole vengono aperte a metà per mostrare il campo all'interno. Tempi e velocità della corrente sono rallentati per renderli visibili. La resistenza di carico è un disegno schematico: i suoi collegamenti non entrano nel calcolo del campo.
+Il pulsante **Ricostruzione animata**, nella scheda Vista, mostra in 33 secondi (46 per il tokamak) il filo che si avvolge, l'eventuale carico, la corrente, il campo e una sezione. Le bobine singole vengono aperte a metà per mostrare il campo all'interno. Tempi e velocità della corrente sono rallentati per renderli visibili. La resistenza di carico è un disegno schematico: i suoi collegamenti non entrano nel calcolo del campo.
 
 ## Calcolatore di trasformatori
 
@@ -39,7 +39,7 @@ Il pulsante **Calcolatore**, in alto, dimensiona un trasformatore da rete a lami
 
 ## Pagina con tutti i modelli
 
-`--modelli` crea una pagina unica (circa 13 MB, funziona senza Internet) con i dieci esempi: si sceglie dall'elenco, si gira in 3D e si avvia l'animazione. Ogni modello ha il suo indirizzo, per esempio `modelli.html#toroide`. Per cambiare i dati serve invece il programma. Il calcolatore è all'indirizzo `modelli.html#calcolatore`. Nomi e descrizioni stanno in `MODELLI`, in `bobine.py`; le miniature si rifanno con `miniature/fai.js`.
+`--modelli` crea una pagina unica (circa 14 MB, funziona senza Internet) con gli undici esempi: si sceglie dall'elenco, si gira in 3D e si avvia l'animazione. Ogni modello ha il suo indirizzo, per esempio `modelli.html#toroide`. Per cambiare i dati serve invece il programma. Il calcolatore è all'indirizzo `modelli.html#calcolatore`. Nomi e descrizioni stanno in `MODELLI`, in `bobine.py`; le miniature si rifanno con `miniature/fai.js`.
 
 ## Dati
 
@@ -60,6 +60,16 @@ Con `"tipo": "trasformatore"` si calcola un trasformatore classico con nucleo a 
 - Il confronto con il nucleo massiccio è una stima.
 - Non considera viti, fori, telaio, spunto all'accensione, rumore e riscaldamento.
 
+## Mini tokamak
+
+Con `"tipo": "tokamak"` si calcolano i magneti di un piccolo tokamak da tavolo in un istante (esempio `tokamak`): bobine a D attorno alla ciambella, solenoide centrale, tre coppie di bobine poloidali e la corrente nel plasma. Il calcolo è in `tokamak.py`.
+
+- Bobine a D filo per filo, tutte in serie, con profilo a tensione costante e un filo di ritorno che annulla il giro attorno all'asse. Solenoide, bobine poloidali e plasma come anelli coassiali.
+- Le correnti delle bobine poloidali non si indicano: le ricava l'equilibrio del plasma (Grad-Shafranov, simmetria assiale, simmetrico sopra e sotto), cercando la forma voluta senza correnti troppo alte.
+- Risultati: campo toroidale e sua ondulazione, fattore di sicurezza q, pressione del plasma, flusso del solenoide e flusso che serve, spinta sulle bobine, calore nel rame. Le densità di corrente dell'esempio reggono solo impulsi brevi.
+- Non simula accensione, riscaldamento, perdite, stabilità e fusione. Mancano camera a vuoto, correnti indotte nei metalli, collegamenti verso gli alimentatori e sforzi meccanici. Telai e rocchetto sono solo disegnati.
+- Non è un progetto da costruire: correnti di centinaia di ampere, vuoto spinto e possibili raggi X richiedono un progetto specialistico.
+
 ## Che cosa calcola
 
 - Campo: Biot-Savart esatto su ogni tratto di filo. In alternata il campo mostrato è quello istantaneo, con valori di picco.
@@ -75,7 +85,7 @@ Con `"tipo": "trasformatore"` si calcola un trasformatore classico con nucleo a 
 - La nebbia e il piano di misura usano una griglia di circa 50 000 punti: a ridosso dei fili il campo risulta smussato. Per valori precisi sull'asse usare `--csv`.
 - Il carico è una resistenza pura, senza raddrizzatore né condensatori.
 - Il riscaldamento non è simulato: ci sono solo il calore prodotto e un avviso sulla densità di corrente.
-- Massimo 2000 spire in totale e 12 bobine; 2500 spire nel trasformatore a lamierini.
+- Massimo 2000 spire in totale e 12 bobine; 400 spire nelle bobine a D del tokamak; 2500 spire nel trasformatore a lamierini.
 
 ## Prove
 
