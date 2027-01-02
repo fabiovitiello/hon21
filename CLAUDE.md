@@ -17,6 +17,15 @@ Ricostruzione di una centralina San Giorgio S.E.I.N. degli anni 80 (CAS01 / CS81
 - Relè Finder 40.52.9.024.0000 verificato sulla scheda tecnica S40EN (VIII-2026): interassi, fori da 1,5 mm e contatti corretti; bobina 900 ohm, 17,5-36 V a 20 °C. L'impronta KiCad è numerata a specchio rispetto a Finder (11/14 = 21/24, A1 = A2): nessun effetto, il relè è simmetrico e la bobina non ha polarità.
 - R3 è un ponticello di filo, non una resistenza: con 47 ohm la bobina riceveva 19,2 V a 21 V di batteria e lo scatto era garantito solo fino a circa 40 °C; con il ponticello 20,2 V, circa 55 °C.
 
+## Pulsantiera 12 V (cartella `pulsantiera/`)
+
+Progetto separato dall'allarme: non mischiare i 12 V con i 24 V. Istruzioni e componenti in `pulsantiera/README.md`.
+
+- 6 interruttori ON/OFF a levetta con cappuccio nero, portafusibili sul pannello raggiungibili dal davanti, piastra in alluminio nero da 3 mm.
+- Scheda 160 x 94 mm, rame 70 um, totale 24 A, 10 A per circuito. Percorso: fusibile sempre prima dell'interruttore.
+- Spie LED senza resistenza interna: la resistenza (1 kohm) e' sulla scheda.
+- Nomi dei circuiti e valori dei fusibili ancora ipotizzati.
+
 ## Ancora aperto
 
 - La scheda non è mai stata costruita né collaudata. Non scrivere che funziona dal vero: è solo simulata.
