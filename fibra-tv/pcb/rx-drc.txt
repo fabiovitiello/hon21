@@ -1,0 +1,10 @@
+** Drc report for rx.kicad_pcb **
+** Created on 2027-01-02 15:06:25 **
+
+** Found 0 DRC violations **
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **

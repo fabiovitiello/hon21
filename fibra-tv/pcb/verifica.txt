@@ -1,0 +1,37 @@
+OK     Piedini di laser, fotodiodo, diodi e integrati: 22 su 22
+OK     Regolatore TX: 9.10 V (ammessi 8,5-9,5 V)
+OK     Regolatore RX: 9.10 V (ammessi 8,5-9,5 V)
+OK     Laser tipico (8 mA, 0,10 mW/mA, 150 uA/mW): 0.80 mW a 16 mA, picco all'accensione 0.80 mW, spia guasto spenta
+OK     Laser al limite, 25 C (20 mA, 0,08 mW/mA): 0.80 mW a 30 mA, picco all'accensione 0.80 mW, spia guasto spenta
+OK     Fotodiodo interno poco sensibile (25 uA/mW): 0.80 mW a 18 mA, picco all'accensione 0.80 mW, spia guasto spenta
+OK     Fotodiodo interno molto sensibile (375 uA/mW): 0.80 mW a 18 mA, picco all'accensione 0.80 mW, spia guasto spenta
+OK     Trimmer al minimo: 0.000 mW
+OK     Laser invecchiato o rovente (soglia 50 mA): corrente limitata a 55 mA, spia guasto accesa
+OK     Fotodiodo interno staccato: corrente limitata a 55 mA (4.7 mW), spia guasto accesa
+
+Guadagno antenna -> TV, attenuatore TX 0 dB:
+  98 MHz +4.2 dB  177.5 MHz +12.4 dB  226.5 MHz +12.9 dB  474 MHz +11.8 dB  578 MHz +11.5 dB  690 MHz +10.9 dB
+OK     Banda III VHF, 174-230 MHz: da +12.4 a +12.9 dB
+OK     Banda UHF, 470-694 MHz: da +10.9 a +11.8 dB
+OK     Radio FM attenuata dal filtro: -8.6 dB a 98 MHz rispetto a 200 MHz
+OK     Adattamento ingresso UHF: perdita di ritorno almeno 21 dB
+
+Livelli per multiplex, 10 multiplex uguali, caso peggiore tra 177,5 e 690 MHz:
+  antenna dBuV | attenuatore TX | presa TV dBuV | C/N dB | modulazione laser
+            45 |           0 dB |    56 - 58    |     31 |    3%   OK
+            50 |           0 dB |    61 - 63    |     36 |    5%   OK
+            55 |           0 dB |    66 - 68    |     41 |    9%   OK
+            60 |           0 dB |    71 - 73    |     40 |   16%   OK
+            60 |          10 dB |    61 - 63    |     36 |    5%   OK
+            65 |          10 dB |    66 - 68    |     41 |    9%   OK
+            70 |          10 dB |    71 - 73    |     40 |   16%   OK
+            75 |          20 dB |    66 - 68    |     41 |    9%   OK
+            80 |          20 dB |    71 - 73    |     40 |   16%   OK
+OK     
+Spia LUCE OK del ricevitore: si accende sopra 0.27 mA; con 0,8 mW in partenza arrivano 0.57 mA, cioe' 0.57 V su TP1
+
+TUTTO OK (24 su 24)
+
+Note. Laser: soglia, pendenza minima 0,08 mW/mA, RIN -145 dB/Hz e IMD3 dalla scheda tecnica AOI DFB-1xxx-C5-2-A. Il RIN li' e' garantito solo
+fino a 300 MHz. Fotodiodo: 0,8 A/W da Lasermate R13A. Amplificatore: 15,6 dB e F 2,9 dB da Mini-Circuits PGA-122-75+, modellato come
+guadagno piatto. Perdita ottica assunta 0,5 dB. Le piste a 75 ohm sono considerate ideali. C/N minimo richiesto qui: 25 dB (scelta di progetto).

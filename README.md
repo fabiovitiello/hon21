@@ -14,3 +14,7 @@ Ricostruzione, ricavata da fotografie, di una centralina San Giorgio S.E.I.N. de
 - `simulazione/`: simulazione SPICE del circuito originale.
 
 La scheda non e' ancora stata costruita e provata. Progetto non certificato per la sicurezza a bordo.
+
+## Antenna TV su fibra ottica
+
+Progetto separato, nella cartella `fibra-tv/`: due schede che portano il segnale TV dall'antenna al televisore su fibra. Vedi `fibra-tv/README.md`.

@@ -44,3 +44,12 @@ Poi rigenerare `documentazione.pdf` con `genera_pdf.js` (istruzioni in testa al 
 ## Pagina
 
 HTML e JavaScript senza compilazione; three.js r128 da CDN. Provarla con `python3 -m http.server`, su computer e a 390 px di larghezza.
+
+# Antenna TV su fibra ottica (`fibra-tv/`)
+
+Progetto indipendente dall'allarme: scheda TX (antenna -> laser 1310 nm) e RX (fotodiodo -> TV), 90 x 50 mm, 12 V. File e procedura in `fibra-tv/README.md`.
+
+- Mai costruito né collaudato: solo simulato. Le immagini in `fibra-tv/foto/` sono rendering, non fotografie.
+- Collegamento analogico diretto, VHF e UHF insieme (170-694 MHz); niente satellite, niente telealimentazione verso l'antenna.
+- Laser AOI DFB-1310-C5-2-A con piedini tipo C (il tipo A è diverso); fotodiodo Lasermate R13A, massimo 1 mW; amplificatori PGA-122-75+ a 9 V.
+- Aperto: impronta del connettore F non verificata su un disegno quotato; RIN del laser garantito solo fino a 300 MHz; disponibilità del laser.

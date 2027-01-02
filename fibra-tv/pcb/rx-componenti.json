@@ -1,0 +1,207 @@
+[
+[
+"H1",
+"M3",
+""
+],
+[
+"H2",
+"M3",
+""
+],
+[
+"H3",
+"M3",
+""
+],
+[
+"H4",
+"M3",
+""
+],
+[
+"PD1",
+"R13A-PCA-1",
+"Fotodiodo InGaAs analogico, fibra con SC/APC, con flangia"
+],
+[
+"C6",
+"100p C0G",
+"0603"
+],
+[
+"C7",
+"10n",
+"0603"
+],
+[
+"R6",
+"1k",
+"0805"
+],
+[
+"L1",
+"560n",
+"0603"
+],
+[
+"R7",
+"1k 1%",
+"0805 1%"
+],
+[
+"C8",
+"10n",
+"0603"
+],
+[
+"C1",
+"1n",
+"0603"
+],
+[
+"U1",
+"PGA-122-75+",
+"Amplificatore 75 ohm 15,6 dB, SOT-89"
+],
+[
+"L2",
+"560n",
+"0603, almeno 200 mA"
+],
+[
+"C10",
+"100p C0G",
+"0603"
+],
+[
+"C11",
+"10n",
+"0603"
+],
+[
+"C2",
+"1n",
+"0603"
+],
+[
+"R1",
+"150",
+"0603 1%, attenuatore 10 dB"
+],
+[
+"R2",
+"110",
+"0603 1%, attenuatore 10 dB"
+],
+[
+"R3",
+"150",
+"0603 1%, attenuatore 10 dB"
+],
+[
+"D1",
+"PESD5V0F1BL",
+"Protezione scariche, 0,25 pF, SOD-882"
+],
+[
+"J2",
+"TV",
+"Connettore F femmina 75 ohm, montaggio a bordo scheda da 1,6 mm"
+],
+[
+"J3",
+"12 V CC 1 A",
+"Presa 5,5 x 2,1 mm, positivo al centro"
+],
+[
+"D3",
+"SS14",
+"Schottky 1 A, protezione da polarita' invertita"
+],
+[
+"C20",
+"10u 25V",
+"X7R 1206"
+],
+[
+"U3",
+"NCP1117DTADJ",
+"Regolatore LDO, contenitore DPAK"
+],
+[
+"R20",
+"120",
+"1% 0805"
+],
+[
+"R21",
+"750",
+"1% 0805"
+],
+[
+"C21",
+"22u 16V",
+"X7R 1206"
+],
+[
+"LED1",
+"verde",
+"0805, alimentazione presente"
+],
+[
+"R22",
+"3k3",
+"0805"
+],
+[
+"U4",
+"LM321",
+"Operazionale, SOT-23-5"
+],
+[
+"C23",
+"100n",
+"0805"
+],
+[
+"R8",
+"10k",
+"0805"
+],
+[
+"C9",
+"100n",
+"0805"
+],
+[
+"R9",
+"10k",
+"0805 1%"
+],
+[
+"R10",
+"330k",
+"0805 1%"
+],
+[
+"LED2",
+"verde",
+"0805, luce ricevuta"
+],
+[
+"R11",
+"3k3",
+"0805"
+],
+[
+"TP1",
+"Pott",
+""
+],
+[
+"TP2",
+"GND",
+""
+]
+]
