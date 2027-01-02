@@ -6,6 +6,8 @@ Progetto separato dall'allarme a 24 V. Mai costruito né provato: solo disegnato
 - `pcb/pulsantiera-gerber.zip`: file per il produttore. Nell'ordine va scelto a mano il rame da 2 oz: i Gerber non lo dicono.
 - `pcb/genera_pcb.py`: rigenera la scheda, `drc.txt` e i Gerber (`/usr/bin/python3 genera_pcb.py`). Sovrascrive le modifiche fatte a mano.
 - `pcb/verifica_pcb.py`: controlla collegamenti e corrente nel rame; risultati in `verifica.txt`.
+- `schema-cablaggio.png`: cablaggio completo con la scheda. Si rifà con `schema.py`, che scrive `schema.html` da fotografare con Chromium.
+- Modello 3D e istruzioni di montaggio: https://claude.ai/artifact/BXesECjwu5HXdiCz9kD7MS (privato).
 - `foto/`: immagini calcolate al computer, non fotografie. Per rifarle: `LAVORO=cartella sh foto/prepara.sh`, poi `python3 foto/scena.py tre 1800 56 tre.png` (viste: tre, cavi, vicino, alto, retro) e `python3 foto/frontale.py 1800 64 front.png`. Le texture in `$LAVORO/asset` sono quelle di `../foto/LEGGIMI.md`; `pulsantiera.stl` si esporta dal modello 3D.
 
 ## Come funziona
